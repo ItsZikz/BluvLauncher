@@ -66,7 +66,10 @@ import com.zikz.bluvlauncher.path.URL_COMMUNITY
 import com.zikz.bluvlauncher.path.URL_MCMOD
 import com.zikz.bluvlauncher.path.URL_PROJECT
 import com.zikz.bluvlauncher.path.URL_ORIGINAL_PROJECT
+import com.zikz.bluvlauncher.path.URL_STAR1XR
+import com.zikz.bluvlauncher.path.URL_WEBSITE
 import com.zikz.bluvlauncher.path.URL_WHATSAPP_CHANNEL
+import com.zikz.bluvlauncher.path.URL_ZL2PLUS
 import com.zikz.bluvlauncher.path.URL_ZIKZ
 import com.zikz.bluvlauncher.path.URL_SUPPORT
 import com.zikz.bluvlauncher.path.URL_WEBLATE
@@ -142,6 +145,20 @@ fun AboutInfoScreen(
                             }
                         )
 
+                        //Official website
+                        ButtonIconItem(
+                            icon = painterResource(R.drawable.img_launcher),
+                            title = stringResource(R.string.about_website_title),
+                            text = stringResource(R.string.about_website_text, BuildKeys.LAUNCHER_NAME),
+                            button = {
+                                Button(
+                                    onClick = { openLink(URL_WEBSITE) }
+                                ) {
+                                    Text(text = stringResource(R.string.about_website_open))
+                                }
+                            }
+                        )
+
                         //Saluran WhatsApp (teks mengikuti bahasa launcher)
                         ButtonIconItem(
                             icon = painterResource(R.drawable.ic_whatsapp),
@@ -152,6 +169,25 @@ fun AboutInfoScreen(
                                     onClick = { openLink(URL_WHATSAPP_CHANNEL) }
                                 ) {
                                     Text(text = stringResource(R.string.about_whatsapp_join))
+                                }
+                            }
+                        )
+
+                        //Base project author (Zalith Launcher 2 Plus): kept as required by the GPL
+                        ButtonIconItem(
+                            icon = painterResource(R.drawable.img_star1xr),
+                            title = stringResource(R.string.about_launcher_author_star1xr_title),
+                            text = stringResource(R.string.about_launcher_author_star1xr_text, BuildKeys.LAUNCHER_NAME),
+                            button = {
+                                Button(
+                                    onClick = { openLink(URL_ZL2PLUS) }
+                                ) {
+                                    Text(text = stringResource(R.string.about_launcher_project_link))
+                                }
+                                Button(
+                                    onClick = { openLink(URL_STAR1XR) }
+                                ) {
+                                    Text(text = "GitHub")
                                 }
                             }
                         )

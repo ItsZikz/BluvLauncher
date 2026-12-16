@@ -1283,4 +1283,12 @@
     <string name="about_whatsapp_title">Saluran WhatsApp</string>
     <string name="about_whatsapp_text">Dapatkan kabar, pembaruan, dan pengumuman %s di Saluran WhatsApp kami.</string>
     <string name="about_whatsapp_join">Gabung</string>
+    <string name="crash_report_desc_missing_dep_anon">Sebuah mod membutuhkan mod dukungan %1$s</string>
+    <string name="crash_report_desc_missing_dep_anon_version">Sebuah mod membutuhkan mod dukungan %1$s (versi %2$s)</string>
+    <string name="crash_report_desc_wrong_version_anon">Mod %1$s harus versi %2$s, sedangkan Anda menggunakan versi %3$s. Unduh versi %2$s agar game berjalan normal.</string>
+    <string name="about_launcher_author_star1xr_title">Star1xr</string>
+    <string name="about_launcher_author_star1xr_text">Pembuat Zalith Launcher 2 Plus, proyek dasar dari %s</string>
+    <string name="about_website_title">Situs web</string>
+    <string name="about_website_text">Kunjungi situs resmi %s untuk unduhan dan kabar terbaru.</string>
+    <string name="about_website_open">Buka</string>
 </resources>

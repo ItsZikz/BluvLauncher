@@ -46,4 +46,12 @@
     <string name="about_whatsapp_title">WhatsApp 频道</string>
     <string name="about_whatsapp_text">在我们的 WhatsApp 频道获取 %s 的最新消息、更新和公告。</string>
     <string name="about_whatsapp_join">加入</string>
+    <string name="crash_report_desc_missing_dep_anon">有模组需要前置模组 %1$s</string>
+    <string name="crash_report_desc_missing_dep_anon_version">有模组需要前置模组 %1$s（版本 %2$s）</string>
+    <string name="crash_report_desc_wrong_version_anon">%1$s 需要版本 %2$s，而您安装的是 %3$s。请下载 %2$s 版本以使游戏正常运行。</string>
+    <string name="about_launcher_author_star1xr_title">Star1xr</string>
+    <string name="about_launcher_author_star1xr_text">Zalith Launcher 2 Plus 的作者，%s 基于该项目</string>
+    <string name="about_website_title">官方网站</string>
+    <string name="about_website_text">访问 %s 官方网站获取下载和最新消息。</string>
+    <string name="about_website_open">打开</string>
 </resources>

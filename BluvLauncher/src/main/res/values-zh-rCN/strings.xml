@@ -1445,9 +1445,9 @@
     <string name="about_launcher_project_link">GitHub 链接</string>
     <string name="about_sponsor">赞助支持</string>
     <string name="disclaimer_title">非官方版本</string>
-    <string name="disclaimer_content">这是 Zalith Launcher 2 的非官方修改版本。</string>
+    <string name="disclaimer_content">这是 Zalith Launcher 2 Plus 的非官方修改版本。</string>
     <string name="disclaimer_original_repo">原始仓库</string>
-    <string name="launcher_fork_subtitle">Zalith Launcher 2 的分支</string>
+    <string name="launcher_fork_subtitle">Zalith Launcher 2 Plus 的分支</string>
     <string name="settings_renderer_external_driver">外部驱动程序</string>
     <string name="settings_renderer_download_turnip">下载 Turnip 驱动程序</string>
     <string name="settings_renderer_download_turnip_summary">选择一个 Turnip 驱动程序版本并从 GitHub 下载</string>

@@ -18,16 +18,18 @@
 </p>
 
 <p align="center">
+  <a href="https://bluv.web.id">Website</a> ·
   <a href="https://github.com/ItsZikz/BluvLauncher/releases">Download</a> ·
-  <a href="https://whatsapp.com/channel/0029Vb9bWlvDzgT4rtRtZF3F">WhatsApp Channel</a> ·
+  <a href="https://channel.bluv.web.id">WhatsApp Channel</a> ·
   <a href="https://sociabuzz.com/bluv/tribe">Support the project</a> ·
   <a href="https://github.com/ItsZikz/BluvLauncher/issues">Report a bug</a>
 </p>
 
 ---
 
-> **Bluv Launcher** is a based of [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2) by MovTery and contributors,
-> maintained by **Zikz**. It is **not** an official Zalith Launcher release and is **not** affiliated with Mojang or Microsoft.
+> **Bluv Launcher** is based on [Zalith Launcher 2 Plus](https://github.com/Star1xr/ZalithLauncher2Plus) by **Star1xr**,
+> which is itself based on [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2) by **MovTery** and contributors.
+> Bluv Launcher is maintained by **Zikz**. It is **not** an official Zalith Launcher release and is **not** affiliated with Mojang or Microsoft.
 
 ## Table of contents
 
@@ -200,7 +202,8 @@ Yes: Settings → Launcher → Liquid glass mode.
 
 ## Community and support
 
-- WhatsApp Channel: <https://whatsapp.com/channel/0029Vb9bWlvDzgT4rtRtZF3F>
+- Website: <https://bluv.web.id>
+- Channel: <https://channel.bluv.web.id>
 - Donate: <https://sociabuzz.com/bluv/tribe>
 - Issues and feature requests: <https://github.com/ItsZikz/BluvLauncher/issues>
 
@@ -209,9 +212,9 @@ Pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
 ## License and credits
 
 Bluv Launcher is licensed under the **GNU General Public License v3.0**, see [LICENSE](LICENSE).
-Original code © MovTery and Zalith Launcher 2 contributors; modifications © Zikz.
+Original code © MovTery and Zalith Launcher 2 contributors; Zalith Launcher 2 Plus modifications © Star1xr; Bluv Launcher modifications © Zikz.
 As required by the GPL, original copyright notices are preserved in the source files.
 
-Thanks to Zalith Launcher 2, PojavLauncher, FCL, HMCL, MobileGlues, GL4ES, LTW, Mesa/Turnip,
+Thanks to Star1xr (Zalith Launcher 2 Plus), MovTery (Zalith Launcher 2), PojavLauncher, FCL, HMCL, MobileGlues, GL4ES, LTW, Mesa/Turnip,
 Terracotta/EasyTier, Modrinth, CurseForge and the Oxanium font (SIL Open Font License 1.1).
 Minecraft is a trademark of Mojang AB.

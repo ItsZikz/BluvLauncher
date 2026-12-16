@@ -574,4 +574,12 @@
     <string name="about_whatsapp_title">قناة واتساب</string>
     <string name="about_whatsapp_text">تابع أخبار %s وتحديثاته وإعلاناته عبر قناتنا على واتساب.</string>
     <string name="about_whatsapp_join">انضم</string>
+    <string name="crash_report_desc_missing_dep_anon">يتطلب أحد المودات مود الدعم %1$s</string>
+    <string name="crash_report_desc_missing_dep_anon_version">يتطلب أحد المودات مود الدعم %1$s (الإصدار %2$s)</string>
+    <string name="crash_report_desc_wrong_version_anon">يجب أن يكون إصدار %1$s هو %2$s، بينما لديك الإصدار %3$s. قم بتنزيل الإصدار %2$s لتشغيل اللعبة بشكل طبيعي.</string>
+    <string name="about_launcher_author_star1xr_title">Star1xr</string>
+    <string name="about_launcher_author_star1xr_text">مطوّر Zalith Launcher 2 Plus، المشروع الذي يعتمد عليه %s</string>
+    <string name="about_website_title">الموقع الرسمي</string>
+    <string name="about_website_text">زر الموقع الرسمي لـ %s للتنزيلات والأخبار.</string>
+    <string name="about_website_open">فتح</string>
 </resources>

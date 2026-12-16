@@ -95,6 +95,16 @@ fun AboutDialog(
                 )
 
                 Text(
+                    text = stringResource(R.string.about_launcher_author_star1xr_title),
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Text(
+                    text = stringResource(R.string.about_launcher_author_star1xr_text, BuildKeys.LAUNCHER_NAME),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.alpha(0.7f)
+                )
+
+                Text(
                     text = stringResource(R.string.about_launcher_author_movtery_title),
                     style = MaterialTheme.typography.titleMedium
                 )

@@ -42,6 +42,23 @@ object CrashAnalyzer {
         """Mod[ \t]+'([^']+)'[ \t]*(?:\(([^)]+)\))?[ \t]*(?:[^\s',]+[ \t]+)?requires[ \t]+(.+?)[ \t]+of[ \t]+(?:mod[ \t]+)?'([^']+)'[ \t]*(?:\(([^)]+)\))?[ \t]*,[ \t]*(.*)$""",
         OPT
     )
+    // Fabric Loader 0.14+: target written without quotes
+    // Mod 'Sodium Extra' (sodium-extra) 0.5.4 requires version 0.5.0 or later of sodium, which is missing!
+    private val FABRIC_UNQUOTED = Regex(
+        """Mod[ \t]+'([^']+)'[ \t]*(?:\(([^)]+)\))?[ \t]*(?:[^\s',]+[ \t]+)?requires[ \t]+(.+?)[ \t]+of[ \t]+(?:mod[ \t]+)?([A-Za-z0-9_.-]+)[ \t]*,[ \t]*(.*)$""",
+        OPT
+    )
+    // "A potential solution" lines printed by Fabric/Quilt:
+    //  - Install fabric-api, version 0.92.0 or later.      - Install sodium, any version.
+    private val INSTALL_LINE = Regex(
+        """-[ \t]+Install[ \t]+(?:mod[ \t]+)?(?:'([^']+)'[ \t]*\(([^)]+)\)|([A-Za-z0-9_.-]+))[ \t]*,[ \t]*(any[ \t]+version|version[ \t]+(.+?))[ \t]*\.?[ \t]*$""",
+        OPT
+    )
+    //  - Replace mod 'Sodium' (sodium) 0.4.10 with version 0.5.8 or later.
+    private val REPLACE_LINE = Regex(
+        """-[ \t]+Replace[ \t]+mod[ \t]+'([^']+)'[ \t]*\(([^)]+)\)[ \t]+(\S+)[ \t]+with[ \t]+version[ \t]+(.+?)[ \t]*\.?[ \t]*$""",
+        OPT
+    )
     // Mod 'iris' requires mod 'sodium'
     private val SIMPLE_REQ = Regex("""Mod[ \t]+'([^']+)'[ \t]+requires[ \t]+(?:mod[ \t]+)?'([^']+)'""", OPT)
     // ModResolutionException: Mod iris requires version 0.5.0 of sodium, which is missing.
@@ -94,7 +111,7 @@ object CrashAnalyzer {
     private val VERSION_TOKEN = Regex("""\d[\w.+-]*""")
 
     // =====================================================================================
-    // Pembacaan log
+    // Log reading
     // =====================================================================================
 
     /** Reads the tail of a file (at most [MAX_READ_BYTES]) so huge logs do not exhaust memory. */
@@ -194,6 +211,18 @@ object CrashAnalyzer {
                 }
             }
         }
+        for (m in FABRIC_UNQUOTED.findAll(log)) {
+            val tail = m.groupValues[5]
+            val range = m.groupValues[3]
+            when {
+                tail.contains("which is missing", true) ->
+                    addDep(m.groupValues[1], m.groupValues[4], m.groupValues[4], range, null)
+                tail.startsWith("but", true) -> {
+                    val installed = VERSION_TOKEN.find(tail.removePrefix("but"))?.value?.trimEnd('.', '!', ',')
+                    if (installed != null) addDep(m.groupValues[1], m.groupValues[4], m.groupValues[4], range, installed)
+                }
+            }
+        }
         for (m in NOQUOTE_MISSING.findAll(log)) {
             val req = clean(m.groupValues[1])
             val tgt = clean(m.groupValues[3])
@@ -219,6 +248,19 @@ object CrashAnalyzer {
             addDep(m.groupValues[1], m.groupValues[3], m.groupValues[3], m.groupValues[4].ifBlank { null }, null)
         }
 
+        // Fabric/Quilt "potential solution" lines: used when no "requires ..." message was found
+        fun hasDepFor(slug: String) = specific.keys.any { it.startsWith("dep:") && it.endsWith(":$slug") }
+        for (m in REPLACE_LINE.findAll(log)) {
+            val slug = slugOf(m.groupValues[2], m.groupValues[1])
+            if (!hasDepFor(slug)) addDep("", m.groupValues[1], m.groupValues[2], m.groupValues[4], m.groupValues[3])
+        }
+        for (m in INSTALL_LINE.findAll(log)) {
+            val id = m.groupValues[2].ifBlank { m.groupValues[3] }
+            val name = m.groupValues[1].ifBlank { id }
+            val slug = slugOf(id, name)
+            if (!hasDepFor(slug)) addDep("", name, id, m.groupValues[5].ifBlank { null }, null)
+        }
+
         // Java
         UNSUPPORTED_CLASS.find(log)?.let { m ->
             val required = m.groupValues[1].toIntOrNull()?.minus(44)?.toString()
@@ -228,7 +270,7 @@ object CrashAnalyzer {
             REQUIRES_JAVA.find(log)?.let { specific["java"] = CrashReason.JavaMismatch(it.groupValues[1]) }
         }
 
-        // Memori
+        // Memory
         OOM.find(log)?.let { m ->
             specific["oom"] = CrashReason.OutOfMemory(m.groupValues[1].ifBlank { "heap" })
         } ?: HEAP_RESERVE.find(log)?.let {
@@ -244,12 +286,42 @@ object CrashAnalyzer {
             break
         }
 
-        // Umum
+        // General
         if (specific.keys.none { it.startsWith("dep:") || it == "java" || it.startsWith("sys:") }) {
             val detail = GENERAL_RESOLUTION.find(log)?.groupValues?.get(1)?.trim()
                 ?: INCOMPATIBLE_SET.find(log)?.groupValues?.get(1)
             if (detail != null && "OutOfMemory" !in detail) specific["resolution"] = CrashReason.ModResolution(detail)
         }
+
+        // Several mods can request the same mod: merge them into one report per target mod
+        // (wrong-version first, then the highest requested version) so there is a single download button.
+        fun slugOfReason(r: CrashReason) = when (r) {
+            is CrashReason.MissingDependency -> r.requiredSlug
+            is CrashReason.WrongVersion -> r.requiredSlug
+            else -> null
+        }
+        fun versionOfReason(r: CrashReason) = when (r) {
+            is CrashReason.MissingDependency -> r.versionRange
+            is CrashReason.WrongVersion -> r.requiredVersion
+            else -> null
+        }
+        val merged = LinkedHashMap<String, CrashReason>()
+        val others = mutableListOf<CrashReason>()
+        for (reason in specific.values) {
+            val slug = slugOfReason(reason)
+            if (slug == null) { others += reason; continue }
+            val old = merged[slug]
+            val better = when {
+                old == null -> true
+                old is CrashReason.WrongVersion && reason is CrashReason.MissingDependency -> false
+                old is CrashReason.MissingDependency && reason is CrashReason.WrongVersion -> true
+                else -> compareVer(versionOfReason(reason), versionOfReason(old)) > 0
+            }
+            if (better) merged[slug] = reason
+        }
+        specific.clear()
+        merged.values.forEachIndexed { i, r -> specific["m$i"] = r }
+        others.forEachIndexed { i, r -> specific["o$i"] = r }
 
         val ordered = specific.values.sortedBy {
             when (it) {
@@ -265,8 +337,15 @@ object CrashAnalyzer {
         return ordered.ifEmpty { listOf(CrashReason.Unknown(exitCode)) }
     }
 
+    private fun compareVer(a: String?, b: String?): Int = when {
+        a == null && b == null -> 0
+        a == null -> -1
+        b == null -> 1
+        else -> ModrinthFixer.compareVersions(a, b)
+    }
+
     // =====================================================================================
-    // Pembuatan laporan berbahasa (strings.xml mengikuti locale launcher)
+    // Localized report building (strings.xml follows the launcher locale)
     // =====================================================================================
 
     fun analyze(context: Context, input: CrashInput): List<CrashReport> {
@@ -276,10 +355,15 @@ object CrashAnalyzer {
 
     fun toReport(context: Context, reason: CrashReason): CrashReport = when (reason) {
         is CrashReason.MissingDependency -> {
-            val desc = if (reason.versionRange != null) {
-                context.getString(R.string.crash_report_desc_missing_dep_version, reason.requester, reason.requiredName, reason.versionRange)
-            } else {
-                context.getString(R.string.crash_report_desc_missing_dep, reason.requester, reason.requiredName)
+            val desc = when {
+                reason.requester.isBlank() && reason.versionRange != null ->
+                    context.getString(R.string.crash_report_desc_missing_dep_anon_version, reason.requiredName, reason.versionRange)
+                reason.requester.isBlank() ->
+                    context.getString(R.string.crash_report_desc_missing_dep_anon, reason.requiredName)
+                reason.versionRange != null ->
+                    context.getString(R.string.crash_report_desc_missing_dep_version, reason.requester, reason.requiredName, reason.versionRange)
+                else ->
+                    context.getString(R.string.crash_report_desc_missing_dep, reason.requester, reason.requiredName)
             }
             CrashReport(
                 R.string.crash_report_title_missing_dep, desc,
@@ -290,7 +374,11 @@ object CrashAnalyzer {
         }
         is CrashReason.WrongVersion -> CrashReport(
             R.string.crash_report_title_wrong_version,
-            context.getString(R.string.crash_report_desc_wrong_version, reason.requester, reason.requiredName, reason.requiredVersion, reason.installedVersion),
+            if (reason.requester.isBlank()) {
+                context.getString(R.string.crash_report_desc_wrong_version_anon, reason.requiredName, reason.requiredVersion, reason.installedVersion)
+            } else {
+                context.getString(R.string.crash_report_desc_wrong_version, reason.requester, reason.requiredName, reason.requiredVersion, reason.installedVersion)
+            },
             SuggestedMod(reason.requiredSlug, reason.requiredName, reason.requiredVersion, replaceInstalled = true),
             context.getString(R.string.crash_report_suggest_wrong_version, reason.requiredName, reason.requiredVersion),
             reason

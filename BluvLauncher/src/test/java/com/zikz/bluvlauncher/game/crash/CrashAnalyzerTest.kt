@@ -102,4 +102,41 @@ class CrashAnalyzerTest {
         assertEquals(-1, ModrinthFixer.compareVersions("0.4.10", "0.5.0"))
         assertEquals(1, ModrinthFixer.compareVersions("0.10.0", "0.9.9"))
     }
+
+    @Test
+    fun fabricUnquotedTargetMissing() {
+        val log = "\t - Mod 'Sodium Extra' (sodium-extra) 0.5.4 requires version 0.5.0 or later of sodium, which is missing!"
+        val r = CrashAnalyzer.parse(log, 1).single() as CrashReason.MissingDependency
+        assertEquals("Sodium Extra", r.requester)
+        assertEquals("sodium", r.requiredSlug)
+        assertEquals("0.5.0", r.versionRange)
+    }
+
+    @Test
+    fun fabricInstallLineWithoutRequester() {
+        val log = "A potential solution has been determined, this may resolve your problem:\n" +
+            "\t - Install fabric-api, version 0.92.0 or later.\n" +
+            "Some of your mods are incompatible with the game or each other!"
+        val r = CrashAnalyzer.parse(log, 1).first() as CrashReason.MissingDependency
+        assertEquals("", r.requester)
+        assertEquals("fabric-api", r.requiredSlug)
+        assertEquals("0.92.0", r.versionRange)
+    }
+
+    @Test
+    fun fabricReplaceLine() {
+        val log = "\t - Replace mod 'Sodium' (sodium) 0.4.10 with version 0.5.8 or later."
+        val r = CrashAnalyzer.parse(log, 1).first() as CrashReason.WrongVersion
+        assertEquals("0.4.10", r.installedVersion)
+        assertEquals("0.5.8", r.requiredVersion)
+    }
+
+    @Test
+    fun duplicateTargetsAreMerged() {
+        val log = "\t - Mod 'Sodium Extra' (sodium-extra) 0.5.4 requires version 0.5.0 or later of sodium, which is missing!\n" +
+            "\t - Mod 'Iris' (iris) 1.6.4 requires version 0.5.8 or later of sodium, but only the wrong version is present: 0.4.10!"
+        val list = CrashAnalyzer.parse(log, 1)
+        assertEquals(1, list.size)
+        assertTrue(list.single() is CrashReason.WrongVersion)
+    }
 }

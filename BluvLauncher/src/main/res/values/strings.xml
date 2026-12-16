@@ -1448,9 +1448,9 @@
     <string name="about_launcher_project_link">GitHub Link</string>
     <string name="about_sponsor">Sponsorship Support</string>
     <string name="disclaimer_title">Unofficial Version</string>
-    <string name="disclaimer_content">This is an unofficial modified version of Zalith Launcher 2.</string>
+    <string name="disclaimer_content">This is an unofficial modified version of Zalith Launcher 2 Plus.</string>
     <string name="disclaimer_original_repo">Original Repo</string>
-    <string name="launcher_fork_subtitle">a fork of Zalith Launcher 2</string>
+    <string name="launcher_fork_subtitle">a fork of Zalith Launcher 2 Plus</string>
     <string name="settings_renderer_external_driver">External Driver</string>
     <string name="settings_renderer_download_turnip">Download Turnip Driver</string>
     <string name="settings_renderer_download_turnip_summary">Select a Turnip driver version and download it from GitHub</string>
@@ -1698,4 +1698,12 @@
     <string name="about_whatsapp_title">WhatsApp Channel</string>
     <string name="about_whatsapp_text">Get news, updates and announcements about %s on our WhatsApp Channel.</string>
     <string name="about_whatsapp_join">Join</string>
+    <string name="crash_report_desc_missing_dep_anon">A mod requires supporting mod %1$s</string>
+    <string name="crash_report_desc_missing_dep_anon_version">A mod requires supporting mod %1$s (version %2$s)</string>
+    <string name="crash_report_desc_wrong_version_anon">%1$s must be version %2$s, but you have version %3$s installed. Download version %2$s to run the game normally.</string>
+    <string name="about_launcher_author_star1xr_title">Star1xr</string>
+    <string name="about_launcher_author_star1xr_text">Author of Zalith Launcher 2 Plus, the project %s is based on</string>
+    <string name="about_website_title">Website</string>
+    <string name="about_website_text">Visit the official %s website for downloads and news.</string>
+    <string name="about_website_open">Open</string>
 </resources>

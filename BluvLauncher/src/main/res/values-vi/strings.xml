@@ -1444,9 +1444,9 @@
     <string name="about_launcher_project_link">Liên kết GitHub</string>
     <string name="about_sponsor">Hỗ trợ tài trợ</string>
     <string name="disclaimer_title">Phiên bản không chính thức</string>
-    <string name="disclaimer_content">Đây là phiên bản sửa đổi không chính thức của Zalith Launcher 2.</string>
+    <string name="disclaimer_content">Đây là phiên bản sửa đổi không chính thức của Zalith Launcher 2 Plus.</string>
     <string name="disclaimer_original_repo">Repo gốc</string>
-    <string name="launcher_fork_subtitle">một nhánh của Zalith Launcher 2</string>
+    <string name="launcher_fork_subtitle">một nhánh của Zalith Launcher 2 Plus</string>
     <string name="settings_renderer_external_driver">Trình điều khiển bên ngoài</string>
     <string name="settings_renderer_download_turnip">Tải xuống trình điều khiển Turnip</string>
     <string name="settings_renderer_download_turnip_summary">Chọn một phiên bản trình điều khiển Turnip và tải xuống từ GitHub</string>
