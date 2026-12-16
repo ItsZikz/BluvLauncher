@@ -73,6 +73,7 @@ class AudioCaptureService : Service() {
         try {
             val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
             val projection = manager.getMediaProjection(code, data)
+                ?: throw IllegalStateException("MediaProjection unavailable")
             projection.registerCallback(object : MediaProjection.Callback() {
                 override fun onStop() {
                     GameRecorder.onProjectionStopped()
