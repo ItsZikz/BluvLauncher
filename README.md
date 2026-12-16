@@ -26,7 +26,7 @@
 
 ---
 
-> **Bluv Launcher** is a fork of [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2) by MovTery and contributors,
+> **Bluv Launcher** is a based of [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2) by MovTery and contributors,
 > maintained by **Zikz**. It is **not** an official Zalith Launcher release and is **not** affiliated with Mojang or Microsoft.
 
 ## Table of contents
