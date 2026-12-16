@@ -1,0 +1,171 @@
+/*
+ * Bluv Launcher (a fork of Zalith Launcher 2)
+ * Copyright (C) 2025 MovTery <movtery228@qq.com> and contributors
+ * Copyright (C) 2026 Zikz
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/gpl-3.0.txt>.
+ */
+
+package com.zikz.bluvlauncher.ui.theme
+
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+
+/** Bluv Launcher brand color (default). */
+val BluvGreen = Color(0xFF35D477)
+
+/**
+ * Accent gradient color pair. Used for primary buttons, selected-menu markers,
+ * glass edges and the wallpaper tint.
+ */
+data class AccentGradient(val start: Color, val end: Color) {
+    fun horizontal(): Brush = Brush.horizontalGradient(listOf(start, end))
+    fun diagonal(): Brush = Brush.linearGradient(listOf(start, end))
+    fun vertical(): Brush = Brush.verticalGradient(listOf(start, end))
+}
+
+val LocalAccentGradient = compositionLocalOf { AccentGradient(BluvGreen, Color(0xFF14B8A6)) }
+
+private data class BluvPreset(val gradient: AccentGradient)
+
+private val presets: Map<ColorThemeType, BluvPreset> = mapOf(
+    ColorThemeType.BLUV to BluvPreset(AccentGradient(BluvGreen, Color(0xFF14B8A6))),
+    ColorThemeType.AURORA to BluvPreset(AccentGradient(Color(0xFF35D477), Color(0xFF3B82F6))),
+    ColorThemeType.OCEAN to BluvPreset(AccentGradient(Color(0xFF22D3EE), Color(0xFF6366F1))),
+    ColorThemeType.SUNSET to BluvPreset(AccentGradient(Color(0xFFFB923C), Color(0xFFEC4899))),
+    ColorThemeType.SAKURA to BluvPreset(AccentGradient(Color(0xFFF9A8D4), Color(0xFFA78BFA))),
+    ColorThemeType.ROYAL to BluvPreset(AccentGradient(Color(0xFFA78BFA), Color(0xFF38BDF8))),
+    ColorThemeType.LAVA to BluvPreset(AccentGradient(Color(0xFFF97316), Color(0xFFEF4444))),
+    ColorThemeType.MONO to BluvPreset(AccentGradient(Color(0xFFE5E7EB), Color(0xFF9CA3AF))),
+)
+
+/** Built-in Bluv themes (green + gradient presets). */
+fun isBluvPreset(type: ColorThemeType): Boolean = type in presets
+
+fun accentGradientFor(type: ColorThemeType): AccentGradient? = presets[type]?.gradient
+
+private val nearBlack = Color(0xFF050807)
+
+/**
+ * Builds a dark "liquid glass" [ColorScheme] from a gradient color pair.
+ * Surfaces are near-black with a hint of the accent color so translucent cards
+ * stay readable on top of the wallpaper.
+ */
+fun bluvColorScheme(type: ColorThemeType, dark: Boolean): ColorScheme {
+    val g = presets[type]?.gradient ?: presets.getValue(ColorThemeType.BLUV).gradient
+    val start = g.start
+    val end = g.end
+    val mid = lerp(start, end, 0.5f)
+    val tint = lerp(start, end, 0.3f)
+    fun on(c: Color) = if (c.luminance() > 0.5f) Color(0xFF07130B) else Color.White
+    return if (dark) {
+        darkColorScheme(
+            primary = start,
+            onPrimary = lerp(start, Color.Black, 0.85f),
+            primaryContainer = lerp(start, Color.Black, 0.6f),
+            onPrimaryContainer = lerp(start, Color.White, 0.85f),
+            inversePrimary = lerp(start, Color.Black, 0.35f),
+            secondary = end,
+            onSecondary = lerp(end, Color.Black, 0.85f),
+            secondaryContainer = lerp(end, Color.Black, 0.62f),
+            onSecondaryContainer = lerp(end, Color.White, 0.85f),
+            tertiary = mid,
+            onTertiary = lerp(mid, Color.Black, 0.85f),
+            tertiaryContainer = lerp(mid, Color.Black, 0.62f),
+            onTertiaryContainer = lerp(mid, Color.White, 0.85f),
+            background = lerp(nearBlack, tint, 0.04f),
+            onBackground = Color(0xFFE6F2EA),
+            surface = lerp(nearBlack, tint, 0.05f),
+            onSurface = Color(0xFFE6F2EA),
+            surfaceVariant = lerp(nearBlack, tint, 0.14f),
+            onSurfaceVariant = Color(0xFFB4C4BA),
+            surfaceTint = start,
+            inverseSurface = Color(0xFFE6F2EA),
+            inverseOnSurface = Color(0xFF121A15),
+            outline = Color(0xFF7C8F83),
+            outlineVariant = lerp(nearBlack, tint, 0.22f),
+            scrim = Color.Black,
+            surfaceBright = lerp(nearBlack, tint, 0.17f),
+            surfaceDim = nearBlack,
+            surfaceContainerLowest = lerp(nearBlack, tint, 0.02f),
+            surfaceContainerLow = lerp(nearBlack, tint, 0.06f),
+            surfaceContainer = lerp(nearBlack, tint, 0.09f),
+            surfaceContainerHigh = lerp(nearBlack, tint, 0.12f),
+            surfaceContainerHighest = lerp(nearBlack, tint, 0.15f),
+        )
+    } else {
+        val p = lerp(start, Color.Black, 0.38f)
+        val s = lerp(end, Color.Black, 0.38f)
+        val t = lerp(mid, Color.Black, 0.38f)
+        lightColorScheme(
+            primary = p,
+            onPrimary = on(p),
+            primaryContainer = lerp(start, Color.White, 0.65f),
+            onPrimaryContainer = lerp(start, Color.Black, 0.8f),
+            inversePrimary = start,
+            secondary = s,
+            onSecondary = on(s),
+            secondaryContainer = lerp(end, Color.White, 0.68f),
+            onSecondaryContainer = lerp(end, Color.Black, 0.8f),
+            tertiary = t,
+            onTertiary = on(t),
+            tertiaryContainer = lerp(mid, Color.White, 0.68f),
+            onTertiaryContainer = lerp(mid, Color.Black, 0.8f),
+            background = lerp(Color.White, tint, 0.04f),
+            onBackground = Color(0xFF0F1A13),
+            surface = lerp(Color.White, tint, 0.04f),
+            onSurface = Color(0xFF0F1A13),
+            surfaceVariant = lerp(Color.White, tint, 0.16f),
+            onSurfaceVariant = Color(0xFF3D4B42),
+            surfaceTint = p,
+            inverseSurface = Color(0xFF1B2620),
+            inverseOnSurface = Color(0xFFEAF4EE),
+            outline = Color(0xFF6B7C72),
+            outlineVariant = lerp(Color.White, tint, 0.28f),
+            scrim = Color.Black,
+            surfaceBright = lerp(Color.White, tint, 0.02f),
+            surfaceDim = lerp(Color.White, tint, 0.14f),
+            surfaceContainerLowest = Color.White,
+            surfaceContainerLow = lerp(Color.White, tint, 0.05f),
+            surfaceContainer = lerp(Color.White, tint, 0.08f),
+            surfaceContainerHigh = lerp(Color.White, tint, 0.11f),
+            surfaceContainerHighest = lerp(Color.White, tint, 0.14f),
+        )
+    }
+}
+
+/**
+ * Accent gradient background for buttons / selected indicators.
+ */
+@Composable
+fun Modifier.accentGradientBackground(
+    shape: Shape,
+    alpha: Float = 1f,
+    gradient: AccentGradient = LocalAccentGradient.current,
+): Modifier = this
+    .clip(shape)
+    .drawBehind {
+        drawRect(brush = gradient.diagonal(), alpha = alpha)
+    }
