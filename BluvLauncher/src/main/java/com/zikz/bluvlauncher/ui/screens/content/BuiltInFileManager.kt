@@ -1,6 +1,8 @@
 package com.zikz.bluvlauncher.ui.screens.content
 
 import android.net.Uri
+import android.os.StatFs
+import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -1271,6 +1273,64 @@ private fun SidebarNavItem(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
+        )
+    }
+}
+
+@Composable
+private fun SidebarStorageFooter(rootDirectory: File) {
+    val context = LocalContext.current
+    // Pair(used, total) in bytes; null until measured or if the volume cannot be read
+    var usage by remember(rootDirectory) { mutableStateOf<Pair<Long, Long>?>(null) }
+
+    LaunchedEffect(rootDirectory) {
+        usage = withContext(Dispatchers.IO) {
+            try {
+                var dir: File? = rootDirectory
+                while (dir != null && !dir.exists()) dir = dir.parentFile
+                if (dir == null) {
+                    null
+                } else {
+                    val stat = StatFs(dir.absolutePath)
+                    val total = stat.totalBytes
+                    if (total <= 0L) null else (total - stat.availableBytes).coerceIn(0L, total) to total
+                }
+            } catch (e: Exception) {
+                Logger.warning(TAG, "Failed to read storage usage", e)
+                null
+            }
+        }
+    }
+
+    val current = usage ?: return
+    val (used, total) = current
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+    ) {
+        Text(
+            text = stringResource(R.string.file_manager_storage),
+            style = MaterialTheme.typography.labelMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Spacer(Modifier.height(6.dp))
+        LinearProgressIndicator(
+            progress = { (used.toFloat() / total.toFloat()).coerceIn(0f, 1f) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(4.dp)
+                .clip(RoundedCornerShape(2.dp))
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = "${Formatter.formatShortFileSize(context, used)} / ${Formatter.formatShortFileSize(context, total)}",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
