@@ -43,7 +43,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -306,11 +305,11 @@ private fun <E> SuggestionsText(
         }
     ) {
         val fieldShape by animateShapeAsState(
-            if (showSuggestions) CutCornerShape(
+            if (showSuggestions) RoundedCornerShape(
                 topStart = 16.0.dp, topEnd = 16.0.dp,
                 bottomStart = 0.dp, bottomEnd = 0.dp
             )
-            else CutCornerShape(topStart = 16.dp, topEnd = 4.dp, bottomEnd = 16.dp, bottomStart = 4.dp)
+            else RoundedCornerShape(topStart = 16.dp, topEnd = 4.dp, bottomEnd = 16.dp, bottomStart = 4.dp)
         )
         OwnOutlinedTextField(
             modifier = modifier
@@ -349,7 +348,7 @@ private fun <E> SuggestionsText(
             onDismissRequest = {
                 focusManager.clearFocus(false)
             },
-            shape = CutCornerShape(
+            shape = RoundedCornerShape(
                 topStart = 0.dp, topEnd = 0.dp,
                 bottomStart = 16.0.dp, bottomEnd = 16.0.dp,
             )
@@ -614,7 +613,7 @@ private fun GameVersionFilterLayout(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(bottom = 10.dp),
-                                shape = CutCornerShape(topStart = 14.dp, topEnd = 4.dp, bottomEnd = 14.dp, bottomStart = 4.dp),
+                                shape = RoundedCornerShape(topStart = 14.dp, topEnd = 4.dp, bottomEnd = 14.dp, bottomStart = 4.dp),
                                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                             ) {
                                 Row(
@@ -709,7 +708,7 @@ private fun GameVersionTab(
     Surface(
         modifier = modifier,
         onClick = onClick,
-        shape = CutCornerShape(topStart = 14.dp, topEnd = 4.dp, bottomEnd = 14.dp, bottomStart = 4.dp),
+        shape = RoundedCornerShape(topStart = 14.dp, topEnd = 4.dp, bottomEnd = 14.dp, bottomStart = 4.dp),
         color = containerColor,
         shadowElevation = if (selected) 2.dp else 0.dp
     ) {
