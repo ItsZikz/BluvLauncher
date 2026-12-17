@@ -1237,4 +1237,17 @@
     <string name="settings_launcher_color_theme_style">Estilo de paleta</string>
     <string name="settings_renderer_env_title">Variável de ambiente: %s</string>
     <string name="settings_renderer_config_title">Configuração do Renderizador</string>
+    <string name="about_hero_made_by">Criado por %1$s</string>
+    <string name="about_hero_license">Software livre licenciado sob a GPL-3.0</string>
+    <string name="about_hero_disclaimer">Versão não oficial baseada no Zalith Launcher 2 Plus (derivado do Zalith Launcher 2). Sem afiliação ou apoio da Mojang, da Microsoft ou da equipe do Zalith Launcher.</string>
+    <string name="about_source_code">Código-fonte</string>
+    <string name="about_support_title">Apoie o desenvolvimento</string>
+    <string name="about_support_text">O %1$s é gratuito. Se você gostar, uma doação ajuda a mantê-lo atualizado.</string>
+    <string name="about_donate">Doar</string>
+    <string name="about_section_launcher">Sobre o launcher</string>
+    <string name="home_welcome">Bem-vindo de volta,</string>
+    <string name="home_hero_tagline">Sua próxima jornada começa aqui.</string>
+    <string name="home_release_title">Versões do Minecraft</string>
+    <string name="home_release_text">Releases, snapshots e versões antigas</string>
+    <string name="home_release_install">Instalar</string>
 </resources>

@@ -22,6 +22,20 @@ import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import com.zikz.bluvlauncher.ui.theme.onGradient
+import com.zikz.bluvlauncher.ui.theme.LocalAccentGradient
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -122,27 +136,36 @@ fun GameMenuSubscreen(
             }
 
             Column {
-                //顶贴标签栏
-                SecondaryScrollableTabRow(
-                    selectedTabIndex = controlMenuTabIndex,
-                    edgePadding = 0.dp,
-                    minTabWidth = 58.dp,
-                    containerColor = cardTitleColor(),
+                //Icon segment bar: the selected control page is filled with the accent gradient
+                val accent = LocalAccentGradient.current
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(cardTitleColor())
+                        .horizontalScroll(rememberScrollState())
+                        .padding(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     controlTabs.forEachIndexed { index, iconTab ->
-                        Tab(
-                            selected = index == controlMenuTabIndex,
-                            onClick = {
-                                onControlMenuTabChange(index)
-                            },
-                            icon = {
-                                Icon(
-                                    modifier = Modifier.size(iconTab.iconSize),
-                                    painter = painterResource(iconTab.iconRes),
-                                    contentDescription = null
+                        val selected = index == controlMenuTabIndex
+                        Box(
+                            modifier = Modifier
+                                .size(42.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(
+                                    if (selected) accent.horizontal()
+                                    else SolidColor(LocalContentColor.current.copy(alpha = 0.08f))
                                 )
-                            }
-                        )
+                                .clickable { onControlMenuTabChange(index) },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                modifier = Modifier.size(iconTab.iconSize),
+                                painter = painterResource(iconTab.iconRes),
+                                contentDescription = null,
+                                tint = if (selected) accent.onGradient() else LocalContentColor.current
+                            )
+                        }
                     }
                 }
 
@@ -177,11 +200,23 @@ fun GameMenuSubscreen(
             }
         },
         rightMenuTitle = {
-            Text(
-                modifier = Modifier.padding(all = 8.dp),
-                text = stringResource(R.string.game_menu_title),
-                style = MaterialTheme.typography.titleMedium
-            )
+            Row(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(width = 3.dp, height = 18.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(LocalAccentGradient.current.vertical())
+                )
+                Text(
+                    text = stringResource(R.string.game_menu_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            }
         },
         rightMenuContent = {
             GameActionContent(

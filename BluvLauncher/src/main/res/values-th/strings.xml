@@ -370,4 +370,17 @@
     <string name="game_menu_option_menu_ball_opacity">ความโปร่งใสของปุ่มเมนูหลัก</string>
     <string name="game_menu_option_send_keycode">ส่งรหัสปุ่ม</string>
     <string name="game_menu_option_replacement_control">แทนที่ชุดปุ่มควบคุม</string>
+    <string name="about_hero_made_by">สร้างโดย %1$s</string>
+    <string name="about_hero_license">ซอฟต์แวร์เสรีภายใต้สัญญาอนุญาต GPL-3.0</string>
+    <string name="about_hero_disclaimer">บิลด์ไม่เป็นทางการที่อ้างอิงจาก Zalith Launcher 2 Plus (ต่อยอดจาก Zalith Launcher 2) ไม่มีส่วนเกี่ยวข้องหรือได้รับการรับรองจาก Mojang, Microsoft หรือทีม Zalith Launcher</string>
+    <string name="about_source_code">ซอร์สโค้ด</string>
+    <string name="about_support_title">สนับสนุนการพัฒนา</string>
+    <string name="about_support_text">%1$s ใช้งานฟรี หากชอบ การบริจาคช่วยให้อัปเดตต่อไปได้</string>
+    <string name="about_donate">บริจาค</string>
+    <string name="about_section_launcher">เกี่ยวกับแลนเชอร์</string>
+    <string name="home_welcome">ยินดีต้อนรับกลับมา</string>
+    <string name="home_hero_tagline">การเดินทางครั้งใหม่เริ่มต้นที่นี่</string>
+    <string name="home_release_title">เวอร์ชัน Minecraft</string>
+    <string name="home_release_text">รีลีส สแนปชอต และเวอร์ชันเก่า</string>
+    <string name="home_release_install">ติดตั้ง</string>
 </resources>

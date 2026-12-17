@@ -1448,9 +1448,8 @@
     <string name="about_launcher_project_link">GitHub Link</string>
     <string name="about_sponsor">Sponsorship Support</string>
     <string name="disclaimer_title">Unofficial Version</string>
-    <string name="disclaimer_content">This is an unofficial modified version of Zalith Launcher 2 Plus.</string>
+    <string name="disclaimer_content">Unofficial build based on Zalith Launcher 2 Plus. Not affiliated with Mojang, Microsoft or the Zalith Launcher team.</string>
     <string name="disclaimer_original_repo">Original Repo</string>
-    <string name="launcher_fork_subtitle">a fork of Zalith Launcher 2 Plus</string>
     <string name="settings_renderer_external_driver">External Driver</string>
     <string name="settings_renderer_download_turnip">Download Turnip Driver</string>
     <string name="settings_renderer_download_turnip_summary">Select a Turnip driver version and download it from GitHub</string>
@@ -1545,13 +1544,6 @@
     <string name="account_capes_delete_message">Are you sure you want to delete \"%s\"?</string>
 
     <!-- Rank and Play Time -->
-    <string name="rank_novice">Novice</string>
-    <string name="rank_player">Player</string>
-    <string name="rank_experienced">Experienced</string>
-    <string name="rank_veteran">Veteran</string>
-    <string name="rank_master">Master</string>
-    <string name="rank_legend">Legend</string>
-    <string name="play_time_format">Play Time: %s Hours</string>
 
 
 
@@ -1674,4 +1666,17 @@
     <string name="theme_color_custom_gradient">Custom gradient</string>
     <string name="settings_launcher_animated_gradient_title">Flowing gradient</string>
     <string name="settings_launcher_animated_gradient_summary">The accent gradient slowly flows across buttons, switches and indicators</string>
+    <string name="about_hero_made_by">Made by %1$s</string>
+    <string name="about_hero_license">Free software licensed under GPL-3.0</string>
+    <string name="about_hero_disclaimer">Unofficial build based on Zalith Launcher 2 Plus (derived from Zalith Launcher 2). Not affiliated with or endorsed by Mojang, Microsoft or the Zalith Launcher team.</string>
+    <string name="about_source_code">Source code</string>
+    <string name="about_support_title">Support development</string>
+    <string name="about_support_text">%1$s is free. If you like it, a donation helps keep it updated.</string>
+    <string name="about_donate">Donate</string>
+    <string name="about_section_launcher">About the launcher</string>
+    <string name="home_welcome">Welcome back,</string>
+    <string name="home_hero_tagline">Your next journey starts here.</string>
+    <string name="home_release_title">Minecraft versions</string>
+    <string name="home_release_text">Releases, snapshots and old versions</string>
+    <string name="home_release_install">Install</string>
 </resources>

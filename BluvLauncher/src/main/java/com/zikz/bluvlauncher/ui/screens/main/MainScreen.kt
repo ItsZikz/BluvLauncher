@@ -30,6 +30,10 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import com.zikz.bluvlauncher.ui.theme.onGradient
+import com.zikz.bluvlauncher.ui.components.GradientProgressBar
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.font.FontWeight
 import com.zikz.bluvlauncher.ui.theme.LocalAccentGradient
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.background
@@ -203,7 +207,7 @@ fun MainScreen(
             SideDock(
                 modifier = Modifier
                     .fillMaxHeight()
-                    .width(78.dp)
+                    .width(156.dp)
                     .padding(start = 8.dp, top = 8.dp, bottom = 8.dp),
                 mainScreenKey = mainScreenKey,
                 inLauncherScreen = inLauncherScreen,
@@ -253,7 +257,8 @@ fun MainScreen(
                     contentColor = onBackgroundColor(),
                     onScreenBack = {
                         screenBackStackModel.mainScreen.backStack.removeFirstOrNull()
-                    }
+                    },
+                    toMainScreen = toMainScreen
                 )
 
                 //Accent gradient hairline under the page header
@@ -287,8 +292,8 @@ fun MainScreen(
                         isExpanded = isTaskMenuExpanded,
                         modifier = Modifier
                             .fillMaxHeight()
-                            .fillMaxWidth(0.3f)
-                            .align(Alignment.CenterStart)
+                            .fillMaxWidth(0.36f)
+                            .align(Alignment.CenterEnd)
                             .padding(all = 6.dp)
                     ) {
                         changeTasksExpandedState()
@@ -536,11 +541,11 @@ private fun TaskMenu(
     AnimatedVisibility(
         modifier = modifier,
         enter = slideInHorizontally(
-            initialOffsetX = { if (isRtl) it else -it },
+            initialOffsetX = { if (isRtl) -it else it },
             animationSpec = getAnimateTween()
         ) + fadeIn(),
         exit = slideOutHorizontally(
-            targetOffsetX = { if (isRtl) it else -it },
+            targetOffsetX = { if (isRtl) -it else it },
             animationSpec = getAnimateTween()
         ) + fadeOut(),
         visible = show
@@ -550,37 +555,48 @@ private fun TaskMenu(
                 .fillMaxSize()
                 .padding(all = 6.dp),
             influencedByBackground = false,
-            shape = MaterialTheme.shapes.extraLarge,
+            shape = MaterialTheme.shapes.large,
             colors = CardDefaults.cardColors(
-                containerColor = backgroundColor(),
+                containerColor = backgroundColor().copy(alpha = 0.92f),
                 contentColor = onBackgroundColor()
             ),
-            elevation = CardDefaults.elevatedCardElevation(defaultElevation = 6.dp)
+            elevation = CardDefaults.elevatedCardElevation(defaultElevation = 8.dp)
         ) {
             Column {
-                CardTitleLayout(blur = 0) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        modifier = Modifier.weight(1f),
+                        text = stringResource(R.string.main_task_menu),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold
+                    )
                     Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp)
-                            .padding(top = 8.dp, bottom = 4.dp)
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(LocalAccentGradient.current.diagonal())
+                            .padding(horizontal = 8.dp, vertical = 2.dp)
                     ) {
-                        IconButton(
-                            modifier = Modifier
-                                .size(28.dp)
-                                .align(Alignment.CenterStart),
-                            onClick = changeExpandedState
-                        ) {
-                            Icon(
-                                modifier = Modifier.size(28.dp),
-                                painter = painterResource(R.drawable.ic_arrow_left_rounded),
-                                contentDescription = stringResource(R.string.generic_collapse)
-                            )
-                        }
-
                         Text(
-                            modifier = Modifier.align(Alignment.Center),
-                            text = stringResource(R.string.main_task_menu)
+                            text = tasks.size.toString(),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = LocalAccentGradient.current.onGradient()
+                        )
+                    }
+                    IconButton(
+                        modifier = Modifier.size(32.dp),
+                        onClick = changeExpandedState
+                    ) {
+                        Icon(
+                            modifier = Modifier.size(20.dp),
+                            painter = painterResource(R.drawable.ic_close),
+                            contentDescription = stringResource(R.string.generic_collapse)
                         )
                     }
                 }
@@ -624,7 +640,7 @@ private fun TaskItem(
     taskMessage: AndroidStringText?,
     rateBytesPerSec: Long?,
     modifier: Modifier = Modifier,
-    shape: Shape = MaterialTheme.shapes.large,
+    shape: Shape = MaterialTheme.shapes.medium,
     color: Color = cardColor(false),
     contentColor: Color = onCardColor(),
     onCancelClick: () -> Unit = {}
@@ -635,64 +651,55 @@ private fun TaskItem(
         color = color,
         contentColor = contentColor,
     ) {
-        Row(
-            modifier = Modifier.padding(all = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        Column(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            IconButton(
-                modifier = Modifier
-                    .size(24.dp)
-                    .align(Alignment.CenterVertically),
-                onClick = onCancelClick
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Icon(
-                    modifier = Modifier.size(20.dp),
-                    painter = painterResource(R.drawable.ic_close),
-                    contentDescription = stringResource(R.string.generic_cancel)
-                )
+                Box(modifier = Modifier.weight(1f)) {
+                    taskMessage?.let { message ->
+                        AndroidStringText(
+                            text = message,
+                            style = MaterialTheme.typography.labelLarge,
+                            maxLines = 2
+                        )
+                    }
+                }
+                IconButton(
+                    modifier = Modifier.size(28.dp),
+                    onClick = onCancelClick
+                ) {
+                    Icon(
+                        modifier = Modifier.size(18.dp),
+                        painter = painterResource(R.drawable.ic_close),
+                        contentDescription = stringResource(R.string.generic_cancel)
+                    )
+                }
             }
 
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .align(Alignment.CenterVertically)
+            GradientProgressBar(progress = taskProgress.takeIf { it >= 0f })
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                taskMessage?.let { message ->
-                    AndroidStringText(
-                        text = message,
-                        style = MaterialTheme.typography.labelMedium
+                Text(
+                    text = taskProgress.takeIf { it >= 0f }?.let { "${(it * 100).toInt()}%" } ?: "",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = LocalAccentGradient.current.start
+                )
+                rateBytesPerSec?.let { bytes ->
+                    val text = remember(bytes) { "${formatFileSize(bytes)}/s" }
+                    Text(
+                        text = text,
+                        style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.alpha(0.75f)
                     )
-                }
-
-                if (taskProgress < 0) { //负数则代表不确定
-                    LinearProgressIndicator(
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                } else {
-                    LinearProgressIndicator(
-                        progress = { taskProgress },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    taskProgress.takeIf { it >= 0f }?.let { progress ->
-                        Text(
-                            text = "${(progress * 100).toInt()}%",
-                            style = MaterialTheme.typography.labelMedium
-                        )
-                    }
-                    rateBytesPerSec?.let { bytes ->
-                        val text = remember(bytes) { "${formatFileSize(bytes)}/s" }
-                        Text(
-                            text = text,
-                            style = MaterialTheme.typography.labelMedium
-                        )
-                    }
                 }
             }
         }

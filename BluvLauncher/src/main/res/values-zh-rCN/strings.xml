@@ -1447,7 +1447,6 @@
     <string name="disclaimer_title">非官方版本</string>
     <string name="disclaimer_content">这是 Zalith Launcher 2 Plus 的非官方修改版本。</string>
     <string name="disclaimer_original_repo">原始仓库</string>
-    <string name="launcher_fork_subtitle">Zalith Launcher 2 Plus 的分支</string>
     <string name="settings_renderer_external_driver">外部驱动程序</string>
     <string name="settings_renderer_download_turnip">下载 Turnip 驱动程序</string>
     <string name="settings_renderer_download_turnip_summary">选择一个 Turnip 驱动程序版本并从 GitHub 下载</string>
@@ -1520,13 +1519,6 @@
     <string name="account_change_cape_failed_to_import">导入披风失败：%s</string>
 
     <!-- Rank and Play Time -->
-    <string name="rank_novice">新手</string>
-    <string name="rank_player">玩家</string>
-    <string name="rank_experienced">老手</string>
-    <string name="rank_veteran">资深</string>
-    <string name="rank_master">大师</string>
-    <string name="rank_legend">传奇</string>
-    <string name="play_time_format">游戏时间：%s 小时</string>
 
 
 

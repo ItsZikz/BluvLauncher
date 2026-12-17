@@ -110,18 +110,9 @@ fun TextRailItem(
 
             val left = (maxWidth - currentWidth) / 2
 
-            //Chamfered indicator (top-start / bottom-end corners cut), gradient filled
-            val cut = minOf(size.height * 0.34f, 12.dp.toPx())
+            //Rounded gradient indicator
             val right = left + currentWidth
-            val path = Path().apply {
-                moveTo(left + cut, 0f)
-                lineTo(right, 0f)
-                lineTo(right, size.height - cut)
-                lineTo(right - cut, size.height)
-                lineTo(left, size.height)
-                lineTo(left, cut)
-                close()
-            }
+            val path = indicatorPath(left, 0f, right, size.height, 9.dp.toPx())
             if (gradient != null) {
                 drawPath(path, Brush.horizontalGradient(listOf(gradient.start, gradient.end), startX = left, endX = right))
             } else {

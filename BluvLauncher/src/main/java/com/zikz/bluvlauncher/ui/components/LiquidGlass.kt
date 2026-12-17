@@ -37,26 +37,31 @@ import androidx.compose.ui.unit.dp
 fun liquidGlassBorder(): BorderStroke? {
     if (!AllSettings.liquidGlass.state) return null
     val g = LocalAccentGradient.current
+    //Light catches the top-left rim, the accent glows along the bottom-right edge
     return BorderStroke(
         width = 1.dp,
         brush = Brush.linearGradient(
-            listOf(
-                Color.White.copy(alpha = 0.42f),
-                g.start.copy(alpha = 0.30f),
-                g.end.copy(alpha = 0.20f),
-                Color.White.copy(alpha = 0.08f),
+            colorStops = arrayOf(
+                0.0f to Color.White.copy(alpha = 0.55f),
+                0.30f to g.start.copy(alpha = 0.28f),
+                0.65f to Color.White.copy(alpha = 0.05f),
+                1.0f to g.end.copy(alpha = 0.38f),
             )
         )
     )
 }
 
-/** Soft specular sheen from the top, only when liquid glass mode is on. */
+/** Soft specular sheen from the top plus a faint dark falloff at the bottom, only in liquid glass mode. */
 @Composable
 fun Modifier.liquidSheen(): Modifier {
     if (!AllSettings.liquidGlass.state) return this
     return this.background(
         Brush.verticalGradient(
-            listOf(Color.White.copy(alpha = 0.09f), Color.Transparent)
+            colorStops = arrayOf(
+                0.0f to Color.White.copy(alpha = 0.13f),
+                0.35f to Color.White.copy(alpha = 0.03f),
+                1.0f to Color.Black.copy(alpha = 0.18f),
+            )
         )
     )
 }

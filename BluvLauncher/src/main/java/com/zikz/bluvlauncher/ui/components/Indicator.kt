@@ -19,18 +19,11 @@
 
 package com.zikz.bluvlauncher.ui.components
 
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Path
 
-/**
- * Chamfered rectangle used by Bluv selection indicators: the top-start and bottom-end corners
- * are cut diagonally by [cut] pixels.
- */
-fun chamferPath(left: Float, top: Float, right: Float, bottom: Float, cut: Float): Path = Path().apply {
-    moveTo(left + cut, top)
-    lineTo(right, top)
-    lineTo(right, bottom - cut)
-    lineTo(right - cut, bottom)
-    lineTo(left, bottom)
-    lineTo(left, top + cut)
-    close()
+/** Rounded rectangle path used by Bluv selection indicators (dock, rails, menus). */
+fun indicatorPath(left: Float, top: Float, right: Float, bottom: Float, radius: Float): Path = Path().apply {
+    addRoundRect(RoundRect(left, top, right, bottom, CornerRadius(radius, radius)))
 }

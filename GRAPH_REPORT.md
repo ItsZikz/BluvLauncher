@@ -4,18 +4,18 @@ Short map kept for faster future edits. Update it only when structure changes.
 
 ## Shared design system (`BluvLauncher/src/main/java/com/zikz/bluvlauncher/ui`)
 - `theme/BluvThemes.kt`   gradient presets, `bluvColorScheme`, `AccentGradient`, `LocalGradientPhase`, `accentFlow`
-- `theme/BluvShapes.kt`   chamfer `Shapes` (passed to the theme) + `BluvButtonShape`
+- `theme/BluvShapes.kt`   rounded `Shapes` tuned per size (passed to the theme) + `BluvButtonShape`
 - `theme/Type.kt`         Oxanium typography (font file downloaded at build time into assets/fonts)
 - `components/GradientButton.kt`  `Button` wrapper (gradient unless caller passes colors) used app-wide
-- `components/GradientRailItem.kt` `NavigationRailItem` wrapper (gradient chamfer tile)
+- `components/GradientRailItem.kt` `NavigationRailItem` wrapper (gradient tile)
 - `components/Switch.kt`  gradient `DefaultSwitch`;  `components/LiquidGlass.kt` glass border + sheen
-- `components/_SimpleRail.kt` `TextRailItem` (chamfer gradient indicator);  `components/Chamfer.kt` path helper
+- `components/_SimpleRail.kt` `TextRailItem` (gradient indicator);  `components/Indicator.kt` path helper; `components/SectionMenu.kt` labeled section list; `components/GradientProgressBar.kt`
 
 ## Layout
-- `screens/main/MainScreen.kt`  Row[`SideDock`, Column[`ContentHeader`, gradient line, NavigationUI + TaskMenu]]
+- `screens/main/MainScreen.kt`  Row[`SideDock`, Column[`ContentHeader` (chips), gradient line, NavigationUI + TaskMenu]]
 - `screens/main/SideDock.kt`    dock + header composables
-- `screens/content/LauncherScreen.kt` home: QuickActionRow, ContentMenu (changelog/log/custom page), PlayBar
-- `screens/content/settings/*`  settings pages (cards use chamfer shapes from `layouts/_SettingsCard.kt`)
+- `screens/content/LauncherScreen.kt` home: HomeHeroRow (hero + install card), ContentMenu (changelog/log/custom page), PlayBar
+- `screens/content/settings/*`  settings pages (cards use shapes from `layouts/_SettingsCard.kt`)
 - `screens/game/*`              in-game UI; `game/elements/GameBall.kt` = FPS/RAM HUD
 
 ## Other

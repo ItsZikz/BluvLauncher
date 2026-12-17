@@ -35,7 +35,7 @@ import androidx.compose.material3.NavigationRailItem as MaterialRailItem
 
 /**
  * Drop-in replacement for Material 3 `NavigationRailItem`.
- * The selected item gets a chamfered accent-gradient tile instead of the stock pill indicator.
+ * The selected item gets a roundeded accent-gradient tile instead of the stock pill indicator.
  * If a caller passes its own [colors], the stock indicator is kept.
  */
 @Composable
@@ -74,19 +74,10 @@ fun NavigationRailItem(
         modifier = modifier.drawBehind {
             if (selected) {
                 val inset = 4.dp.toPx()
-                val cut = 12.dp.toPx()
                 val l = inset
                 val r = size.width - inset
                 val b = size.height - inset
-                val path = Path().apply {
-                    moveTo(l + cut, inset)
-                    lineTo(r, inset)
-                    lineTo(r, b - cut)
-                    lineTo(r - cut, b)
-                    lineTo(l, b)
-                    lineTo(l, inset + cut)
-                    close()
-                }
+                val path = indicatorPath(l, inset, r, b, 10.dp.toPx())
                 drawPath(path, Brush.linearGradient(listOf(gradient.start, gradient.end)))
             }
         },

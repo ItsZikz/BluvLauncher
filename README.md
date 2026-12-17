@@ -27,7 +27,7 @@
 
 ---
 
-> **Bluv Launcher** is based on [Zalith Launcher 2 Plus](https://github.com/Star1xr/ZalithLauncher2Plus) by **Star1xr**,
+> **Bluv Launcher** is an unofficial build based on [Zalith Launcher 2 Plus](https://github.com/Star1xr/ZalithLauncher2Plus) by **Star1xr**,
 > which is itself based on [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2) by **MovTery** and contributors.
 > Bluv Launcher is maintained by **Zikz**. It is **not** an official Zalith Launcher release and is **not** affiliated with Mojang or Microsoft.
 
@@ -54,11 +54,11 @@ APKs with the tag as the app version, so the update dialog appears for everyone 
 
 | | |
 |---|---|
-| **Chamfer design language** | Diagonal-cut corners on every card, button, dialog and switch, paired with the Oxanium typeface. |
+| **Tuned shapes** | Plain square/rounded shapes with a radius chosen per component: tiny tags stay tight, buttons and fields are softly rounded, cards and dialogs get a calm medium radius. Paired with the Oxanium typeface. |
 | **Dark liquid-glass UI** | Translucent dark glass cards with a glowing gradient edge. No blur, so it stays smooth on weak GPUs. |
 | **Gradient everywhere** | Buttons, switches, the navigation dock and the header line all use the accent gradient. Pick a preset (Bluv Green, Aurora, Ocean, Sunset, Sakura, Royal, Lava, Mono) or build your own two-color gradient. |
 | **Flowing gradient** | The accent gradient can slowly flow across the UI. It only redraws, never recomposes, so it stays light. |
-| **Navigation dock** | A floating dock on the left replaces the top bar; the home page is a quick-action row, content, and a wide play bar. |
+| **Layout** | Header chips (brand and version, page title, a Liquid Glass quick toggle, clock), a labeled navigation dock on the left, and a home page with a hero card, an install card, content and a wide play bar. |
 | **Oxanium font** | The whole UI uses the Oxanium typeface. |
 | **Game audio recording** | Screen recording can capture the in-game sound, not just the microphone (Android 10+). |
 | **Default wallpaper** | A green Minecraft-style wallpaper is installed on first launch; change or remove it any time. |
@@ -67,7 +67,7 @@ APKs with the tag as the app version, so the update dialog appears for everyone 
 
 ## Themes and design
 
-- **Liquid glass mode** (Settings → Launcher): dark translucent surfaces, gradient rim light, soft top sheen.
+- **Liquid glass mode** (default; Settings → Launcher or the header chip): near-black translucent glass, light-catching rim, soft top sheen. No blur.
 - **Color themes**: Bluv Green (default), Aurora, Ocean, Sunset, Sakura, Royal, Lava, Mono, **Custom gradient** (pick any two colors), plus the dynamic and custom-color palettes.
 - **Flowing gradient** toggle in the same page.
 - **Dark mode is the default**; light and system-follow modes remain available.

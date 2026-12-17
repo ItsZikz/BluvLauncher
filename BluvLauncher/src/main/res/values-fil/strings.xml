@@ -247,4 +247,17 @@
     <string name="download_assets_category_decoration">Dekorasyon</string>
     <string name="download_assets_category_mobs">Mga Mob</string>
     <string name="download_assets_category_equipment">Kagamitan</string>
+    <string name="about_hero_made_by">Gawa ni %1$s</string>
+    <string name="about_hero_license">Libreng software na lisensyado sa GPL-3.0</string>
+    <string name="about_hero_disclaimer">Hindi opisyal na build na batay sa Zalith Launcher 2 Plus (hango sa Zalith Launcher 2). Walang kaugnayan o pag-endorso mula sa Mojang, Microsoft, o sa koponan ng Zalith Launcher.</string>
+    <string name="about_source_code">Source code</string>
+    <string name="about_support_title">Suportahan ang pag-develop</string>
+    <string name="about_support_text">Libre ang %1$s. Kung nagustuhan mo, makakatulong ang donasyon para patuloy itong ma-update.</string>
+    <string name="about_donate">Mag-donate</string>
+    <string name="about_section_launcher">Tungkol sa launcher</string>
+    <string name="home_welcome">Maligayang pagbabalik,</string>
+    <string name="home_hero_tagline">Dito nagsisimula ang bago mong paglalakbay.</string>
+    <string name="home_release_title">Mga bersyon ng Minecraft</string>
+    <string name="home_release_text">Mga release, snapshot, at lumang bersyon</string>
+    <string name="home_release_install">I-install</string>
 </resources>

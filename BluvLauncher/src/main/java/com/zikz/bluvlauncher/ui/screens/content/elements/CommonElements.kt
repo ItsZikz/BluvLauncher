@@ -44,7 +44,6 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.zikz.bluvlauncher.ui.components.Button
 import androidx.compose.material3.DropdownMenu
@@ -561,7 +560,7 @@ fun MemoryPreview(
     Box(
         modifier = modifier
             .height(IntrinsicSize.Min)
-            .clip(CutCornerShape(topStart = 8.dp, topEnd = 2.dp, bottomEnd = 8.dp, bottomStart = 2.dp))
+            .clip(RoundedCornerShape(6.dp))
             .background(backgroundColor)
     ) {
         val usedText = usedText(usedMemory, totalMemory)
@@ -607,7 +606,7 @@ fun MemoryPreview(
                         .fillMaxHeight()
                         .fillMaxWidth(usedRatio)
                         .clip(
-                            CutCornerShape(
+                            RoundedCornerShape(
                                 topStart = 12.dp,
                                 bottomStart = 12.dp,
                                 topEnd = if (usedRatio == 1f) 12.dp else 0.dp,
@@ -641,7 +640,7 @@ fun MemoryPreview(
                             .fillMaxHeight()
                             .fillMaxWidth(previewRatio)
                             .clip(
-                                CutCornerShape(
+                                RoundedCornerShape(
                                     topStart = if (usedRatio == 0f) 12.dp else 0.dp,
                                     bottomStart = if (usedRatio == 0f) 12.dp else 0.dp,
                                     topEnd = if (previewRatio == 1f) 12.dp else 0.dp,

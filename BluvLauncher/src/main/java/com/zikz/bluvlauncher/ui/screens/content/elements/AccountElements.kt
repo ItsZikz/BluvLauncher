@@ -167,7 +167,6 @@ import com.zikz.bluvlauncher.ui.theme.cardColor
 import com.zikz.bluvlauncher.ui.theme.itemColor
 import com.zikz.bluvlauncher.ui.theme.onCardColor
 import com.zikz.bluvlauncher.ui.theme.onItemColor
-import com.zikz.bluvlauncher.utils.PlayTimeUtils
 import com.zikz.bluvlauncher.utils.animation.getAnimateTween
 import com.zikz.bluvlauncher.utils.logging.Logger
 import java.io.File
@@ -356,24 +355,9 @@ fun AccountAvatar(
                 )
             )
             if (account != null) {
-                val context = LocalContext.current
-                val playTimeMs = AllSettings.playTime.state
-                
                 Text(
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                     text = getAccountTypeName(account),
-                    style = MaterialTheme.typography.labelSmall
-                )
-                Text(
-                    modifier = Modifier.align(Alignment.CenterHorizontally),
-                    text = PlayTimeUtils.getRankName(context, playTimeMs),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    modifier = Modifier.align(Alignment.CenterHorizontally),
-                    text = PlayTimeUtils.formatPlayTime(context, playTimeMs),
                     style = MaterialTheme.typography.labelSmall
                 )
             }

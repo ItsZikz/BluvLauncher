@@ -22,4 +22,17 @@
     <string name="theme_color_custom_gradient">自定义渐变</string>
     <string name="settings_launcher_animated_gradient_title">流动渐变</string>
     <string name="settings_launcher_animated_gradient_summary">强调渐变会在按钮、开关和指示器上缓慢流动</string>
+    <string name="about_hero_made_by">作者：%1$s</string>
+    <string name="about_hero_license">基于 GPL-3.0 许可的自由软件</string>
+    <string name="about_hero_disclaimer">基于 Zalith Launcher 2 Plus（源自 Zalith Launcher 2）的非官方构建。与 Mojang、Microsoft 或 Zalith Launcher 团队无关联，也未获其认可。</string>
+    <string name="about_source_code">源代码</string>
+    <string name="about_support_title">支持开发</string>
+    <string name="about_support_text">%1$s 免费使用。如果你喜欢，捐赠能帮助它持续更新。</string>
+    <string name="about_donate">捐赠</string>
+    <string name="about_section_launcher">关于启动器</string>
+    <string name="home_welcome">欢迎回来，</string>
+    <string name="home_hero_tagline">你的新旅程从这里开始。</string>
+    <string name="home_release_title">Minecraft 版本</string>
+    <string name="home_release_text">正式版、快照和旧版本</string>
+    <string name="home_release_install">安装</string>
 </resources>

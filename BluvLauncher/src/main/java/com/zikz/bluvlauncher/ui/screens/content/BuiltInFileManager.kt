@@ -28,6 +28,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import com.zikz.bluvlauncher.ui.theme.onGradient
+import com.zikz.bluvlauncher.ui.theme.LocalAccentGradient
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -1236,39 +1238,23 @@ private fun SidebarNavItem(
     selected: Boolean,
     onClick: () -> Unit
 ) {
-    val backgroundColor by animateColorAsState(
-        targetValue = if (selected)
-            MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)
-        else Color.Transparent,
+    val gradient = LocalAccentGradient.current
+    val contentColor by animateColorAsState(
+        targetValue = if (selected) gradient.onGradient() else LocalContentColor.current,
         animationSpec = tween(220),
-        label = "navBg_$label"
+        label = "navContent_$label"
     )
-    val accentColor by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
-        animationSpec = tween(220),
-        label = "navAccent_$label"
-    )
-    val contentColor =
-        if (selected) MaterialTheme.colorScheme.primary else LocalContentColor.current
+    val shape = RoundedCornerShape(10.dp)
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.large)
-            .background(backgroundColor)
+            .clip(shape)
+            .then(if (selected) Modifier.background(gradient.horizontal(), shape) else Modifier)
             .combinedClickable(onClick = onClick)
-            .padding(vertical = 10.dp),
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .padding(start = 4.dp)
-                .width(3.dp)
-                .height(20.dp)
-                .clip(RoundedCornerShape(50))
-                .background(accentColor)
-        )
-        Spacer(Modifier.width(9.dp))
         Icon(
             painter = painterResource(id = icon),
             contentDescription = null,
@@ -1279,114 +1265,12 @@ private fun SidebarNavItem(
         Text(
             text = label,
             style = MaterialTheme.typography.bodyMedium.copy(
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
             ),
             color = contentColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
-        )
-    }
-}
-
-@Composable
-private fun SidebarStorageFooter(rootDirectory: File) {
-    var gameDirBytes by remember(rootDirectory) { mutableLongStateOf(0L) }
-    var partitionTotal by remember(rootDirectory) { mutableLongStateOf(1L) }
-    var partitionFree by remember(rootDirectory) { mutableLongStateOf(0L) }
-
-    LaunchedEffect(rootDirectory) {
-        withContext(Dispatchers.IO) {
-            gameDirBytes = try {
-                rootDirectory.walkTopDown().filter { it.isFile }.sumOf { it.length() }
-            } catch (_: Exception) { 0L }
-            partitionTotal = try {
-                rootDirectory.totalSpace.coerceAtLeast(1L)
-            } catch (_: Exception) { 1L }
-            partitionFree = try {
-                rootDirectory.usableSpace
-            } catch (_: Exception) { 0L }
-        }
-    }
-
-    val partitionUsed = (partitionTotal - partitionFree).coerceAtLeast(0L)
-    val partitionProgress =
-        (partitionUsed.toFloat() / partitionTotal.toFloat()).coerceIn(0f, 1f)
-
-    val pathText = remember(rootDirectory) {
-        val p = rootDirectory.absolutePath
-        if (p.length > 28) "\u2026${p.takeLast(26)}" else p
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 2.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_folder_outlined),
-                contentDescription = null,
-                modifier = Modifier.size(11.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-            )
-            Text(
-                text = pathText,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = stringResource(R.string.file_manager_game_data),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-            )
-            Text(
-                text = formatBytesShort(gameDirBytes),
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontWeight = FontWeight.Medium
-                ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-            )
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = stringResource(R.string.file_manager_storage),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-            )
-            Text(
-                text = "${formatBytesShort(partitionUsed)} / ${formatBytesShort(partitionTotal)}",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-            )
-        }
-
-        LinearProgressIndicator(
-            progress = { partitionProgress },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(3.dp)
-                .clip(RoundedCornerShape(50)),
-            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.65f),
-            trackColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
         )
     }
 }
@@ -1414,14 +1298,14 @@ private fun FileItemLayout(
     Surface(
         modifier = modifier
             .graphicsLayer(scaleX = scale.value, scaleY = scale.value)
-            .clip(MaterialTheme.shapes.large)
+            .clip(MaterialTheme.shapes.medium)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick),
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.medium,
         color = itemColor(),
         contentColor = onItemColor()
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             AnimatedVisibility(
@@ -1436,12 +1320,25 @@ private fun FileItemLayout(
                 )
             }
 
-            Icon(
-                painter = painterResource(getFileIcon(file)),
-                contentDescription = null,
-                modifier = Modifier.size(32.dp),
-                tint = LocalContentColor.current
-            )
+            //Icon tile: folders are tinted with the accent, files stay neutral
+            val accent = LocalAccentGradient.current
+            Box(
+                modifier = Modifier
+                    .size(42.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(
+                        if (file.isDirectory) accent.start.copy(alpha = 0.18f)
+                        else LocalContentColor.current.copy(alpha = 0.08f)
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(getFileIcon(file)),
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp),
+                    tint = if (file.isDirectory) accent.start else LocalContentColor.current
+                )
+            }
 
             Spacer(Modifier.width(12.dp))
 
@@ -1449,6 +1346,7 @@ private fun FileItemLayout(
                 Text(
                     text = file.name,
                     style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = if (file.isDirectory) FontWeight.SemiBold else FontWeight.Normal,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

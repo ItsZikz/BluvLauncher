@@ -39,7 +39,8 @@ import androidx.compose.material3.AlertDialog
 import com.zikz.bluvlauncher.ui.components.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import com.zikz.bluvlauncher.ui.components.NavigationRailItem
+import com.zikz.bluvlauncher.ui.components.SectionMenuItem
+import com.zikz.bluvlauncher.ui.components.sectionPanel
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -300,11 +301,13 @@ private fun TabMenu(
     Column(
         modifier = modifier
             .fadeEdge(scrollState)
-            .width(IntrinsicSize.Min)
+            .width(184.dp)
             .padding(start = 8.dp)
             .offset { IntOffset(x = xOffset.roundToPx(), y = 0) }
+            .sectionPanel()
+            .padding(8.dp)
             .verticalScroll(scrollState),
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.Start
     ) {
         Spacer(modifier = Modifier.height(12.dp))
         settingItems.forEach { item ->
@@ -323,7 +326,7 @@ private fun TabMenu(
                 )
             }
 
-            NavigationRailItem(
+            SectionMenuItem(
                 selected = versionsScreenKey === item.key,
                 onClick = {
                     if (item.key == NormalNavKey.Versions.UpdateLoader) {
@@ -354,7 +357,7 @@ private fun TabMenu(
                         modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
                         text = text,
                         maxLines = 1,
-                        style = MaterialTheme.typography.labelMedium
+                        style = MaterialTheme.typography.labelLarge
                     )
                 }
             )

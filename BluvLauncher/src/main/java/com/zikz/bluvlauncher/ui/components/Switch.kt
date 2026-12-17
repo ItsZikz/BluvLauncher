@@ -27,7 +27,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CutCornerShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
@@ -60,8 +60,8 @@ fun DefaultSwitch(
 ) {
     val gradient = LocalAccentGradient.current
     val progress by animateFloatAsState(if (checked) 1f else 0f, label = "BluvSwitch")
-    val trackShape = CutCornerShape(topStart = 10.dp, topEnd = 2.dp, bottomEnd = 10.dp, bottomStart = 2.dp)
-    val thumbShape = CutCornerShape(topStart = 6.dp, topEnd = 1.dp, bottomEnd = 6.dp, bottomStart = 1.dp)
+    val trackShape = RoundedCornerShape(8.dp)
+    val thumbShape = RoundedCornerShape(5.dp)
 
     Box(
         modifier = modifier

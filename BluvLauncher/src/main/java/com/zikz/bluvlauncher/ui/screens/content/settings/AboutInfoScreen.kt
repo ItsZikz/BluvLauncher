@@ -21,6 +21,10 @@ package com.zikz.bluvlauncher.ui.screens.content.settings
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import com.zikz.bluvlauncher.ui.theme.LocalAccentGradient
+import com.zikz.bluvlauncher.ui.components.BackgroundCard
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -30,7 +34,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.zikz.bluvlauncher.ui.components.Button
 import androidx.compose.material3.Icon
@@ -104,29 +107,26 @@ fun AboutInfoScreen(
             contentPadding = PaddingValues(all = 12.dp)
         ) { scope ->
             animatedItem(scope) { yOffset ->
+                AboutHeroCard(
+                    modifier = Modifier.offset { IntOffset(x = 0, y = yOffset.roundToPx()) },
+                    checkUpdate = checkUpdate,
+                    openLink = openLink
+                )
+            }
+
+            animatedItem(scope) { yOffset ->
+                AboutSupportCard(
+                    modifier = Modifier.offset { IntOffset(x = 0, y = yOffset.roundToPx()) },
+                    openLink = openLink
+                )
+            }
+
+            animatedItem(scope) { yOffset ->
                 ChunkLayout(
                     modifier = Modifier.offset { IntOffset(x = 0, y = yOffset.roundToPx()) },
-                    title = stringResource(R.string.about_launcher_title)
+                    title = stringResource(R.string.about_section_launcher)
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        ButtonIconItem(
-                            icon = painterResource(R.drawable.img_launcher),
-                            title = BuildKeys.LAUNCHER_NAME,
-                            text = stringResource(R.string.about_launcher_version, BuildConfig.VERSION_NAME),
-                            button = {
-                                Button(
-                                    onClick = checkUpdate
-                                ) {
-                                    Text(text = stringResource(R.string.upgrade_title))
-                                }
-                                Button(
-                                    onClick = { openLink(URL_PROJECT) }
-                                ) {
-                                    Text(text = stringResource(R.string.about_launcher_project_link))
-                                }
-                            }
-                        )
-
                         //作者：Zikz（本分支作者）
                         ButtonIconItem(
                             icon = painterResource(R.drawable.img_avatar_zikz),
@@ -142,20 +142,6 @@ fun AboutInfoScreen(
                                     onClick = { openLink(URL_ZIKZ) }
                                 ) {
                                     Text(text = stringResource(R.string.about_launcher_project_link))
-                                }
-                            }
-                        )
-
-                        //Official website
-                        ButtonIconItem(
-                            icon = painterResource(R.drawable.img_launcher),
-                            title = stringResource(R.string.about_website_title),
-                            text = stringResource(R.string.about_website_text, BuildKeys.LAUNCHER_NAME),
-                            button = {
-                                Button(
-                                    onClick = { openLink(URL_WEBSITE) }
-                                ) {
-                                    Text(text = stringResource(R.string.about_website_open))
                                 }
                             }
                         )
@@ -311,6 +297,109 @@ fun AboutInfoScreen(
     }
 }
 
+/**
+ * Top card of the About page: logo, name, version, author, license, the unofficial-build notice
+ * and the main links.
+ */
+@Composable
+private fun AboutHeroCard(
+    checkUpdate: () -> Unit,
+    openLink: (url: String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    BackgroundCard(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Image(
+                    modifier = Modifier
+                        .size(64.dp)
+                        .clip(RoundedCornerShape(14.dp)),
+                    painter = painterResource(R.drawable.img_launcher),
+                    contentDescription = BuildKeys.LAUNCHER_NAME
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = BuildKeys.LAUNCHER_NAME,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "v${BuildConfig.VERSION_NAME}  \u00B7  " + stringResource(R.string.about_hero_made_by, "Zikz"),
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.alpha(0.75f)
+                    )
+                    Text(
+                        text = stringResource(R.string.about_hero_license),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = LocalAccentGradient.current.start
+                    )
+                }
+            }
+
+            Text(
+                text = stringResource(R.string.about_hero_disclaimer),
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.alpha(0.8f)
+            )
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { openLink(URL_WEBSITE) }) {
+                    Text(text = stringResource(R.string.about_website_title))
+                }
+                FilledTonalButton(onClick = { openLink(URL_PROJECT) }) {
+                    Text(text = stringResource(R.string.about_source_code))
+                }
+                FilledTonalButton(onClick = checkUpdate) {
+                    Text(text = stringResource(R.string.upgrade_title))
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Donation card.
+ */
+@Composable
+private fun AboutSupportCard(
+    openLink: (url: String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    BackgroundCard(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.about_support_title),
+                style = MaterialTheme.typography.titleSmall,
+                color = LocalAccentGradient.current.start
+            )
+            Text(
+                text = stringResource(R.string.about_support_text, BuildKeys.LAUNCHER_NAME),
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.alpha(0.8f)
+            )
+            Button(onClick = { openLink(URL_SUPPORT) }) {
+                Text(text = stringResource(R.string.about_donate))
+            }
+        }
+    }
+}
+
+
 @Composable
 private fun ChunkLayout(
     modifier: Modifier = Modifier,
@@ -369,7 +458,7 @@ private fun LinkIconItem(
         ) {
             val iconModifier = Modifier
                 .size(34.dp)
-                .clip(shape = CutCornerShape(topStart = 6.dp, topEnd = 2.dp, bottomEnd = 6.dp, bottomStart = 2.dp))
+                .clip(shape = RoundedCornerShape(5.dp))
             if (useImage) {
                 Image(
                     modifier = iconModifier,
@@ -453,7 +542,7 @@ private fun ButtonIconItem(
             Image(
                 modifier = Modifier
                     .size(34.dp)
-                    .clip(shape = CutCornerShape(topStart = 6.dp, topEnd = 2.dp, bottomEnd = 6.dp, bottomStart = 2.dp)),
+                    .clip(shape = RoundedCornerShape(5.dp)),
                 painter = icon,
                 contentDescription = null,
                 contentScale = ContentScale.Fit
@@ -509,7 +598,7 @@ private fun PluginInfoItem(
                 AsyncImage(
                     modifier = Modifier
                         .size(34.dp)
-                        .clip(shape = CutCornerShape(topStart = 8.dp, topEnd = 2.dp, bottomEnd = 8.dp, bottomStart = 2.dp)),
+                        .clip(shape = RoundedCornerShape(6.dp)),
                     model = model,
                     contentDescription = null,
                     contentScale = ContentScale.Fit

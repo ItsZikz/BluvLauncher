@@ -1186,4 +1186,17 @@
     <string name="festivals_new_year">あけましておめでとう！</string>
     <string name="festivals_april_fools">エイプリルフールおめでとう！</string>
     <string name="festivals_christmas">メリークリスマス！</string>
+    <string name="about_hero_made_by">作者：%1$s</string>
+    <string name="about_hero_license">GPL-3.0 ライセンスのフリーソフトウェア</string>
+    <string name="about_hero_disclaimer">Zalith Launcher 2 Plus（Zalith Launcher 2 の派生）をベースにした非公式ビルドです。Mojang、Microsoft、Zalith Launcher チームとは無関係で、承認も受けていません。</string>
+    <string name="about_source_code">ソースコード</string>
+    <string name="about_support_title">開発を支援</string>
+    <string name="about_support_text">%1$s は無料です。気に入ったら、寄付がアップデートの継続に役立ちます。</string>
+    <string name="about_donate">寄付</string>
+    <string name="about_section_launcher">ランチャーについて</string>
+    <string name="home_welcome">おかえりなさい、</string>
+    <string name="home_hero_tagline">新しい冒険はここから始まります。</string>
+    <string name="home_release_title">Minecraft のバージョン</string>
+    <string name="home_release_text">リリース、スナップショット、旧バージョン</string>
+    <string name="home_release_install">インストール</string>
 </resources>

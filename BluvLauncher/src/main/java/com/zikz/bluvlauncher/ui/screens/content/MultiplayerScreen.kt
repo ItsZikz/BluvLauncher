@@ -22,6 +22,18 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import com.zikz.bluvlauncher.ui.theme.onGradient
+import com.zikz.bluvlauncher.ui.theme.LocalAccentGradient
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.draw.clip
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -215,6 +227,62 @@ private fun MainMenu(
 //                style = MaterialTheme.typography.titleSmall
 //            )
 //        }
+
+        //Bluv hero: gradient icon, title and live on/off status
+        BackgroundCard(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(52.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(LocalAccentGradient.current.diagonal()),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        modifier = Modifier.size(28.dp),
+                        painter = painterResource(R.drawable.ic_group_filled),
+                        contentDescription = null,
+                        tint = LocalAccentGradient.current.onGradient()
+                    )
+                }
+                Text(
+                    modifier = Modifier.weight(1f),
+                    text = stringResource(R.string.terracotta),
+                    style = MaterialTheme.typography.titleMedium.copy(brush = LocalAccentGradient.current.horizontal()),
+                    fontWeight = FontWeight.Bold
+                )
+                val on = AllSettings.enableTerracotta.state
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f))
+                        .padding(horizontal = 10.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(8.dp)
+                            .clip(CircleShape)
+                            .background(if (on) LocalAccentGradient.current.start else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f))
+                    )
+                    Text(
+                        text = if (on) "ON" else "OFF",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
 
         //多人联机设置菜单
         SettingsCardColumn(

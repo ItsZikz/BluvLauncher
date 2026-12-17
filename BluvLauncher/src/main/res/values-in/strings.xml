@@ -1259,4 +1259,17 @@
     <string name="theme_color_custom_gradient">Gradien kustom</string>
     <string name="settings_launcher_animated_gradient_title">Gradien mengalir</string>
     <string name="settings_launcher_animated_gradient_summary">Gradien aksen mengalir pelan di tombol, saklar, dan indikator</string>
+    <string name="about_hero_made_by">Dibuat oleh %1$s</string>
+    <string name="about_hero_license">Perangkat lunak bebas berlisensi GPL-3.0</string>
+    <string name="about_hero_disclaimer">Build tidak resmi berbasis Zalith Launcher 2 Plus (turunan dari Zalith Launcher 2). Tidak berafiliasi dengan atau didukung oleh Mojang, Microsoft, maupun tim Zalith Launcher.</string>
+    <string name="about_source_code">Kode sumber</string>
+    <string name="about_support_title">Dukung pengembangan</string>
+    <string name="about_support_text">%1$s gratis. Kalau suka, donasi membantu launcher ini terus diperbarui.</string>
+    <string name="about_donate">Donasi</string>
+    <string name="about_section_launcher">Tentang launcher</string>
+    <string name="home_welcome">Selamat datang kembali,</string>
+    <string name="home_hero_tagline">Perjalanan barumu dimulai di sini.</string>
+    <string name="home_release_title">Versi Minecraft</string>
+    <string name="home_release_text">Rilis, snapshot, dan versi lama</string>
+    <string name="home_release_install">Pasang</string>
 </resources>

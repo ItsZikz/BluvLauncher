@@ -735,4 +735,17 @@
     <string name="saves_manage_exists">동일한 이름의 세이브가 존재합니다</string>
     <string name="saves_manage_save_name">이름 저장</string>
     <string name="saves_manage_backup">세이브 백업</string>
+    <string name="about_hero_made_by">제작: %1$s</string>
+    <string name="about_hero_license">GPL-3.0 라이선스의 자유 소프트웨어</string>
+    <string name="about_hero_disclaimer">Zalith Launcher 2 Plus(Zalith Launcher 2에서 파생)를 기반으로 한 비공식 빌드입니다. Mojang, Microsoft 또는 Zalith Launcher 팀과 제휴하거나 보증받지 않았습니다.</string>
+    <string name="about_source_code">소스 코드</string>
+    <string name="about_support_title">개발 후원</string>
+    <string name="about_support_text">%1$s은(는) 무료입니다. 마음에 드신다면 후원이 업데이트를 이어가는 데 도움이 됩니다.</string>
+    <string name="about_donate">후원</string>
+    <string name="about_section_launcher">런처 정보</string>
+    <string name="home_welcome">다시 오신 것을 환영합니다,</string>
+    <string name="home_hero_tagline">새로운 여정이 여기서 시작됩니다.</string>
+    <string name="home_release_title">Minecraft 버전</string>
+    <string name="home_release_text">릴리스, 스냅샷, 이전 버전</string>
+    <string name="home_release_install">설치</string>
 </resources>

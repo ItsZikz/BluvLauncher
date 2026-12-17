@@ -19,22 +19,22 @@
 
 package com.zikz.bluvlauncher.ui.theme
 
-import androidx.compose.foundation.shape.CutCornerShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes
 import androidx.compose.ui.unit.dp
 
 /**
- * Bluv shape language: "chamfer" corners. Two opposite corners (top-start / bottom-end)
- * are cut diagonally, the other two stay nearly square. It pairs with the Oxanium typeface
- * and keeps every card, dialog, field and button recognizably Bluv.
+ * Bluv shape tokens. Plain rounded rectangles, with each size step tuned for its job:
+ * tiny tags and bars stay nearly square, buttons and fields are softly rounded,
+ * cards and dialogs get a calm medium radius. Nothing is a pill, nothing is cut.
  */
 val BluvShapes = Shapes(
-    extraSmall = CutCornerShape(topStart = 4.dp, topEnd = 1.dp, bottomEnd = 4.dp, bottomStart = 1.dp),
-    small = CutCornerShape(topStart = 8.dp, topEnd = 2.dp, bottomEnd = 8.dp, bottomStart = 2.dp),
-    medium = CutCornerShape(topStart = 12.dp, topEnd = 3.dp, bottomEnd = 12.dp, bottomStart = 3.dp),
-    large = CutCornerShape(topStart = 16.dp, topEnd = 4.dp, bottomEnd = 16.dp, bottomStart = 4.dp),
-    extraLarge = CutCornerShape(topStart = 22.dp, topEnd = 5.dp, bottomEnd = 22.dp, bottomStart = 5.dp),
+    extraSmall = RoundedCornerShape(5.dp),   // tags, tiny bars, tooltips
+    small = RoundedCornerShape(8.dp),        // buttons, text fields, list rows
+    medium = RoundedCornerShape(12.dp),      // cards, menus
+    large = RoundedCornerShape(16.dp),       // large cards, panels
+    extraLarge = RoundedCornerShape(20.dp),  // dialogs, sheets, the dock
 )
 
 /** Default shape of buttons, switches and selection indicators. */
-val BluvButtonShape = CutCornerShape(topStart = 10.dp, topEnd = 2.dp, bottomEnd = 10.dp, bottomStart = 2.dp)
+val BluvButtonShape = RoundedCornerShape(10.dp)

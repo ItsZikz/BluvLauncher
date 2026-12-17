@@ -741,7 +741,6 @@
     <string name="disclaimer_title">Resmi Olmayan Sürüm</string>
     <string name="disclaimer_content">Bu, Zalith Launcher 2 Plus\'nin resmi olmayan, değiştirilmiş bir versiyonudur.</string>
     <string name="disclaimer_original_repo">Orijinal Repo</string>
-    <string name="launcher_fork_subtitle">Zalith Launcher 2 Plus\'nin bir çatalıdır</string>
     <string name="about_acknowledgements_title">Teşekkür ve Atıflar</string>
     <string name="about_acknowledgements_pojav_text">%s PojavLauncherdan başlatma backend kodu kullanır</string>
     <string name="about_acknowledgements_pcl_text">%s uygulamasının bazı kısımlarına PCL2den atıfta bulunur</string>
@@ -1458,13 +1457,6 @@
     <string name="account_change_cape_reset">Pelerini Sıfırla</string>
     <string name="account_change_cape_invalid">Geçersiz pelerin dosyası! Pelerin 64x32 piksel PNG olmalıdır.</string>
     <string name="account_change_cape_failed_to_import">Pelerin içe aktarılamadı: %s</string>
-    <string name="rank_novice">Acemi</string>
-    <string name="rank_player">Oyuncu</string>
-    <string name="rank_experienced">Deneyimli</string>
-    <string name="rank_veteran">Kıdemli</string>
-    <string name="rank_master">Usta</string>
-    <string name="rank_legend">Efsane</string>
-    <string name="play_time_format">Oyun Süresi: %s Saat</string>
 
 
 
@@ -1585,4 +1577,17 @@
     <string name="recordings_reveal">Dosya Yöneticisinde Göster</string>
     <string name="recordings_delete_title">Kayıt silinsin mi?</string>
     <string name="recordings_delete_message">"%s" kalıcı olarak silinecek.</string>
+    <string name="about_hero_made_by">Geliştiren: %1$s</string>
+    <string name="about_hero_license">GPL-3.0 lisanslı özgür yazılım</string>
+    <string name="about_hero_disclaimer">Zalith Launcher 2 Plus (Zalith Launcher 2\'den türetilmiş) tabanlı gayriresmî sürüm. Mojang, Microsoft veya Zalith Launcher ekibiyle bağlantılı değildir ve onlarca onaylanmamıştır.</string>
+    <string name="about_source_code">Kaynak kodu</string>
+    <string name="about_support_title">Geliştirmeyi destekle</string>
+    <string name="about_support_text">%1$s ücretsizdir. Beğendiysen, bağış güncellenmesine yardımcı olur.</string>
+    <string name="about_donate">Bağış yap</string>
+    <string name="about_section_launcher">Başlatıcı hakkında</string>
+    <string name="home_welcome">Tekrar hoş geldin,</string>
+    <string name="home_hero_tagline">Yeni yolculuğun burada başlıyor.</string>
+    <string name="home_release_title">Minecraft sürümleri</string>
+    <string name="home_release_text">Sürümler, snapshot\'lar ve eski sürümler</string>
+    <string name="home_release_install">Yükle</string>
 </resources>

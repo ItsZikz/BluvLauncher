@@ -1233,4 +1233,17 @@
     <string name="game_vulkan_check_missing_features">Отсутствующие функции:</string>
     <string name="game_vulkan_check_unsupp">Ваше устройство не поддерживает запуск Minecraft 26.2+ с Vulkan.</string>
     <string name="game_vulkan_check_supp">Ваше устройство поддерживает запуск Minecraft 26.2+ с Vulkan.</string>
+    <string name="about_hero_made_by">Автор: %1$s</string>
+    <string name="about_hero_license">Свободное ПО под лицензией GPL-3.0</string>
+    <string name="about_hero_disclaimer">Неофициальная сборка на основе Zalith Launcher 2 Plus (производного от Zalith Launcher 2). Не связана с Mojang, Microsoft или командой Zalith Launcher и не одобрена ими.</string>
+    <string name="about_source_code">Исходный код</string>
+    <string name="about_support_title">Поддержать разработку</string>
+    <string name="about_support_text">%1$s бесплатен. Если он вам нравится, пожертвование поможет его обновлять.</string>
+    <string name="about_donate">Пожертвовать</string>
+    <string name="about_section_launcher">О лаунчере</string>
+    <string name="home_welcome">С возвращением,</string>
+    <string name="home_hero_tagline">Ваше новое путешествие начинается здесь.</string>
+    <string name="home_release_title">Версии Minecraft</string>
+    <string name="home_release_text">Релизы, снапшоты и старые версии</string>
+    <string name="home_release_install">Установить</string>
 </resources>

@@ -1446,7 +1446,6 @@
     <string name="disclaimer_title">Phiên bản không chính thức</string>
     <string name="disclaimer_content">Đây là phiên bản sửa đổi không chính thức của Zalith Launcher 2 Plus.</string>
     <string name="disclaimer_original_repo">Repo gốc</string>
-    <string name="launcher_fork_subtitle">một nhánh của Zalith Launcher 2 Plus</string>
     <string name="settings_renderer_external_driver">Trình điều khiển bên ngoài</string>
     <string name="settings_renderer_download_turnip">Tải xuống trình điều khiển Turnip</string>
     <string name="settings_renderer_download_turnip_summary">Chọn một phiên bản trình điều khiển Turnip và tải xuống từ GitHub</string>
@@ -1519,13 +1518,6 @@
     <string name="account_change_cape_failed_to_import">Không thể nhập áo choàng: %s</string>
 
     <!-- Rank and Play Time -->
-    <string name="rank_novice">Người mới</string>
-    <string name="rank_player">Người chơi</string>
-    <string name="rank_experienced">Có kinh nghiệm</string>
-    <string name="rank_veteran">Cựu chiến binh</string>
-    <string name="rank_master">Bậc thầy</string>
-    <string name="rank_legend">Huyền thoại</string>
-    <string name="play_time_format">Thời gian chơi: %s Giờ</string>
 
 
 
@@ -1646,4 +1638,17 @@
     <string name="recordings_reveal">Hiện trong Trình Quản Lý Tệp</string>
     <string name="recordings_delete_title">Xóa bản ghi?</string>
     <string name="recordings_delete_message">"%s" sẽ bị xóa vĩnh viễn.</string>
+    <string name="about_hero_made_by">Tạo bởi %1$s</string>
+    <string name="about_hero_license">Phần mềm tự do theo giấy phép GPL-3.0</string>
+    <string name="about_hero_disclaimer">Bản dựng không chính thức dựa trên Zalith Launcher 2 Plus (phát triển từ Zalith Launcher 2). Không liên kết hay được Mojang, Microsoft hoặc nhóm Zalith Launcher xác nhận.</string>
+    <string name="about_source_code">Mã nguồn</string>
+    <string name="about_support_title">Ủng hộ phát triển</string>
+    <string name="about_support_text">%1$s miễn phí. Nếu bạn thích, một khoản quyên góp giúp launcher tiếp tục được cập nhật.</string>
+    <string name="about_donate">Quyên góp</string>
+    <string name="about_section_launcher">Về launcher</string>
+    <string name="home_welcome">Chào mừng trở lại,</string>
+    <string name="home_hero_tagline">Hành trình mới của bạn bắt đầu từ đây.</string>
+    <string name="home_release_title">Phiên bản Minecraft</string>
+    <string name="home_release_text">Bản phát hành, snapshot và bản cũ</string>
+    <string name="home_release_install">Cài đặt</string>
 </resources>

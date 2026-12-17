@@ -706,7 +706,6 @@ object AllSettings : SettingsRegistry() {
     /**
      * 玩家在模拟器中运行游戏的总时长（毫秒）
      */
-    val playTime = longSetting("playTime", 0L)
 
     /**
      * 彩虹（Chroma）用户名特效模式

@@ -1312,4 +1312,17 @@
     <string name="recordings_reveal">在檔案管理員中顯示</string>
     <string name="recordings_delete_title">刪除錄製？</string>
     <string name="recordings_delete_message">"%s" 將被永久刪除。</string>
+    <string name="about_hero_made_by">作者：%1$s</string>
+    <string name="about_hero_license">以 GPL-3.0 授權的自由軟體</string>
+    <string name="about_hero_disclaimer">基於 Zalith Launcher 2 Plus（源自 Zalith Launcher 2）的非官方建置。與 Mojang、Microsoft 或 Zalith Launcher 團隊無關，也未獲其認可。</string>
+    <string name="about_source_code">原始碼</string>
+    <string name="about_support_title">支持開發</string>
+    <string name="about_support_text">%1$s 免費使用。如果你喜歡，捐贈能幫助它持續更新。</string>
+    <string name="about_donate">捐贈</string>
+    <string name="about_section_launcher">關於啟動器</string>
+    <string name="home_welcome">歡迎回來，</string>
+    <string name="home_hero_tagline">你的新旅程從這裡開始。</string>
+    <string name="home_release_title">Minecraft 版本</string>
+    <string name="home_release_text">正式版、快照與舊版本</string>
+    <string name="home_release_install">安裝</string>
 </resources>

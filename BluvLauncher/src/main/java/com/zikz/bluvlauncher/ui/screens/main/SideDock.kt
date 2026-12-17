@@ -142,13 +142,24 @@ import androidx.compose.animation.animateColorAsState
 import com.zikz.bluvlauncher.ui.components.BackgroundCard
 import com.zikz.bluvlauncher.ui.theme.LocalAccentGradient
 import com.zikz.bluvlauncher.ui.theme.onGradient
-import com.zikz.bluvlauncher.ui.components.chamferPath
+import com.zikz.bluvlauncher.ui.components.indicatorPath
 import androidx.compose.foundation.Image
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.layout.heightIn
+import com.zikz.bluvlauncher.BuildConfig
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.RowScope
+import java.util.Locale
+import java.util.Date
+import java.text.SimpleDateFormat
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.text.style.TextOverflow
 
 /**
- * Bluv navigation dock: a floating glass column on the left edge with the main destinations.
- * Replaces the old horizontal top bar; every destination and callback is the same as before.
+ * Bluv navigation dock: a floating glass list on the left edge. Every destination keeps the same
+ * behaviour as the old top bar; labels are always visible.
  */
 @Composable
 internal fun <E : TitledNavKey> SideDock(
@@ -171,38 +182,19 @@ internal fun <E : TitledNavKey> SideDock(
     val inRecordingsScreen = mainScreenKey is NormalNavKey.Recordings
     val inDownloadScreen = mainScreenKey is NestedNavKey.Download
     val inSettingsScreen = mainScreenKey is NestedNavKey.Settings
-    val gradient = LocalAccentGradient.current
 
     CompositionLocalProvider(LocalContentColor provides contentColor) {
         BackgroundCard(
             modifier = modifier,
-            shape = MaterialTheme.shapes.extraLarge
+            shape = MaterialTheme.shapes.large
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 6.dp, vertical = 8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
+                    .padding(8.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                //Brand mark
-                Image(
-                    modifier = Modifier
-                        .size(34.dp)
-                        .clip(MaterialTheme.shapes.small)
-                        .clickable(enabled = !inLauncherScreen, onClick = toMainScreen),
-                    painter = painterResource(R.drawable.img_launcher),
-                    contentDescription = BuildKeys.LAUNCHER_NAME
-                )
-                Box(
-                    modifier = Modifier
-                        .padding(vertical = 4.dp)
-                        .width(26.dp)
-                        .height(2.dp)
-                        .background(gradient.horizontal())
-                )
-
                 DockItem(
                     selected = inLauncherScreen,
                     painter = painterResource(R.drawable.ic_home_filled),
@@ -246,18 +238,28 @@ internal fun <E : TitledNavKey> SideDock(
                         modifier = Modifier
                             .padding(top = 6.dp)
                             .fillMaxWidth()
-                            .clip(MaterialTheme.shapes.small)
+                            .clip(RoundedCornerShape(10.dp))
                             .clickable { changeExpandedState() }
-                            .padding(vertical = 6.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Icon(
-                            modifier = Modifier.size(22.dp),
-                            painter = painterResource(R.drawable.ic_assignment_filled),
-                            contentDescription = stringResource(R.string.main_task_menu)
-                        )
-                        LinearProgressIndicator(modifier = Modifier.width(34.dp))
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Icon(
+                                modifier = Modifier.size(20.dp),
+                                painter = painterResource(R.drawable.ic_assignment_filled),
+                                contentDescription = null
+                            )
+                            Text(
+                                text = stringResource(R.string.main_task_menu),
+                                style = MaterialTheme.typography.labelLarge,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                     }
                 }
             }
@@ -276,37 +278,38 @@ private fun DockItem(
     val gradient = LocalAccentGradient.current
     val on = gradient.onGradient()
     val tint by animateColorAsState(
-        targetValue = if (selected) on else LocalContentColor.current.copy(alpha = 0.75f),
+        targetValue = if (selected) on else LocalContentColor.current.copy(alpha = 0.82f),
         label = "DockTint"
     )
-    Column(
+    Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(52.dp)
-            .clip(MaterialTheme.shapes.small)
+            .height(44.dp)
+            .clip(RoundedCornerShape(10.dp))
             .drawBehind {
                 if (selected) {
                     drawPath(
-                        path = chamferPath(0f, 0f, size.width, size.height, 10.dp.toPx()),
+                        path = indicatorPath(0f, 0f, size.width, size.height, 10.dp.toPx()),
                         brush = Brush.linearGradient(listOf(gradient.start, gradient.end))
                     )
                 }
             }
-            .clickable(onClick = onClick),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Icon(
-            modifier = Modifier.size(22.dp),
+            modifier = Modifier.size(20.dp),
             painter = painter,
-            contentDescription = label,
+            contentDescription = null,
             tint = tint
         )
         Text(
             text = label,
             color = tint,
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, lineHeight = 11.sp),
-            textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -314,7 +317,8 @@ private fun DockItem(
 }
 
 /**
- * Slim header above the page content: back button, accent marker and the current page title.
+ * Header chips above the page: brand + version, back button and page title on the left,
+ * a Liquid Glass quick toggle and the clock on the right.
  */
 @Composable
 internal fun ContentHeader(
@@ -322,6 +326,7 @@ internal fun ContentHeader(
     inLauncherScreen: Boolean,
     contentColor: Color,
     onScreenBack: () -> Unit,
+    toMainScreen: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val festivals = LocalFestivals.current
@@ -329,68 +334,138 @@ internal fun ContentHeader(
     val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     val parentRes = mainScreenKey?.title
     val childRes = (mainScreenKey as? BackStackNavKey<*>)?.currentKey?.title
+    val liquid = AllSettings.liquidGlass.state
+
+    val clock by produceState(initialValue = "") {
+        val fmt = SimpleDateFormat("HH:mm", Locale.getDefault())
+        while (true) {
+            value = fmt.format(Date())
+            delay(20_000)
+        }
+    }
 
     CompositionLocalProvider(LocalContentColor provides contentColor) {
         Row(
             modifier = modifier
                 .fillMaxWidth()
-                .height(40.dp)
-                .padding(horizontal = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .heightIn(min = 52.dp)
+                .padding(horizontal = 8.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            AnimatedVisibility(visible = !inLauncherScreen) {
-                IconButton(
-                    onClick = {
-                        if (!inLauncherScreen) {
-                            backDispatcher?.onBackPressed() ?: run { onScreenBack() }
-                        }
+            //Brand chip
+            HeaderChip(onClick = if (inLauncherScreen) null else toMainScreen) {
+                Image(
+                    modifier = Modifier
+                        .size(24.dp)
+                        .clip(RoundedCornerShape(6.dp)),
+                    painter = painterResource(R.drawable.img_launcher),
+                    contentDescription = null
+                )
+                Column {
+                    if (festivals.isEmpty()) {
+                        Text(
+                            text = BuildKeys.LAUNCHER_IDENTIFIER,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    } else {
+                        FestivalTitleText(festivals = festivals, style = MaterialTheme.typography.labelLarge, maxLines = 1)
                     }
+                    Text(
+                        text = "v${BuildConfig.VERSION_NAME}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = gradient.start,
+                        maxLines = 1
+                    )
+                }
+            }
+
+            //Back chip
+            AnimatedVisibility(visible = !inLauncherScreen) {
+                HeaderChip(
+                    onClick = { backDispatcher?.onBackPressed() ?: run { onScreenBack() } }
                 ) {
                     Icon(
-                        modifier = Modifier.size(22.dp),
+                        modifier = Modifier.size(20.dp),
                         painter = painterResource(R.drawable.ic_arrow_back),
                         contentDescription = stringResource(R.string.generic_back)
                     )
                 }
             }
 
-            Box(
-                modifier = Modifier
-                    .padding(horizontal = 6.dp)
-                    .width(3.dp)
-                    .height(18.dp)
-                    .background(gradient.vertical())
-            )
-
-            Crossfade(targetState = parentRes to childRes) { (parent, child) ->
-                val style = MaterialTheme.typography.titleMedium
-                if (parent == null) {
-                    Column(verticalArrangement = Arrangement.Center) {
-                        if (festivals.isEmpty()) {
-                            Text(
-                                text = BuildKeys.LAUNCHER_IDENTIFIER,
-                                style = style,
-                                softWrap = false,
-                                maxLines = 1
-                            )
-                        } else {
-                            FestivalTitleText(festivals = festivals, style = style, maxLines = 1)
-                        }
-                        Text(
-                            modifier = Modifier.alpha(0.6f),
-                            text = stringResource(R.string.launcher_fork_subtitle),
-                            style = MaterialTheme.typography.labelSmall,
-                            softWrap = false,
-                            maxLines = 1
-                        )
+            //Page title chip
+            HeaderChip(modifier = Modifier.weight(1f, fill = false)) {
+                Box(
+                    modifier = Modifier
+                        .size(width = 3.dp, height = 16.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(gradient.vertical())
+                )
+                Crossfade(targetState = parentRes to childRes) { (parent, child) ->
+                    val style = MaterialTheme.typography.labelLarge
+                    if (parent == null) {
+                        Text(text = stringResource(R.string.generic_main_menu), style = style, maxLines = 1, softWrap = false)
+                    } else {
+                        val titleText = if (child != null) {
+                            androidText(parent, androidText(" - "), child)
+                        } else parent
+                        AndroidStringText(text = titleText, style = style, softWrap = false, maxLines = 1)
                     }
-                } else {
-                    val titleText = if (child != null) {
-                        androidText(parent, androidText(" - "), child)
-                    } else parent
-                    AndroidStringText(text = titleText, style = style, softWrap = false, maxLines = 1)
                 }
             }
+
+            Spacer(modifier = Modifier.weight(1f))
+
+            //Liquid Glass quick toggle
+            HeaderChip(onClick = { AllSettings.liquidGlass.save(!liquid) }) {
+                Box(
+                    modifier = Modifier
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(if (liquid) gradient.start else LocalContentColor.current.copy(alpha = 0.35f))
+                )
+                Text(
+                    text = "Liquid Glass",
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+
+            //Clock chip
+            HeaderChip {
+                Text(
+                    text = clock,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1
+                )
+            }
         }
+    }
+}
+
+@Composable
+private fun HeaderChip(
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    content: @Composable RowScope.() -> Unit
+) {
+    val shape = RoundedCornerShape(10.dp)
+    val inner: @Composable () -> Unit = {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            content = content
+        )
+    }
+    if (onClick != null) {
+        BackgroundCard(modifier = modifier, shape = shape, onClick = onClick) { inner() }
+    } else {
+        BackgroundCard(modifier = modifier, shape = shape) { inner() }
     }
 }

@@ -1025,4 +1025,17 @@
     <string name="upgrade_version_create_at">Actualizado en: %s</string>
     <string name="upgrade_get_remote_failed">Error al buscar actualizaciones. Por favor, inténtalo de nuevo más tarde.</string>
     <string name="upgrade_is_latest">Ya estás en la última versión</string>
+    <string name="about_hero_made_by">Creado por %1$s</string>
+    <string name="about_hero_license">Software libre con licencia GPL-3.0</string>
+    <string name="about_hero_disclaimer">Compilación no oficial basada en Zalith Launcher 2 Plus (derivado de Zalith Launcher 2). No está afiliada ni respaldada por Mojang, Microsoft ni el equipo de Zalith Launcher.</string>
+    <string name="about_source_code">Código fuente</string>
+    <string name="about_support_title">Apoya el desarrollo</string>
+    <string name="about_support_text">%1$s es gratuito. Si te gusta, una donación ayuda a mantenerlo actualizado.</string>
+    <string name="about_donate">Donar</string>
+    <string name="about_section_launcher">Acerca del launcher</string>
+    <string name="home_welcome">Bienvenido de nuevo,</string>
+    <string name="home_hero_tagline">Tu próxima aventura empieza aquí.</string>
+    <string name="home_release_title">Versiones de Minecraft</string>
+    <string name="home_release_text">Versiones estables, snapshots y antiguas</string>
+    <string name="home_release_install">Instalar</string>
 </resources>

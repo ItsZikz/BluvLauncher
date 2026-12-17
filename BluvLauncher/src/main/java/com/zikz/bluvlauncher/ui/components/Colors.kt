@@ -20,6 +20,7 @@ package com.zikz.bluvlauncher.ui.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import com.zikz.bluvlauncher.setting.AllSettings
 import com.zikz.bluvlauncher.viewmodel.influencedByBackground
@@ -44,9 +45,11 @@ fun influencedByBackgroundColor(
     influencedAlpha: Float = AllSettings.launcherBackgroundOpacity.state.toFloat() / 100f,
     enabled: Boolean = true
 ): Color {
+    //Liquid glass: the glass itself is tinted nearly black so text stays crisp on any wallpaper
+    val glassBase = if (AllSettings.liquidGlass.state) lerp(color, Color.Black, 0.62f) else color
     return influencedByBackground(
         value = color,
-        influenced = color.copy(alpha = influencedAlpha),
+        influenced = glassBase.copy(alpha = influencedAlpha),
         enabled = enabled
     )
 }

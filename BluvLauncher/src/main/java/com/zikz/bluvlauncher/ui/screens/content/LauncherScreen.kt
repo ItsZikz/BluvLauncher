@@ -27,6 +27,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import com.zikz.bluvlauncher.ui.theme.onGradient
+import androidx.compose.foundation.layout.IntrinsicSize
 import com.zikz.bluvlauncher.ui.theme.LocalAccentGradient
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.painter.Painter
@@ -121,7 +123,6 @@ import com.zikz.bluvlauncher.ui.screens.main.custom_home.customHomePage
 import com.zikz.bluvlauncher.ui.theme.cardColor
 import com.zikz.bluvlauncher.ui.screens.navigateTo
 import com.zikz.bluvlauncher.ui.screens.removeAndNavigateTo
-import com.zikz.bluvlauncher.utils.PlayTimeUtils
 import com.zikz.bluvlauncher.utils.animation.swapAnimateDpAsState
 import com.zikz.bluvlauncher.viewmodel.HomePageState
 import com.zikz.bluvlauncher.viewmodel.LocalHomePageViewModel
@@ -158,8 +159,9 @@ fun LauncherScreen(
                 .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            QuickActionRow(
+            HomeHeroRow(
                 isVisible = isVisible,
+                onInstallClick = { backStackViewModel.navigateToDownload() },
                 onFpsClick = {
                     performanceSettingsState = PerformanceSettingsOperation.Fps
                 },
@@ -591,11 +593,13 @@ private fun PlayBar(
 }
 
 /**
- * Quick shortcuts at the top of the home page (performance overlay settings, versions, about).
+ * Top of the home page: a welcome hero with quick shortcuts (performance overlay, versions, about)
+ * next to a card that jumps straight to installing a Minecraft version.
  */
 @Composable
-private fun QuickActionRow(
+private fun HomeHeroRow(
     isVisible: Boolean,
+    onInstallClick: () -> Unit,
     onFpsClick: () -> Unit,
     onVersionsClick: () -> Unit,
     onInfoClick: () -> Unit,
@@ -605,30 +609,117 @@ private fun QuickActionRow(
         targetValue = (-32).dp,
         swapIn = isVisible
     )
+    val gradient = LocalAccentGradient.current
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .height(IntrinsicSize.Min)
             .offset { IntOffset(x = 0, y = yOffset.roundToPx()) },
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        QuickAction(
-            modifier = Modifier.weight(1f),
-            icon = painterResource(R.drawable.ic_video_settings),
-            label = stringResource(R.string.game_menu_option_fps_settings),
-            onClick = onFpsClick
-        )
-        QuickAction(
-            modifier = Modifier.weight(1f),
-            icon = painterResource(R.drawable.ic_assignment_filled),
-            label = stringResource(R.string.page_title_version_manage),
-            onClick = onVersionsClick
-        )
-        QuickAction(
-            modifier = Modifier.weight(1f),
-            icon = painterResource(R.drawable.ic_info_outlined),
-            label = stringResource(R.string.about_launcher_title),
-            onClick = onInfoClick
-        )
+        BackgroundCard(
+            modifier = Modifier
+                .weight(6f)
+                .fillMaxHeight(),
+            shape = MaterialTheme.shapes.large
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.home_welcome),
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.alpha(0.7f)
+                )
+                Text(
+                    text = "Minecraft Java",
+                    style = MaterialTheme.typography.headlineSmall.copy(brush = gradient.horizontal()),
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = stringResource(R.string.home_hero_tagline),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.alpha(0.75f)
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    QuickAction(
+                        modifier = Modifier.weight(1f),
+                        icon = painterResource(R.drawable.ic_video_settings),
+                        label = stringResource(R.string.game_menu_option_fps_settings),
+                        onClick = onFpsClick
+                    )
+                    QuickAction(
+                        modifier = Modifier.weight(1f),
+                        icon = painterResource(R.drawable.ic_assignment_filled),
+                        label = stringResource(R.string.page_title_version_manage),
+                        onClick = onVersionsClick
+                    )
+                    QuickAction(
+                        modifier = Modifier.weight(1f),
+                        icon = painterResource(R.drawable.ic_info_outlined),
+                        label = stringResource(R.string.about_launcher_title),
+                        onClick = onInfoClick
+                    )
+                }
+            }
+        }
+
+        BackgroundCard(
+            modifier = Modifier
+                .weight(4f)
+                .fillMaxHeight(),
+            shape = MaterialTheme.shapes.large
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(gradient.diagonal()),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            modifier = Modifier.size(24.dp),
+                            painter = painterResource(R.drawable.ic_download_2_filled),
+                            contentDescription = null,
+                            tint = gradient.onGradient()
+                        )
+                    }
+                    Column {
+                        Text(
+                            text = stringResource(R.string.home_release_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = stringResource(R.string.home_release_text),
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.alpha(0.75f)
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+                Button(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = onInstallClick
+                ) {
+                    Text(text = stringResource(R.string.home_release_install))
+                }
+            }
+        }
     }
 }
 

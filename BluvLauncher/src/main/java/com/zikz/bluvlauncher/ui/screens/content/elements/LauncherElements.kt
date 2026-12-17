@@ -403,7 +403,7 @@ fun Background(
                         .fillMaxSize()
                         .background(
                             Brush.verticalGradient(
-                                listOf(Color.Black.copy(alpha = 0.50f), Color.Black.copy(alpha = 0.34f), Color.Black.copy(alpha = 0.55f))
+                                listOf(Color.Black.copy(alpha = 0.62f), Color.Black.copy(alpha = 0.46f), Color.Black.copy(alpha = 0.72f))
                             )
                         )
                 )
@@ -412,7 +412,7 @@ fun Background(
                         .fillMaxSize()
                         .background(
                             Brush.linearGradient(
-                                listOf(accent.start.copy(alpha = 0.16f), Color.Transparent, accent.end.copy(alpha = 0.16f))
+                                listOf(accent.start.copy(alpha = 0.13f), Color.Transparent, accent.end.copy(alpha = 0.13f))
                             )
                         )
                 )

@@ -309,7 +309,7 @@ private fun <E> SuggestionsText(
                 topStart = 16.0.dp, topEnd = 16.0.dp,
                 bottomStart = 0.dp, bottomEnd = 0.dp
             )
-            else RoundedCornerShape(topStart = 16.dp, topEnd = 4.dp, bottomEnd = 16.dp, bottomStart = 4.dp)
+            else RoundedCornerShape(12.dp)
         )
         OwnOutlinedTextField(
             modifier = modifier
@@ -613,7 +613,7 @@ private fun GameVersionFilterLayout(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(bottom = 10.dp),
-                                shape = RoundedCornerShape(topStart = 14.dp, topEnd = 4.dp, bottomEnd = 14.dp, bottomStart = 4.dp),
+                                shape = RoundedCornerShape(10.dp),
                                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                             ) {
                                 Row(
@@ -708,7 +708,7 @@ private fun GameVersionTab(
     Surface(
         modifier = modifier,
         onClick = onClick,
-        shape = RoundedCornerShape(topStart = 14.dp, topEnd = 4.dp, bottomEnd = 14.dp, bottomStart = 4.dp),
+        shape = RoundedCornerShape(10.dp),
         color = containerColor,
         shadowElevation = if (selected) 2.dp else 0.dp
     ) {

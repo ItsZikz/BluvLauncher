@@ -42,7 +42,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
@@ -79,6 +78,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import com.zikz.bluvlauncher.ui.theme.LocalAccentGradient
+import androidx.compose.foundation.border
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -122,7 +123,6 @@ import com.zikz.bluvlauncher.ui.screens.content.elements.OtherLoginOperation
 import com.zikz.bluvlauncher.ui.screens.content.elements.OtherServerLoginDialog
 import com.zikz.bluvlauncher.ui.screens.content.elements.PlayerFace
 import com.zikz.bluvlauncher.ui.screens.content.elements.ServerOperation
-import com.zikz.bluvlauncher.utils.PlayTimeUtils
 import com.zikz.bluvlauncher.utils.animation.swapAnimateDpAsState
 import com.zikz.bluvlauncher.utils.checkStoragePermissions
 import com.zikz.bluvlauncher.utils.copyText
@@ -363,7 +363,7 @@ private fun AccountManageContent(
                         if (currentAccount != null) {
                             Text(
                                 text = currentAccount.username,
-                                style = MaterialTheme.typography.titleMedium,
+                                style = MaterialTheme.typography.titleMedium.copy(brush = LocalAccentGradient.current.horizontal()),
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -372,14 +372,6 @@ private fun AccountManageContent(
                                 text = getAccountTypeName(context, currentAccount),
                                 style = MaterialTheme.typography.labelSmall,
                                 modifier = Modifier.alpha(0.7f)
-                            )
-                            val totalMs = AllSettings.playTime.getValue()
-                            val rank = PlayTimeUtils.getRankName(context, totalMs)
-                            Text(
-                                text = rank,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.Bold
                             )
                         } else {
                             Text(
@@ -584,9 +576,12 @@ private fun AccountCard(
     val isSelected = currentAccount?.uniqueUUID == account.uniqueUUID
     val context = LocalContext.current
 
+    val accent = LocalAccentGradient.current
     BackgroundCard(
-        modifier = modifier,
-        shape = CutCornerShape(topStart = 16.dp, topEnd = 4.dp, bottomEnd = 16.dp, bottomStart = 4.dp),
+        modifier = modifier.then(
+            if (isSelected) Modifier.border(1.5.dp, accent.horizontal(), MaterialTheme.shapes.medium) else Modifier
+        ),
+        shape = MaterialTheme.shapes.medium,
         onClick = onSelected,
         elevation = CardDefaults.cardElevation(defaultElevation = elevation)
     ) {
@@ -602,7 +597,9 @@ private fun AccountCard(
                     contentAlignment = Alignment.Center
                 ) {
                     PlayerFace(
-                        modifier = Modifier.size(44.dp),
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(RoundedCornerShape(10.dp)),
                         account = account,
                         avatarSize = 44.dp
                     )
@@ -618,25 +615,25 @@ private fun AccountCard(
                     ) {
                         Text(
                             text = account.username,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                            style = if (isSelected) {
+                                MaterialTheme.typography.bodyMedium.copy(brush = accent.horizontal())
+                            } else {
+                                MaterialTheme.typography.bodyMedium
+                            },
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false)
                         )
-                        if (isSelected) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_check),
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp),
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
                     }
                     Text(
                         text = getAccountTypeName(context, account),
                         style = MaterialTheme.typography.labelSmall,
-                        modifier = Modifier.alpha(0.6f)
+                        modifier = Modifier
+                            .padding(top = 3.dp)
+                            .clip(RoundedCornerShape(5.dp))
+                            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f))
+                            .padding(horizontal = 6.dp, vertical = 1.dp)
                     )
                 }
 

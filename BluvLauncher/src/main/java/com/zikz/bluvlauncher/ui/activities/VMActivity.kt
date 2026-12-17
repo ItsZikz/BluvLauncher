@@ -192,13 +192,6 @@ class VMViewModel : ViewModel() {
                     activity = activity,
                     config = config,
                     onExit = { code, isSignal ->
-                        val endTime = System.currentTimeMillis()
-                        val duration = endTime - startTime
-                        if (duration > 0) {
-                            val currentPlayTime = AllSettings.playTime.getValue()
-                            AllSettings.playTime.save(currentPlayTime + duration)
-                        }
-
                         if (code == 0) {
                             val finishedCount = AllSettings.finishedGame.getValue()
                             if (finishedCount < Int.MAX_VALUE)  {
@@ -239,11 +232,6 @@ class VMViewModel : ViewModel() {
                     context = activity,
                     jvmLaunchInfo = jvmLaunchInfo,
                     onExit = { code, isSignal ->
-                        val duration = System.currentTimeMillis() - startTime
-                        if (duration > 0) {
-                            val currentPlayTime = AllSettings.playTime.getValue()
-                            AllSettings.playTime.save(currentPlayTime + duration)
-                        }
                         exitListener(code, isSignal)
                     },
                     openPath = { folder ->

@@ -52,6 +52,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zikz.bluvlauncher.R
 import com.zikz.bluvlauncher.setting.AllSettings
@@ -301,7 +302,8 @@ fun TitleAndSummary(
     ) {
         Text(
             text = title,
-            style = titleStyle
+            style = titleStyle,
+            fontWeight = FontWeight.SemiBold
         )
         summary?.let { text ->
             Text(

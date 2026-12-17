@@ -550,4 +550,17 @@
     <string name="theme_color_custom_gradient">تدرج مخصص</string>
     <string name="settings_launcher_animated_gradient_title">تدرج متحرك</string>
     <string name="settings_launcher_animated_gradient_summary">يتحرك التدرج اللوني ببطء عبر الأزرار والمفاتيح والمؤشرات</string>
+    <string name="about_hero_made_by">من تطوير %1$s</string>
+    <string name="about_hero_license">برنامج حر مرخّص بموجب GPL-3.0</string>
+    <string name="about_hero_disclaimer">إصدار غير رسمي مبني على Zalith Launcher 2 Plus (المشتق من Zalith Launcher 2). غير تابع أو معتمد من Mojang أو Microsoft أو فريق Zalith Launcher.</string>
+    <string name="about_source_code">الشيفرة المصدرية</string>
+    <string name="about_support_title">ادعم التطوير</string>
+    <string name="about_support_text">%1$s مجاني. إذا أعجبك، فالتبرع يساعد على استمرار تحديثه.</string>
+    <string name="about_donate">تبرّع</string>
+    <string name="about_section_launcher">حول المشغّل</string>
+    <string name="home_welcome">مرحبًا بعودتك،</string>
+    <string name="home_hero_tagline">رحلتك الجديدة تبدأ من هنا.</string>
+    <string name="home_release_title">إصدارات Minecraft</string>
+    <string name="home_release_text">الإصدارات الرسمية واللقطات والإصدارات القديمة</string>
+    <string name="home_release_install">تثبيت</string>
 </resources>
