@@ -44,7 +44,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.Button
+import com.zikz.bluvlauncher.ui.components.Button
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -75,6 +75,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.materialkolor.PaletteStyle
 import com.zikz.bluvlauncher.colorpicker.ColorPickerController
+import com.zikz.bluvlauncher.ui.components.ColorPickerDialog
 import com.zikz.bluvlauncher.colorpicker.components.HueBarPicker
 import com.zikz.bluvlauncher.colorpicker.rememberColorPickerController
 import com.zikz.bluvlauncher.R
@@ -142,6 +143,10 @@ private sealed interface CustomColorOperation {
     data object None : CustomColorOperation
     /** 展示自定义主题颜色 Dialog */
     data object Dialog: CustomColorOperation
+    /** Pick the first color of the custom gradient */
+    data object GradientStart: CustomColorOperation
+    /** Pick the second color of the custom gradient */
+    data object GradientEnd: CustomColorOperation
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -267,11 +272,13 @@ fun LauncherSettingsScreen(
                                 ColorThemeType.URBAN_ASH -> stringResource(R.string.theme_color_urban_ash)
                                 ColorThemeType.VERDANT_DAWN -> stringResource(R.string.theme_color_verdant_dawn)
                                 ColorThemeType.CUSTOM -> stringResource(R.string.generic_custom)
+                                ColorThemeType.CUSTOM_GRADIENT -> stringResource(R.string.theme_color_custom_gradient)
                             }
                         },
                         maxItemsInEachRow = 5,
                         onRadioClick = { enum ->
                             if (enum == ColorThemeType.CUSTOM) customColorOperation = CustomColorOperation.Dialog
+                            if (enum == ColorThemeType.CUSTOM_GRADIENT) customColorOperation = CustomColorOperation.GradientStart
                         }
                     )
 
@@ -359,10 +366,18 @@ fun LauncherSettingsScreen(
 
                         SwitchSettingsCard(
                             modifier = Modifier.fillMaxWidth(),
-                            position = CardPosition.Bottom,
+                            position = CardPosition.Middle,
                             unit = AllSettings.liquidGlass,
                             title = stringResource(R.string.settings_launcher_liquid_glass_title),
                             summary = stringResource(R.string.settings_launcher_liquid_glass_summary)
+                        )
+
+                        SwitchSettingsCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            position = CardPosition.Bottom,
+                            unit = AllSettings.animatedGradient,
+                            title = stringResource(R.string.settings_launcher_animated_gradient_title),
+                            summary = stringResource(R.string.settings_launcher_animated_gradient_summary)
                         )
                     }
                 }
@@ -705,6 +720,44 @@ private fun CustomColorOperation(
 ) {
     when (customColorOperation) {
         is CustomColorOperation.None -> {}
+        is CustomColorOperation.GradientStart -> {
+            val controller = rememberColorPickerController(
+                initialColor = Color(AllSettings.customGradientStart.getValue())
+            )
+            val current by remember(controller) { controller.color }
+            ColorPickerDialog(
+                colorController = controller,
+                showAlpha = false,
+                onChangeFinished = { AllSettings.customGradientStart.updateState(current.toArgb()) },
+                onCancel = {
+                    AllSettings.customGradientStart.updateState(controller.getOriginalColor().toArgb())
+                    updateOperation(CustomColorOperation.None)
+                },
+                onConfirm = { color ->
+                    AllSettings.customGradientStart.save(color.toArgb())
+                    updateOperation(CustomColorOperation.GradientEnd)
+                }
+            )
+        }
+        is CustomColorOperation.GradientEnd -> {
+            val controller = rememberColorPickerController(
+                initialColor = Color(AllSettings.customGradientEnd.getValue())
+            )
+            val current by remember(controller) { controller.color }
+            ColorPickerDialog(
+                colorController = controller,
+                showAlpha = false,
+                onChangeFinished = { AllSettings.customGradientEnd.updateState(current.toArgb()) },
+                onCancel = {
+                    AllSettings.customGradientEnd.updateState(controller.getOriginalColor().toArgb())
+                    updateOperation(CustomColorOperation.None)
+                },
+                onConfirm = { color ->
+                    AllSettings.customGradientEnd.save(color.toArgb())
+                    updateOperation(CustomColorOperation.None)
+                }
+            )
+        }
         is CustomColorOperation.Dialog -> {
             var tempColor by remember {
                 mutableStateOf(Color(AllSettings.launcherCustomColor.getValue()))

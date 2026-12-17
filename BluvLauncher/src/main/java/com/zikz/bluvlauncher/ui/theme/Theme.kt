@@ -27,6 +27,12 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -611,13 +617,17 @@ fun BluvLauncherTheme(
     val colorTheme = AllSettings.launcherColorTheme.state
     val customColorInt = AllSettings.launcherCustomColor.state
     val customColor = Color(customColorInt)
+    val customGradient = AccentGradient(
+        Color(AllSettings.customGradientStart.state),
+        Color(AllSettings.customGradientEnd.state)
+    )
     val customPaletteStyle = AllSettings.launcherCustomPaletteStyle.state
 
     val context = LocalContext.current
 
-    val targetColorScheme = remember(darkTheme, dynamicColor, colorTheme, customColor, customPaletteStyle) {
+    val targetColorScheme = remember(darkTheme, dynamicColor, colorTheme, customColor, customPaletteStyle, customGradient) {
         when {
-            isBluvPreset(colorTheme) -> bluvColorScheme(colorTheme, darkTheme)
+            isBluvPreset(colorTheme) -> bluvColorScheme(colorTheme, darkTheme, customGradient.takeIf { colorTheme == ColorThemeType.CUSTOM_GRADIENT })
 
             dynamicColor && colorTheme == ColorThemeType.DYNAMIC && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
                 if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
@@ -675,20 +685,31 @@ fun BluvLauncherTheme(
         }
     }
 
-    val accentGradient = remember(colorTheme, currentDisplayScheme) {
-        accentGradientFor(colorTheme)
+    val accentGradient = remember(colorTheme, currentDisplayScheme, customGradient) {
+        if (colorTheme == ColorThemeType.CUSTOM_GRADIENT) customGradient
+        else accentGradientFor(colorTheme)
             ?: AccentGradient(currentDisplayScheme.primary, currentDisplayScheme.tertiary)
     }
+    val gradientPhase: State<Float>? = if (AllSettings.animatedGradient.state) {
+        rememberInfiniteTransition(label = "BluvGradientFlow").animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(durationMillis = 7000, easing = LinearEasing)),
+            label = "BluvGradientPhase"
+        )
+    } else null
 
     CompositionLocalProvider(
         LocalBackgroundViewModel provides backgroundViewModel,
         LocalFestivals provides festivals,
-        LocalAccentGradient provides accentGradient
+        LocalAccentGradient provides accentGradient,
+        LocalGradientPhase provides gradientPhase
     ) {
         MaterialExpressiveTheme(
             colorScheme = currentDisplayScheme,
             motionScheme = MotionScheme.expressive(),
             typography = rememberBluvTypography(),
+            shapes = BluvShapes,
             content = content
         )
     }

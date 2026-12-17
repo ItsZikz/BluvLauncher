@@ -42,6 +42,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
@@ -585,7 +586,7 @@ private fun AccountCard(
 
     BackgroundCard(
         modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
+        shape = CutCornerShape(topStart = 16.dp, topEnd = 4.dp, bottomEnd = 16.dp, bottomStart = 4.dp),
         onClick = onSelected,
         elevation = CardDefaults.cardElevation(defaultElevation = elevation)
     ) {

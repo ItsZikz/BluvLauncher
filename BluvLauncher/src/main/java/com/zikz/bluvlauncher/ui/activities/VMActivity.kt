@@ -376,11 +376,6 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener, SurfaceHolde
         startForegroundService(Intent(this, GameService::class.java))
 
         val bundle = intent.extras ?: throw IllegalStateException("Unknown VM launch state!")
-        val crashVersionInfo = try {
-            bundle.getParcelableSafely(INTENT_GAME_CONFIG, LaunchConfig::class.java)?.version?.getVersionInfo()
-        } catch (_: Exception) {
-            null
-        }
 
         vmViewModel.initSession(
             activity = this,
@@ -401,9 +396,7 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener, SurfaceHolde
                         logPath,
                         gameHome = getGameHome(),
                         allocatedRamMb = AllSettings.ramAllocation.getValue() ?: 0,
-                        renderer = AllSettings.renderer.getValue(),
-                        minecraftVersion = crashVersionInfo?.minecraftVersion.orEmpty(),
-                        loaderName = crashVersionInfo?.loaderInfo?.loader?.name.orEmpty()
+                        renderer = AllSettings.renderer.getValue()
                     )
                 } else {
                     //重启启动器

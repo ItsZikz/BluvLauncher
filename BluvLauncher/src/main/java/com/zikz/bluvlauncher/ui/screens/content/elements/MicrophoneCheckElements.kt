@@ -34,8 +34,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
+import com.zikz.bluvlauncher.ui.components.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -198,7 +199,7 @@ fun VoiceDbShower(
     level: Double,
     modifier: Modifier = Modifier,
     height: Dp = 24.dp,
-    shape: Shape = RoundedCornerShape(50.dp),
+    shape: Shape = CutCornerShape(topStart = 50.dp, topEnd = 12.dp, bottomEnd = 50.dp, bottomStart = 12.dp),
     backgroundColor: Color = itemColor()
 ) {
     val normalizedDb = level.coerceIn(0.0, 100.0) //0~100db

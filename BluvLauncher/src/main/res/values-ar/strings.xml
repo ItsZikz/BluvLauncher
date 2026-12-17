@@ -527,7 +527,7 @@
     <string name="files_importing">استيراد الملفات</string>
     <string name="files_delete_file">…هل أنت متأكد من رغبتك في حذف %s؟</string>
 
-    <!-- Bluv Launcher: theme, liquid glass, crash analyzer -->
+    <!-- Bluv Launcher: theme, liquid glass -->
     <string name="theme_color_bluv">أخضر بلوف</string>
     <string name="theme_color_aurora">الشفق</string>
     <string name="theme_color_ocean">المحيط</string>
@@ -538,48 +538,16 @@
     <string name="theme_color_mono">أحادي</string>
     <string name="settings_launcher_liquid_glass_title">وضع الزجاج السائل</string>
     <string name="settings_launcher_liquid_glass_summary">بطاقات زجاجية داكنة بحواف متدرجة متوهجة دون تمويه</string>
-    <string name="crash_report_header">تحليل الانهيار</string>
-    <string name="crash_report_title_missing_dep">اعتمادية مفقودة</string>
-    <string name="crash_report_title_wrong_version">إصدار مود غير صحيح</string>
-    <string name="crash_report_title_renderer">خطأ في المُصيِّر / وحدة الرسوميات</string>
-    <string name="crash_report_title_oom">نفاد الذاكرة</string>
-    <string name="crash_report_title_java">عدم تطابق إصدار جافا</string>
-    <string name="crash_report_title_mod_resolution">خطأ في حل المودات</string>
-    <string name="crash_report_title_unknown">انهيار غير معروف</string>
-    <string name="crash_report_desc_missing_dep">يتطلب %1$s مود الدعم %2$s</string>
-    <string name="crash_report_desc_missing_dep_version">يتطلب %1$s مود الدعم %2$s (الإصدار %3$s)</string>
-    <string name="crash_report_desc_wrong_version">إصدار %2$s المطلوب من قِبل %1$s هو %3$s، بينما لديك الإصدار %4$s. قم بتنزيل الإصدار %3$s لتشغيل اللعبة بشكل طبيعي.</string>
-    <string name="crash_report_desc_renderer">حدث خطأ في معالج الرسوميات (%1$s). جرّب تغيير محرك العرض من الإعدادات.</string>
-    <string name="crash_report_desc_oom">نفدت ذاكرة اللعبة (%1$s).</string>
-    <string name="crash_report_desc_java">تحتاج اللعبة أو أحد المودات إلى إصدار أحدث من جافا (%1$s).</string>
-    <string name="crash_report_desc_mod_resolution">تعذّر على محمّل المودات حل المودات لديك: %1$s</string>
-    <string name="crash_report_desc_unknown">أُغلقت اللعبة برمز الخروج %1$s ولم يتم العثور على سبب معروف في السجلات.</string>
-    <string name="crash_report_suggest_missing_dep">نزّل %1$s وضعه في مجلد mods ثم شغّل اللعبة مجددًا.</string>
-    <string name="crash_report_suggest_wrong_version">استبدل %1$s بالإصدار %2$s. يتم نسخ الملف القديم احتياطيًا تلقائيًا.</string>
-    <string name="crash_report_suggest_renderer">بدّل المُصيِّر إلى LTW أو GL4ES أو Zink.</string>
-    <string name="crash_report_suggest_oom">زِد حجم الذاكرة المخصصة أو قلّل مسافة العرض.</string>
-    <string name="crash_report_suggest_java">غيّر بيئة جافا لهذا الإصدار إلى Java %1$s أو أحدث.</string>
-    <string name="crash_report_suggest_mod_resolution">تحقق من إصدارات المودات واعتمادياتها أعلاه وأزل المودات المكررة أو غير المتوافقة.</string>
-    <string name="crash_report_suggest_unknown">افتح السجل الكامل لفحص الخطأ أو شاركه لطلب المساعدة.</string>
-    <string name="crash_report_action_download">تنزيل %1$s</string>
-    <string name="crash_report_action_download_version">تنزيل %1$s v%2$s</string>
-    <string name="crash_report_action_renderer">فتح إعدادات المُصيِّر</string>
-    <string name="crash_report_action_restart">إعادة التشغيل</string>
-    <string name="crash_fix_searching">جارٍ البحث عن %1$s في Modrinth…</string>
-    <string name="crash_fix_downloading">جارٍ تنزيل %1$s…</string>
-    <string name="crash_fix_success">تم تثبيت %1$s %2$s. اضغط إعادة التشغيل للمحاولة مجددًا.</string>
-    <string name="crash_fix_not_found">لم يتم العثور على ملف %1$s متوافق في Modrinth لهذا الإصدار والمحمّل.</string>
-    <string name="crash_fix_failed">فشل تنزيل %1$s: %2$s</string>
     <string name="recorder_audio_notification_title">جارٍ تسجيل صوت اللعبة</string>
     <string name="about_whatsapp_title">قناة واتساب</string>
     <string name="about_whatsapp_text">تابع أخبار %s وتحديثاته وإعلاناته عبر قناتنا على واتساب.</string>
     <string name="about_whatsapp_join">انضم</string>
-    <string name="crash_report_desc_missing_dep_anon">يتطلب أحد المودات مود الدعم %1$s</string>
-    <string name="crash_report_desc_missing_dep_anon_version">يتطلب أحد المودات مود الدعم %1$s (الإصدار %2$s)</string>
-    <string name="crash_report_desc_wrong_version_anon">يجب أن يكون إصدار %1$s هو %2$s، بينما لديك الإصدار %3$s. قم بتنزيل الإصدار %2$s لتشغيل اللعبة بشكل طبيعي.</string>
     <string name="about_launcher_author_star1xr_title">Star1xr</string>
     <string name="about_launcher_author_star1xr_text">مطوّر Zalith Launcher 2 Plus، المشروع الذي يعتمد عليه %s</string>
     <string name="about_website_title">الموقع الرسمي</string>
     <string name="about_website_text">زر الموقع الرسمي لـ %s للتنزيلات والأخبار.</string>
     <string name="about_website_open">فتح</string>
+    <string name="theme_color_custom_gradient">تدرج مخصص</string>
+    <string name="settings_launcher_animated_gradient_title">تدرج متحرك</string>
+    <string name="settings_launcher_animated_gradient_summary">يتحرك التدرج اللوني ببطء عبر الأزرار والمفاتيح والمؤشرات</string>
 </resources>

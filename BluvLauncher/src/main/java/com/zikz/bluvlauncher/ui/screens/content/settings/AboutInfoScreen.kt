@@ -30,8 +30,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
+import com.zikz.bluvlauncher.ui.components.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -368,7 +369,7 @@ private fun LinkIconItem(
         ) {
             val iconModifier = Modifier
                 .size(34.dp)
-                .clip(shape = RoundedCornerShape(6.dp))
+                .clip(shape = CutCornerShape(topStart = 6.dp, topEnd = 2.dp, bottomEnd = 6.dp, bottomStart = 2.dp))
             if (useImage) {
                 Image(
                     modifier = iconModifier,
@@ -452,7 +453,7 @@ private fun ButtonIconItem(
             Image(
                 modifier = Modifier
                     .size(34.dp)
-                    .clip(shape = RoundedCornerShape(6.dp)),
+                    .clip(shape = CutCornerShape(topStart = 6.dp, topEnd = 2.dp, bottomEnd = 6.dp, bottomStart = 2.dp)),
                 painter = icon,
                 contentDescription = null,
                 contentScale = ContentScale.Fit
@@ -508,7 +509,7 @@ private fun PluginInfoItem(
                 AsyncImage(
                     modifier = Modifier
                         .size(34.dp)
-                        .clip(shape = RoundedCornerShape(8.dp)),
+                        .clip(shape = CutCornerShape(topStart = 8.dp, topEnd = 2.dp, bottomEnd = 8.dp, bottomStart = 2.dp)),
                     model = model,
                     contentDescription = null,
                     contentScale = ContentScale.Fit

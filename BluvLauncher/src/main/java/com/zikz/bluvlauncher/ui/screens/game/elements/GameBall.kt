@@ -41,6 +41,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.zikz.bluvlauncher.ui.theme.LocalAccentGradient
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -223,11 +226,32 @@ private fun GameBallContent(
             CustomAnimatedVisibility(
                 visible = showFps
             ) {
-                Text(
+                val fps = gameFps ?: 0
+                val accent = LocalAccentGradient.current
+                //Status color: smooth (>= 50) uses the accent color, medium amber, low red
+                val fpsColor = when {
+                    fps >= 50 -> accent.start
+                    fps >= 30 -> Color(0xFFFFC857)
+                    else -> Color(0xFFFF5D5D)
+                }
+                Row(
                     modifier = Modifier.padding(end = 4.dp),
-                    text = "FPS: ${gameFps ?: 0}",
-                    style = MaterialTheme.typography.labelMedium
-                )
+                    verticalAlignment = Alignment.Bottom
+                ) {
+                    Text(
+                        text = fps.toString(),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = fpsColor
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        modifier = Modifier.padding(bottom = 2.dp),
+                        text = "FPS",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = LocalContentColor.current.copy(alpha = 0.7f)
+                    )
+                }
             }
             //内存显示
             CustomAnimatedVisibility(
@@ -237,11 +261,11 @@ private fun GameBallContent(
                     modifier = Modifier
                         .width(168.dp)
                         .padding(end = 4.dp),
-                    mainColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
+                    mainColor = LocalAccentGradient.current.start.copy(alpha = 0.75f),
                     backgroundColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
                     textStyle = MaterialTheme.typography.labelSmall,
                     usedText = { usedMemory, totalMemory ->
-                        "${usedMemory.toInt()}MB/${totalMemory.toInt()}MB"
+                        "RAM ${usedMemory.toInt()} / ${totalMemory.toInt()} MB"
                     }
                 )
             }

@@ -18,9 +18,9 @@ data class GithubReleaseApi(
     @SerialName("tag_name")
     val tagName: String,
     @SerialName("name")
-    val name: String,
+    val name: String? = null,
     @SerialName("body")
-    val body: String,
+    val body: String? = null,
     @SerialName("published_at")
     val publishedAt: String,
     @SerialName("assets")

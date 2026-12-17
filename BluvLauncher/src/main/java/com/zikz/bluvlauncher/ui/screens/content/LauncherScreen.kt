@@ -27,6 +27,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import com.zikz.bluvlauncher.ui.theme.LocalAccentGradient
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -40,7 +43,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.Button
+import com.zikz.bluvlauncher.ui.components.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -110,7 +113,6 @@ import com.zikz.bluvlauncher.ui.screens.TitledNavKey
 import com.zikz.bluvlauncher.ui.screens.content.elements.AccountAvatar
 import com.zikz.bluvlauncher.ui.screens.content.elements.CommonVersionInfoLayout
 import com.zikz.bluvlauncher.ui.screens.content.elements.AboutDialog
-import com.zikz.bluvlauncher.ui.screens.content.elements.SideBar
 import com.zikz.bluvlauncher.ui.screens.content.elements.VersionIconImage
 import com.zikz.bluvlauncher.ui.screens.game.elements.PerformanceSettingsDialog
 import com.zikz.bluvlauncher.ui.screens.game.elements.PerformanceSettingsOperation
@@ -150,12 +152,13 @@ fun LauncherScreen(
             onDismissRequest = { performanceSettingsState = PerformanceSettingsOperation.None }
         )
 
-        Row(
-            modifier = Modifier.fillMaxSize()
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            SideBar(
-                modifier = Modifier
-                    .padding(start = 12.dp, top = 12.dp, bottom = 12.dp),
+            QuickActionRow(
                 isVisible = isVisible,
                 onFpsClick = {
                     performanceSettingsState = PerformanceSettingsOperation.Fps
@@ -179,7 +182,7 @@ fun LauncherScreen(
                 }
             ) {
                 ContentMenu(
-                    modifier = Modifier.weight(7f),
+                    modifier = Modifier.weight(1f),
                     isVisible = isVisible,
                     onHomePageEvent = onHomePageEvent,
                     onNavigateToLog = onNavigateToLog
@@ -202,12 +205,9 @@ fun LauncherScreen(
                     navigateToVersions(version)
                 }
             }
-            RightMenu(
+            PlayBar(
                 isVisible = isVisible,
-                modifier = Modifier
-                    .weight(3f)
-                    .fillMaxHeight()
-                    .padding(top = 12.dp, end = 12.dp, bottom = 12.dp),
+                modifier = Modifier.fillMaxWidth(),
                 onLaunchGame = onLaunchGame,
                 toAccountManageScreen = toAccountManageScreen,
                 toVersionManageScreen = toVersionManageScreen,
@@ -237,8 +237,7 @@ private fun ContentMenu(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .offset { IntOffset(x = 0, y = yOffset.roundToPx()) }
-            .padding(all = 12.dp),
+            .offset { IntOffset(x = 0, y = yOffset.roundToPx()) },
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         if (BuildConfig.DEBUG) {
@@ -431,31 +430,29 @@ private fun RightMenuContent(
     val version by VersionsManager.currentVersion.collectAsStateWithLifecycle()
     val isRefreshing by VersionsManager.isRefreshing.collectAsStateWithLifecycle()
 
-    ConstraintLayout(
-        modifier = modifier
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        val (accountAvatar, versionManagerLayout, launchButton) = createRefs()
-
         AccountAvatar(
-            modifier = Modifier
-                .constrainAs(accountAvatar) {
-                    top.linkTo(parent.top)
-                    bottom.linkTo(launchButton.top, margin = 32.dp)
-                    start.linkTo(parent.start)
-                    end.linkTo(parent.end)
-                },
+            modifier = Modifier.width(120.dp),
             account = account,
+            avatarSize = 40.dp,
             onClick = toAccountManageScreen
+        )
+
+        Box(
+            modifier = Modifier
+                .width(1.dp)
+                .fillMaxHeight(0.6f)
+                .background(MaterialTheme.colorScheme.outlineVariant)
         )
 
         var showList by remember { mutableStateOf(false) }
         var versionManagerRow by remember { mutableStateOf<LayoutCoordinates?>(null) }
         Box(
-            modifier = Modifier.constrainAs(versionManagerLayout) {
-                start.linkTo(parent.start)
-                end.linkTo(parent.end)
-                bottom.linkTo(launchButton.top)
-            },
+            modifier = Modifier.weight(1f)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -545,11 +542,8 @@ private fun RightMenuContent(
 
         launchButton(
             Modifier
-                .fillMaxWidth()
-                .constrainAs(launchButton) {
-                    bottom.linkTo(parent.bottom, margin = 8.dp)
-                }
-                .padding(PaddingValues(horizontal = 12.dp)),
+                .width(220.dp)
+                .height(56.dp),
             {
                 onLaunchGame(null)
             },
@@ -561,7 +555,7 @@ private fun RightMenuContent(
 }
 
 @Composable
-private fun RightMenu(
+private fun PlayBar(
     isVisible: Boolean,
     onLaunchGame: (Version?) -> Unit,
     modifier: Modifier = Modifier,
@@ -569,18 +563,19 @@ private fun RightMenu(
     toVersionManageScreen: () -> Unit = {},
     toVersionSettingsScreen: () -> Unit = {}
 ) {
-    val xOffset by swapAnimateDpAsState(
-        targetValue = 40.dp,
-        swapIn = isVisible,
-        isHorizontal = true
+    val yOffset by swapAnimateDpAsState(
+        targetValue = 48.dp,
+        swapIn = isVisible
     )
 
     BackgroundCard(
-        modifier = modifier.offset { IntOffset(x = xOffset.roundToPx(), y = 0) },
+        modifier = modifier.offset { IntOffset(x = 0, y = yOffset.roundToPx()) },
         shape = MaterialTheme.shapes.extraLarge
     ) {
         RightMenuContent(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
             onLaunchGame = onLaunchGame,
             toAccountManageScreen = toAccountManageScreen,
             toVersionManageScreen = toVersionManageScreen,
@@ -588,9 +583,85 @@ private fun RightMenu(
         ) { innerModifier, onClick, text ->
             ScalingActionButton(
                 modifier = innerModifier,
-                elevation = ButtonDefaults.buttonElevation(defaultElevation = 1.dp),
                 onClick = onClick,
                 content = text
+            )
+        }
+    }
+}
+
+/**
+ * Quick shortcuts at the top of the home page (performance overlay settings, versions, about).
+ */
+@Composable
+private fun QuickActionRow(
+    isVisible: Boolean,
+    onFpsClick: () -> Unit,
+    onVersionsClick: () -> Unit,
+    onInfoClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val yOffset by swapAnimateDpAsState(
+        targetValue = (-32).dp,
+        swapIn = isVisible
+    )
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .offset { IntOffset(x = 0, y = yOffset.roundToPx()) },
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        QuickAction(
+            modifier = Modifier.weight(1f),
+            icon = painterResource(R.drawable.ic_video_settings),
+            label = stringResource(R.string.game_menu_option_fps_settings),
+            onClick = onFpsClick
+        )
+        QuickAction(
+            modifier = Modifier.weight(1f),
+            icon = painterResource(R.drawable.ic_assignment_filled),
+            label = stringResource(R.string.page_title_version_manage),
+            onClick = onVersionsClick
+        )
+        QuickAction(
+            modifier = Modifier.weight(1f),
+            icon = painterResource(R.drawable.ic_info_outlined),
+            label = stringResource(R.string.about_launcher_title),
+            onClick = onInfoClick
+        )
+    }
+}
+
+@Composable
+private fun QuickAction(
+    icon: Painter,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    BackgroundCard(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.medium,
+        onClick = onClick
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Icon(
+                modifier = Modifier.size(20.dp),
+                painter = icon,
+                contentDescription = null,
+                tint = LocalAccentGradient.current.start
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }

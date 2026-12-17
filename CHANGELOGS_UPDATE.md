@@ -1,13 +1,11 @@
 # Bluv Launcher 0.0.1
 
-- Rebranded as **Bluv Launcher** by Zikz (fork of Zalith Launcher 2).
-- New design: Bluv green `#35D477`, dark liquid-glass mode, gradient themes, Oxanium font, no blur.
-- Added the **Crash Analyzer** with one-tap mod downloads from Modrinth.
-- Screen recording can now capture in-game audio.
-- Added a default green wallpaper and 20% default element transparency.
+- Rebranded as **Bluv Launcher** by Zikz, based on Zalith Launcher 2 Plus by Star1xr (itself based on Zalith Launcher 2 by MovTery).
+- New design language: chamfer shapes, Oxanium font, dark liquid-glass surfaces, no blur.
+- New layout: left navigation dock, slim page header, quick-action row and a wide play bar on the home page.
+- Gradient everywhere: buttons, switches, indicators and the header line; presets, custom gradient and an optional flowing animation.
+- Redesigned in-game FPS and RAM display.
+- Screen recording can capture in-game audio.
+- Default green wallpaper and 20% default element transparency.
+- Fixed the update notification: it now reads releases of this repository (`vX.Y.Z` tags).
 - Removed the statistics feature.
-- Added the official WhatsApp Channel link to the About page.
-- Crash Analyzer now recognizes the newer Fabric/Quilt "unmet dependency" and "potential solution" log lines
-  and merges duplicate requests into a single download button per mod.
-- Added the official website (bluv.web.id) and the channel link (channel.bluv.web.id).
-- Added credits for Star1xr (Zalith Launcher 2 Plus) to the About page.

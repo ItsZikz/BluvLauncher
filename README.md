@@ -6,7 +6,7 @@
 
 <p align="center">
   A fast, elegant Minecraft: Java Edition launcher for Android, with a dark liquid-glass UI,<br>
-  gradient themes and a built-in crash analyzer that fixes broken mod setups for you.
+  gradient themes and a fully custom interface.
 </p>
 
 <p align="center">
@@ -31,10 +31,15 @@
 > which is itself based on [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2) by **MovTery** and contributors.
 > Bluv Launcher is maintained by **Zikz**. It is **not** an official Zalith Launcher release and is **not** affiliated with Mojang or Microsoft.
 
+## Updates
+
+Bluv Launcher checks the latest GitHub release of this repository on start-up. Tag your releases as `vX.Y.Z`
+(for example `v0.0.2`); the version code is `major*10000 + minor*100 + patch`, and the release workflow builds the
+APKs with the tag as the app version, so the update dialog appears for everyone running an older build.
+
 ## Table of contents
 
 - [Highlights](#highlights)
-- [Crash Analyzer](#crash-analyzer)
 - [Themes and design](#themes-and-design)
 - [Screen recording with game audio](#screen-recording-with-game-audio)
 - [Requirements](#requirements)
@@ -49,47 +54,22 @@
 
 | | |
 |---|---|
+| **Chamfer design language** | Diagonal-cut corners on every card, button, dialog and switch, paired with the Oxanium typeface. |
 | **Dark liquid-glass UI** | Translucent dark glass cards with a glowing gradient edge. No blur, so it stays smooth on weak GPUs. |
-| **Gradient themes** | Default Bluv green `#35D477` plus Aurora, Ocean, Sunset, Sakura, Royal, Lava and Mono. |
+| **Gradient everywhere** | Buttons, switches, the navigation dock and the header line all use the accent gradient. Pick a preset (Bluv Green, Aurora, Ocean, Sunset, Sakura, Royal, Lava, Mono) or build your own two-color gradient. |
+| **Flowing gradient** | The accent gradient can slowly flow across the UI. It only redraws, never recomposes, so it stays light. |
+| **Navigation dock** | A floating dock on the left replaces the top bar; the home page is a quick-action row, content, and a wide play bar. |
 | **Oxanium font** | The whole UI uses the Oxanium typeface. |
-| **Crash Analyzer** | Reads the logs after a crash, explains the cause in your language and offers one-tap fixes. |
 | **Game audio recording** | Screen recording can capture the in-game sound, not just the microphone (Android 10+). |
 | **Default wallpaper** | A green Minecraft-style wallpaper is installed on first launch; change or remove it any time. |
 | **Latest MobileGlues** | The newest MobileGlues release is fetched automatically at build time. |
 | **Many languages** | The launcher UI is translated into a large set of languages and follows your system language. |
 
-## Crash Analyzer
-
-When the game exits with a non-zero code, Bluv Launcher does not just dump raw log text. It reads
-`latest.log`, the launcher log and the newest file in `crash-reports/`, recognizes the cause and shows a
-plain-language report in the launcher language (English, Indonesian, Chinese, Arabic and every other language
-that has the strings translated).
-
-Supported loaders: **Fabric, Quilt, Forge and NeoForge**.
-
-| Detected problem | What you see | Action button |
-|---|---|---|
-| Missing dependency | "Iris requires supporting mod Sodium" | **Download Sodium** |
-| Wrong mod version | "Sodium required by Iris is version 0.5.8, but you have 0.4.10 installed." | **Download Sodium v0.5.8** |
-| Renderer / GPU error (GLFW, EGL, Zink/Vulkan, LWJGL natives) | Suggests LTW, GL4ES or Zink | **Open renderer settings** |
-| `OutOfMemoryError` | Suggests more RAM or a lower render distance | n/a |
-| Java version mismatch | Tells you which Java the version needs | n/a |
-| General mod resolution error | Shows the loader's own message | n/a |
-
-How the one-tap fix works:
-
-1. The launcher queries the Modrinth API for the project, filtered by your Minecraft version and loader.
-2. It picks the requested version, or the closest compatible one.
-3. If an old copy of that mod exists, it is renamed to `<name>.jar.disabled` so two versions never load together.
-4. The new `.jar` is downloaded into `mods/` and verified against Modrinth's SHA-1.
-5. A success message appears and **Restart** is ready so you can launch again immediately.
-
-The parser is pure Kotlin and covered by unit tests (`BluvLauncher/src/test/.../CrashAnalyzerTest.kt`).
-
 ## Themes and design
 
 - **Liquid glass mode** (Settings → Launcher): dark translucent surfaces, gradient rim light, soft top sheen.
-- **Color themes**: Bluv Green (default), Aurora, Ocean, Sunset, Sakura, Royal, Lava, Mono, plus the original dynamic and custom palettes.
+- **Color themes**: Bluv Green (default), Aurora, Ocean, Sunset, Sakura, Royal, Lava, Mono, **Custom gradient** (pick any two colors), plus the dynamic and custom-color palettes.
+- **Flowing gradient** toggle in the same page.
 - **Dark mode is the default**; light and system-follow modes remain available.
 - **Element transparency** defaults to 20% and can be adjusted in the same settings page.
 - **Custom backgrounds**: pick your own image or video wallpaper instead of the default.
@@ -175,8 +155,7 @@ For local builds you can instead create `.oauth_client_id.txt` and `.curseforge_
 ## Project structure
 
 ```
-BluvLauncher/            Main Android app (Compose UI, launcher core, crash analyzer, recorder)
-  src/main/java/.../game/crash/       CrashAnalyzer, CrashReason models, Modrinth fixer
+BluvLauncher/            Main Android app (Compose UI, launcher core, recorder)
   src/main/java/.../game/recorder/    Screen + game audio recorder
   src/main/java/.../ui/theme/         Colors, gradient themes, Oxanium typography
 ColorPicker/             Color picker library
@@ -192,10 +171,6 @@ Sign-in goes directly to Microsoft through the official device-code flow. Tokens
 
 **Does it include Minecraft?**
 No. You need to own Minecraft: Java Edition. Offline accounts are provided only for testing and local play.
-
-**Why did the crash report suggest a mod that does not exist on Modrinth?**
-Some mods are only published on CurseForge or elsewhere. In that case the button reports that no compatible
-file was found and you can install the mod manually.
 
 **Can I turn off the liquid glass look?**
 Yes: Settings → Launcher → Liquid glass mode.

@@ -36,8 +36,9 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
+import com.zikz.bluvlauncher.ui.components.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
@@ -529,7 +530,7 @@ private fun AssetsVersionDependencyItem(
             AssetsIcon(
                 modifier = Modifier
                     .padding(all = 8.dp)
-                    .clip(shape = RoundedCornerShape(10.dp)),
+                    .clip(shape = CutCornerShape(topStart = 10.dp, topEnd = 2.dp, bottomEnd = 10.dp, bottomStart = 2.dp)),
                 size = 48.dp,
                 iconUrl = iconUrl
             )

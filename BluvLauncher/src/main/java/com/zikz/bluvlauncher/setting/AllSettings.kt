@@ -435,6 +435,17 @@ object AllSettings : SettingsRegistry() {
     val liquidGlass = boolSetting("liquidGlass", true)
 
     /**
+     * Custom gradient theme colors (used by ColorThemeType.CUSTOM_GRADIENT)
+     */
+    val customGradientStart = intSetting("customGradientStart", 0xFF35D477.toInt())
+    val customGradientEnd = intSetting("customGradientEnd", 0xFF14B8A6.toInt())
+
+    /**
+     * The accent gradient slowly flows across buttons, switches and indicators (draw-phase only, cheap)
+     */
+    val animatedGradient = boolSetting("animatedGradient", true)
+
+    /**
      * Screen recording also captures internal game audio (Android 10+)
      */
     val recordGameAudio = boolSetting("recordGameAudio", true)

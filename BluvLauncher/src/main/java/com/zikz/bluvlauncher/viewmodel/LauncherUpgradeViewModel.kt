@@ -42,8 +42,6 @@ import com.zikz.bluvlauncher.BuildConfig
 import com.zikz.bluvlauncher.R
 import com.zikz.bluvlauncher.path.GLOBAL_CLIENT
 import com.zikz.bluvlauncher.path.GLOBAL_JSON
-import com.zikz.bluvlauncher.path.URL_ORIGINAL_PROJECT_INFO
-import com.zikz.bluvlauncher.path.URL_PROJECT_INFO
 import com.zikz.bluvlauncher.path.URL_PROJECT_RELEASES_LATEST
 import com.zikz.bluvlauncher.setting.AllSettings
 import com.zikz.bluvlauncher.ui.components.MarqueeText
@@ -51,7 +49,6 @@ import com.zikz.bluvlauncher.ui.components.SimpleListDialog
 import com.zikz.bluvlauncher.ui.screens.content.elements.DisabledAlpha
 import com.zikz.bluvlauncher.ui.upgrade.UpgradeDialog
 import com.zikz.bluvlauncher.ui.upgrade.UpgradeFilesDialog
-import com.zikz.bluvlauncher.upgrade.GithubContentApi
 import com.zikz.bluvlauncher.upgrade.GithubReleaseApi
 import com.zikz.bluvlauncher.upgrade.RemoteData
 import com.zikz.bluvlauncher.upgrade.TooFrequentOperationException
@@ -83,13 +80,31 @@ sealed interface LauncherUpgradeOperation {
 /**
  * 最新版本的信息获取源
  */
-private const val LATEST_VERSION = "latest_version_md.json"
-private const val LATEST_API_URL = "$URL_PROJECT_INFO/$LATEST_VERSION"
-private const val LATEST_API_CHINESE_URL = LATEST_API_URL
 private const val LATEST_RELEASE_URL = URL_PROJECT_RELEASES_LATEST
 
 /**
- * 用于记录启动器更新 ViewModel
+ * "v1.2.3" / "1.2.3-beta" -> 10203. Matches the versionCode scheme used by the build
+ * (major * 10000 + minor * 100 + patch). Returns null when the tag has no x.y.z part.
+ */
+internal fun versionCodeFromTag(tag: String): Int? {
+    val m = Regex("""(\d+)\.(\d+)\.(\d+)""").find(tag) ?: return null
+    val (major, minor, patch) = m.destructured
+    return major.toInt() * 10000 + minor.toInt() * 100 + patch.toInt()
+}
+
+internal fun archFromFileName(name: String): RemoteData.RemoteFile.Arch {
+    val n = name.lowercase()
+    return when {
+        "arm64" in n || "aarch64" in n -> RemoteData.RemoteFile.Arch.ARM64
+        "x86_64" in n || "x64" in n -> RemoteData.RemoteFile.Arch.X86_64
+        "armeabi" in n || "arm32" in n || n.contains("-arm.") || n.contains("_arm.") || n.contains("-arm-") -> RemoteData.RemoteFile.Arch.ARM
+        "x86" in n -> RemoteData.RemoteFile.Arch.X86
+        else -> RemoteData.RemoteFile.Arch.ALL
+    }
+}
+
+/**
+ * Launcher update ViewModel
  */
 class LauncherUpgradeViewModel: ViewModel() {
     var operation by mutableStateOf<LauncherUpgradeOperation>(LauncherUpgradeOperation.None)
@@ -198,19 +213,25 @@ class LauncherUpgradeViewModel: ViewModel() {
             runCatching {
                 withRetry(logTag = "LauncherUpgrade_Release", maxRetries = 2) {
                     val release = GLOBAL_CLIENT.get(LATEST_RELEASE_URL).safeBodyAsJson<GithubReleaseApi>()
-                    val code = release.tagName.filter { it.isDigit() }.take(6).toIntOrNull()
-                        ?: return@withRetry null
-                    val files = release.assets.map { asset ->
-                        RemoteData.RemoteFile(
-                            fileName = asset.name,
-                            uri = asset.browserDownloadUrl,
-                            arch = RemoteData.RemoteFile.Arch.ALL,
-                            size = asset.size
-                        )
-                    }
+                    val code = versionCodeFromTag(release.tagName)
+                        ?: run {
+                            Logger.warning(TAG, "Release tag '${release.tagName}' is not a x.y.z version, ignoring it")
+                            return@withRetry null
+                        }
+                    //Only APKs are installable; the architecture is read from the file name
+                    val files = release.assets
+                        .filter { it.name.endsWith(".apk", ignoreCase = true) }
+                        .map { asset ->
+                            RemoteData.RemoteFile(
+                                fileName = asset.name,
+                                uri = asset.browserDownloadUrl,
+                                arch = archFromFileName(asset.name),
+                                size = asset.size
+                            )
+                        }
                     val defaultBody = RemoteData.RemoteBody(
                         language = "en",
-                        markdown = release.body
+                        markdown = release.body.orEmpty().ifBlank { release.name.orEmpty() }
                     )
                     RemoteData(
                         code = code,
@@ -222,29 +243,8 @@ class LauncherUpgradeViewModel: ViewModel() {
                     )
                 }
             }.getOrElse { e ->
-                Logger.info(TAG, "Release API failed, trying content API: ${e.message}")
-                runCatching {
-                    withRetry(logTag = "LauncherUpgrade_Custom", maxRetries = 1) {
-                        val api = GLOBAL_CLIENT.get(LATEST_API_URL).safeBodyAsJson<GithubContentApi>()
-                        val contentString = decodeBase64(api.content)
-                        GLOBAL_JSON.decodeFromString(RemoteData.serializer(), contentString)
-                    }
-                }.getOrElse { e2 ->
-                    if (Locale.getDefault().language == "zh") {
-                        Logger.info(TAG, "Check for updates in the Chinese region.")
-                        runCatching {
-                            withRetry(logTag = "LauncherUpgrade_Chinese", maxRetries = 2) {
-                                GLOBAL_CLIENT.get(LATEST_API_CHINESE_URL).safeBodyAsJson<RemoteData>()
-                            }
-                        }.getOrElse { e3 ->
-                            Logger.warning(TAG, "Failed to check for launcher upgrade!", e3)
-                            null
-                        }
-                    } else {
-                        Logger.warning(TAG, "Failed to check for launcher upgrade!", e2)
-                        null
-                    }
-                }
+                Logger.warning(TAG, "Failed to check for launcher upgrade!", e)
+                null
             }
         }
     }

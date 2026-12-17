@@ -38,11 +38,6 @@ import androidx.activity.viewModels
 import com.jakewharton.processphoenix.ProcessPhoenix
 import com.zikz.bluvlauncher.R
 import com.zikz.bluvlauncher.context.COPY_LABEL_LINK
-import com.zikz.bluvlauncher.game.crash.CrashAnalyzer
-import com.zikz.bluvlauncher.game.crash.CrashInput
-import com.zikz.bluvlauncher.game.crash.CrashReport
-import com.zikz.bluvlauncher.game.crash.FixLoader
-import com.zikz.bluvlauncher.ui.screens.main.CrashReportPanel
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -83,15 +78,13 @@ fun showExitMessage(
     gameHome: String = "",
     allocatedRamMb: Int = 0,
     renderer: String = "",
-    javaVersion: String = System.getProperty("java.version") ?: "",
-    minecraftVersion: String = "",
-    loaderName: String = ""
+    javaVersion: String = System.getProperty("java.version") ?: ""
 ) {
     val intent = Intent(context, ErrorActivity::class.java).apply {
         addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         putExtra(BUNDLE_EXIT_TYPE, EXIT_JVM)
-        putExtra(BUNDLE_JVM_CRASH, JvmCrash(code, isSignal, logPath, gameHome, allocatedRamMb, renderer, javaVersion, minecraftVersion, loaderName))
+        putExtra(BUNDLE_JVM_CRASH, JvmCrash(code, isSignal, logPath, gameHome, allocatedRamMb, renderer, javaVersion))
     }
     context.startActivity(intent)
 }
@@ -104,9 +97,7 @@ private data class JvmCrash(
     val gameHome: String = "",
     val allocatedRamMb: Int = 0,
     val renderer: String = "",
-    val javaVersion: String = "",
-    val minecraftVersion: String = "",
-    val loaderName: String = ""
+    val javaVersion: String = ""
 ): Parcelable
 
 @AndroidEntryPoint
@@ -161,16 +152,6 @@ class ErrorActivity : BaseAppCompatActivity() {
         val canRestart: Boolean = extras.getBoolean(BUNDLE_CAN_RESTART, true)
         val logExists = logFile.exists() && logFile.isFile
 
-        val crashInput = jvmCrash?.let {
-            CrashInput(
-                exitCode = it.code,
-                launcherLog = logFile.takeIf { f -> f.isFile },
-                gameHome = it.gameHome.takeIf { h -> h.isNotBlank() }?.let { h -> File(h) },
-                minecraftVersion = it.minecraftVersion.ifBlank { null },
-                loader = FixLoader.fromName(it.loaderName)
-            )
-        }
-
         setContent {
             BluvLauncherTheme {
                 ShareLinkOperation(
@@ -184,19 +165,6 @@ class ErrorActivity : BaseAppCompatActivity() {
                         }
                     }
                 )
-
-                var crashReports by remember { mutableStateOf<List<CrashReport>>(emptyList()) }
-                LaunchedEffect(Unit) {
-                    if (crashInput != null) {
-                        crashReports = withContext(Dispatchers.IO) {
-                            try {
-                                CrashAnalyzer.analyze(this@ErrorActivity, crashInput)
-                            } catch (_: Exception) {
-                                emptyList()
-                            }
-                        }
-                    }
-                }
 
                 Surface(
                     modifier = Modifier.fillMaxSize(),
@@ -242,24 +210,7 @@ class ErrorActivity : BaseAppCompatActivity() {
                             text = errorMessage.messageBody,
                             style = MaterialTheme.typography.bodyMedium
                         )
-                        if (crashReports.isNotEmpty() && crashInput != null) {
-                            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-                            CrashReportPanel(
-                                reports = crashReports,
-                                gameHome = crashInput.gameHome,
-                                minecraftVersion = crashInput.minecraftVersion,
-                                loader = crashInput.loader,
-                                onOpenRendererSettings = {
-                                    startActivity(
-                                        Intent(this@ErrorActivity, MainActivity::class.java).apply {
-                                            putExtra(EXTRA_OPEN_RENDERER_SETTINGS, true)
-                                            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                                        }
-                                    )
-                                },
-                                onRestart = { ProcessPhoenix.triggerRebirth(this@ErrorActivity) }
-                            )
-                        }
+
                     }
                 }
             }

@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearWavyProgressIndicator
@@ -541,7 +542,7 @@ private fun ProjectInfo(
                         ) {
                             ShimmerBox(
                                 modifier = Modifier
-                                    .clip(shape = RoundedCornerShape(10.dp))
+                                    .clip(shape = CutCornerShape(topStart = 10.dp, topEnd = 2.dp, bottomEnd = 10.dp, bottomStart = 2.dp))
                                     .size(72.dp)
                             )
                             Column(
@@ -554,14 +555,14 @@ private fun ProjectInfo(
                                     modifier = Modifier
                                         .fillMaxWidth(0.6f)
                                         .height(20.dp)
-                                        .clip(RoundedCornerShape(4.dp))
+                                        .clip(CutCornerShape(topStart = 4.dp, topEnd = 1.dp, bottomEnd = 4.dp, bottomStart = 1.dp))
                                 )
                                 //简介
                                 ShimmerBox(
                                     modifier = Modifier
                                         .fillMaxWidth(0.9f)
                                         .height(16.dp)
-                                        .clip(RoundedCornerShape(4.dp))
+                                        .clip(CutCornerShape(topStart = 4.dp, topEnd = 1.dp, bottomEnd = 4.dp, bottomStart = 1.dp))
                                 )
                             }
                         }
@@ -592,7 +593,7 @@ private fun ProjectInfo(
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             AssetsIcon(
-                                modifier = Modifier.clip(shape = RoundedCornerShape(10.dp)),
+                                modifier = Modifier.clip(shape = CutCornerShape(topStart = 10.dp, topEnd = 2.dp, bottomEnd = 10.dp, bottomStart = 2.dp)),
                                 size = 72.dp,
                                 iconUrl = iconUrl
                             )

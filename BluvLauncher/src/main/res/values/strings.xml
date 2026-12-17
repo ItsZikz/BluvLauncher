@@ -1651,7 +1651,7 @@
     <string name="recordings_delete_title">Delete recording?</string>
     <string name="recordings_delete_message">"%s" will be permanently deleted.</string>
 
-    <!-- Bluv Launcher: theme, liquid glass, crash analyzer -->
+    <!-- Bluv Launcher: theme, liquid glass -->
     <string name="theme_color_bluv">Bluv Green</string>
     <string name="theme_color_aurora">Aurora</string>
     <string name="theme_color_ocean">Ocean</string>
@@ -1662,48 +1662,16 @@
     <string name="theme_color_mono">Mono</string>
     <string name="settings_launcher_liquid_glass_title">Liquid glass mode</string>
     <string name="settings_launcher_liquid_glass_summary">Dark glass cards with a glowing gradient edge, no blur</string>
-    <string name="crash_report_header">Crash analysis</string>
-    <string name="crash_report_title_missing_dep">Missing dependency</string>
-    <string name="crash_report_title_wrong_version">Wrong mod version</string>
-    <string name="crash_report_title_renderer">Renderer / GPU error</string>
-    <string name="crash_report_title_oom">Out of memory</string>
-    <string name="crash_report_title_java">Java version mismatch</string>
-    <string name="crash_report_title_mod_resolution">Mod resolution error</string>
-    <string name="crash_report_title_unknown">Unrecognized crash</string>
-    <string name="crash_report_desc_missing_dep">%1$s requires supporting mod %2$s</string>
-    <string name="crash_report_desc_missing_dep_version">%1$s requires supporting mod %2$s (version %3$s)</string>
-    <string name="crash_report_desc_wrong_version">%2$s required by %1$s is version %3$s, but you have version %4$s installed. Download version %3$s to run the game normally.</string>
-    <string name="crash_report_desc_renderer">A graphics renderer error occurred (%1$s). Try changing the renderer backend in settings.</string>
-    <string name="crash_report_desc_oom">The game ran out of memory (%1$s).</string>
-    <string name="crash_report_desc_java">This game or one of its mods needs a newer Java runtime (%1$s).</string>
-    <string name="crash_report_desc_mod_resolution">The mod loader could not resolve your mods: %1$s</string>
-    <string name="crash_report_desc_unknown">The game closed with exit code %1$s and no known cause was found in the logs.</string>
-    <string name="crash_report_suggest_missing_dep">Download %1$s and put it in the mods folder, then launch again.</string>
-    <string name="crash_report_suggest_wrong_version">Replace %1$s with version %2$s. The old file is backed up automatically.</string>
-    <string name="crash_report_suggest_renderer">Switch the renderer to LTW, GL4ES or Zink.</string>
-    <string name="crash_report_suggest_oom">Increase the RAM allocation or reduce the render distance.</string>
-    <string name="crash_report_suggest_java">Change the Java runtime of this version to Java %1$s or newer.</string>
-    <string name="crash_report_suggest_mod_resolution">Check the mod versions and dependencies shown above, remove duplicated or incompatible mods.</string>
-    <string name="crash_report_suggest_unknown">Open the full log to inspect the error, or share it to get help.</string>
-    <string name="crash_report_action_download">Download %1$s</string>
-    <string name="crash_report_action_download_version">Download %1$s v%2$s</string>
-    <string name="crash_report_action_renderer">Open renderer settings</string>
-    <string name="crash_report_action_restart">Restart</string>
-    <string name="crash_fix_searching">Searching %1$s on Modrinth…</string>
-    <string name="crash_fix_downloading">Downloading %1$s…</string>
-    <string name="crash_fix_success">%1$s %2$s installed. Tap Restart to try again.</string>
-    <string name="crash_fix_not_found">No compatible %1$s file was found on Modrinth for this Minecraft version and loader.</string>
-    <string name="crash_fix_failed">Failed to download %1$s: %2$s</string>
     <string name="recorder_audio_notification_title">Recording game audio</string>
     <string name="about_whatsapp_title">WhatsApp Channel</string>
     <string name="about_whatsapp_text">Get news, updates and announcements about %s on our WhatsApp Channel.</string>
     <string name="about_whatsapp_join">Join</string>
-    <string name="crash_report_desc_missing_dep_anon">A mod requires supporting mod %1$s</string>
-    <string name="crash_report_desc_missing_dep_anon_version">A mod requires supporting mod %1$s (version %2$s)</string>
-    <string name="crash_report_desc_wrong_version_anon">%1$s must be version %2$s, but you have version %3$s installed. Download version %2$s to run the game normally.</string>
     <string name="about_launcher_author_star1xr_title">Star1xr</string>
     <string name="about_launcher_author_star1xr_text">Author of Zalith Launcher 2 Plus, the project %s is based on</string>
     <string name="about_website_title">Website</string>
     <string name="about_website_text">Visit the official %s website for downloads and news.</string>
     <string name="about_website_open">Open</string>
+    <string name="theme_color_custom_gradient">Custom gradient</string>
+    <string name="settings_launcher_animated_gradient_title">Flowing gradient</string>
+    <string name="settings_launcher_animated_gradient_summary">The accent gradient slowly flows across buttons, switches and indicators</string>
 </resources>

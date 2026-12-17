@@ -126,8 +126,6 @@ class EventViewModel : ViewModel() {
         data object VulkanCheck: Event
         /** 在应用内打开日志文件 */
         data class OpenLog(val path: String) : Event
-        /** Buka halaman Pengaturan Renderer (dari layar crash) */
-        data object OpenRendererSettings : Event
         /** 展示 Toast 消息 */
         data class ShowToast(val text: AndroidStringText, val duration: Int) : Event
     }

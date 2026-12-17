@@ -59,7 +59,6 @@ import com.zikz.bluvlauncher.game.renderer.Renderers
 import com.zikz.bluvlauncher.game.version.installed.VersionsManager
 import com.zikz.bluvlauncher.ui.activities.EXTRA_LAUNCH_VERSION
 import com.zikz.bluvlauncher.ui.activities.EXTRA_OPEN_LOG
-import com.zikz.bluvlauncher.ui.activities.EXTRA_OPEN_RENDERER_SETTINGS
 import com.zikz.bluvlauncher.notification.NotificationManager
 import com.zikz.bluvlauncher.path.PathManager
 import com.zikz.bluvlauncher.path.URL_SUPPORT
@@ -301,10 +300,6 @@ class MainActivity : BaseAppCompatActivity() {
                         screenBackStackModel.mainScreen.backStack.navigateToLogView(
                             logPath = event.path
                         )
-                    }
-                    is EventViewModel.Event.OpenRendererSettings -> {
-                        screenBackStackModel.settingsScreen.backStack.navigateTo(NormalNavKey.Settings.Renderer)
-                        screenBackStackModel.mainScreen.backStack.navigateTo(screenBackStackModel.settingsScreen)
                     }
                     else -> {
                         //忽略
@@ -772,12 +767,6 @@ class MainActivity : BaseAppCompatActivity() {
         if (logPath != null) {
             intent.removeExtra(EXTRA_OPEN_LOG)
             eventViewModel.sendEvent(EventViewModel.Event.OpenLog(logPath))
-            return true
-        }
-
-        if (intent.getBooleanExtra(EXTRA_OPEN_RENDERER_SETTINGS, false)) {
-            intent.removeExtra(EXTRA_OPEN_RENDERER_SETTINGS)
-            eventViewModel.sendEvent(EventViewModel.Event.OpenRendererSettings)
             return true
         }
 

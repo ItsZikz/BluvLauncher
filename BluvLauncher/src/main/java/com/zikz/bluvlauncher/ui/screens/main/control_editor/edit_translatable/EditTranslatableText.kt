@@ -31,8 +31,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
+import com.zikz.bluvlauncher.ui.components.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -226,7 +227,7 @@ private fun LocalizedStringItem(
     take: Int? = null,
     color: Color = itemColor(false),
     contentColor: Color = onItemColor(),
-    shape: Shape = RoundedCornerShape(28.dp)
+    shape: Shape = CutCornerShape(topStart = 28.dp, topEnd = 7.dp, bottomEnd = 28.dp, bottomStart = 7.dp)
 ) {
     Surface(
         modifier = modifier,

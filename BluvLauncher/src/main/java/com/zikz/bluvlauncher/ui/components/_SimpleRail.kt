@@ -43,7 +43,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import com.zikz.bluvlauncher.ui.theme.AccentGradient
+import com.zikz.bluvlauncher.ui.theme.LocalAccentGradient
+import com.zikz.bluvlauncher.ui.theme.onGradient
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -76,7 +81,8 @@ fun TextRailItem(
     unSelectedPadding: PaddingValues = selectedPadding,
     shape: Shape = MaterialTheme.shapes.extraLarge,
     backgroundColor: Color = MaterialTheme.colorScheme.secondaryContainer,
-    selectedContentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
+    selectedContentColor: Color = LocalAccentGradient.current.onGradient(),
+    gradient: AccentGradient? = LocalAccentGradient.current,
     unselectedContentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     enabled: Boolean = true
 ) {
@@ -104,13 +110,23 @@ fun TextRailItem(
 
             val left = (maxWidth - currentWidth) / 2
 
-            //绘制胶囊形状背景
-            drawRoundRect(
-                color = backgroundColor,
-                topLeft = Offset(left, 0f),
-                size = Size(currentWidth, size.height),
-                cornerRadius = CornerRadius(size.height / 2, size.height / 2)
-            )
+            //Chamfered indicator (top-start / bottom-end corners cut), gradient filled
+            val cut = minOf(size.height * 0.34f, 12.dp.toPx())
+            val right = left + currentWidth
+            val path = Path().apply {
+                moveTo(left + cut, 0f)
+                lineTo(right, 0f)
+                lineTo(right, size.height - cut)
+                lineTo(right - cut, size.height)
+                lineTo(left, size.height)
+                lineTo(left, cut)
+                close()
+            }
+            if (gradient != null) {
+                drawPath(path, Brush.horizontalGradient(listOf(gradient.start, gradient.end), startX = left, endX = right))
+            } else {
+                drawPath(path, backgroundColor)
+            }
         }
 
         val paddingLeft by animateDpAsState(

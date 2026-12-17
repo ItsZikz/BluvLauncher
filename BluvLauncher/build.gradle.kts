@@ -21,8 +21,15 @@ val launcherName = project.findProperty("launcher_name") as? String ?: error("Th
 val launcherShortName = project.findProperty("launcher_short_name") as? String ?: error("The \"launcher_short_name\" property is not set in gradle.properties.")
 val launcherUrl = project.findProperty("url_home") as? String ?: error("The \"url_home\" property is not set in gradle.properties.")
 
-val launcherVersionCode = (project.findProperty("launcher_version_code") as? String)?.toIntOrNull() ?: error("The \"launcher_version_code\" property is not set as an integer in gradle.properties.")
-val launcherVersionName = project.findProperty("launcher_version_name") as? String ?: error("The \"launcher_version_name\" property is not set in gradle.properties.")
+// Version comes from gradle.properties, or from the release tag in CI (RELEASE_TAG, e.g. "v0.1.2").
+// versionCode = major * 10000 + minor * 100 + patch, so 0.0.1 -> 1, 0.1.2 -> 102, 1.0.0 -> 10000.
+val releaseSemver = System.getenv("RELEASE_TAG")?.let { Regex("""(\d+)\.(\d+)\.(\d+)""").find(it) }
+val launcherVersionCode: Int = releaseSemver?.destructured?.let { (ma, mi, pa) -> ma.toInt() * 10000 + mi.toInt() * 100 + pa.toInt() }
+    ?: (project.findProperty("launcher_version_code") as? String)?.toIntOrNull()
+    ?: error("The \"launcher_version_code\" property is not set as an integer in gradle.properties.")
+val launcherVersionName: String = releaseSemver?.value
+    ?: project.findProperty("launcher_version_name") as? String
+    ?: error("The \"launcher_version_name\" property is not set in gradle.properties.")
 
 val defaultOAuthClientID = project.findProperty("oauth_client_id") as? String
 val defaultStorePassword = project.findProperty("default_store_password") as? String ?: error("The \"default_store_password\" property is not set in gradle.properties.")

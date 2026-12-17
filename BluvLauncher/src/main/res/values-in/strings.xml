@@ -1236,7 +1236,7 @@
     <string name="download_assets_id_unsupported">Project tidak didukung!</string>
     <string name="settings_launcher_color_theme_style">Gaya Palet</string>
 
-    <!-- Bluv Launcher: theme, liquid glass, crash analyzer -->
+    <!-- Bluv Launcher: theme, liquid glass -->
     <string name="theme_color_bluv">Hijau Bluv</string>
     <string name="theme_color_aurora">Aurora</string>
     <string name="theme_color_ocean">Samudra</string>
@@ -1247,48 +1247,16 @@
     <string name="theme_color_mono">Mono</string>
     <string name="settings_launcher_liquid_glass_title">Mode liquid glass</string>
     <string name="settings_launcher_liquid_glass_summary">Kartu kaca gelap dengan tepi gradien berkilau, tanpa blur</string>
-    <string name="crash_report_header">Analisis crash</string>
-    <string name="crash_report_title_missing_dep">Dependensi kurang</string>
-    <string name="crash_report_title_wrong_version">Versi mod salah</string>
-    <string name="crash_report_title_renderer">Kesalahan renderer / GPU</string>
-    <string name="crash_report_title_oom">Memori habis</string>
-    <string name="crash_report_title_java">Versi Java tidak cocok</string>
-    <string name="crash_report_title_mod_resolution">Kesalahan resolusi mod</string>
-    <string name="crash_report_title_unknown">Crash tidak dikenali</string>
-    <string name="crash_report_desc_missing_dep">%1$s membutuhkan mod dukungan %2$s</string>
-    <string name="crash_report_desc_missing_dep_version">%1$s membutuhkan mod dukungan %2$s (versi %3$s)</string>
-    <string name="crash_report_desc_wrong_version">Mod %2$s yang dibutuhkan oleh %1$s adalah versi %3$s, sedangkan Anda menggunakan versi %4$s. Unduh versi %3$s agar game berjalan normal.</string>
-    <string name="crash_report_desc_renderer">Terjadi kesalahan renderer grafis (%1$s). Coba ganti backend renderer di pengaturan.</string>
-    <string name="crash_report_desc_oom">Game kehabisan memori (%1$s).</string>
-    <string name="crash_report_desc_java">Game atau salah satu mod membutuhkan runtime Java yang lebih baru (%1$s).</string>
-    <string name="crash_report_desc_mod_resolution">Mod loader gagal menyelesaikan mod Anda: %1$s</string>
-    <string name="crash_report_desc_unknown">Game berhenti dengan kode keluar %1$s dan penyebabnya tidak ditemukan di log.</string>
-    <string name="crash_report_suggest_missing_dep">Unduh %1$s dan taruh di folder mods, lalu jalankan lagi.</string>
-    <string name="crash_report_suggest_wrong_version">Ganti %1$s dengan versi %2$s. File lama dicadangkan otomatis.</string>
-    <string name="crash_report_suggest_renderer">Ganti renderer ke LTW, GL4ES, atau Zink.</string>
-    <string name="crash_report_suggest_oom">Naikkan alokasi RAM atau kurangi render distance.</string>
-    <string name="crash_report_suggest_java">Ganti runtime Java versi ini ke Java %1$s atau lebih baru.</string>
-    <string name="crash_report_suggest_mod_resolution">Periksa versi dan dependensi mod di atas, hapus mod yang dobel atau tidak kompatibel.</string>
-    <string name="crash_report_suggest_unknown">Buka log lengkap untuk memeriksa error, atau bagikan untuk meminta bantuan.</string>
-    <string name="crash_report_action_download">Unduh %1$s</string>
-    <string name="crash_report_action_download_version">Unduh %1$s v%2$s</string>
-    <string name="crash_report_action_renderer">Buka pengaturan renderer</string>
-    <string name="crash_report_action_restart">Mulai Ulang</string>
-    <string name="crash_fix_searching">Mencari %1$s di Modrinth…</string>
-    <string name="crash_fix_downloading">Mengunduh %1$s…</string>
-    <string name="crash_fix_success">%1$s %2$s berhasil dipasang. Tekan Mulai Ulang untuk mencoba lagi.</string>
-    <string name="crash_fix_not_found">Tidak ada file %1$s yang cocok di Modrinth untuk versi Minecraft dan loader ini.</string>
-    <string name="crash_fix_failed">Gagal mengunduh %1$s: %2$s</string>
     <string name="recorder_audio_notification_title">Merekam audio game</string>
     <string name="about_whatsapp_title">Saluran WhatsApp</string>
     <string name="about_whatsapp_text">Dapatkan kabar, pembaruan, dan pengumuman %s di Saluran WhatsApp kami.</string>
     <string name="about_whatsapp_join">Gabung</string>
-    <string name="crash_report_desc_missing_dep_anon">Sebuah mod membutuhkan mod dukungan %1$s</string>
-    <string name="crash_report_desc_missing_dep_anon_version">Sebuah mod membutuhkan mod dukungan %1$s (versi %2$s)</string>
-    <string name="crash_report_desc_wrong_version_anon">Mod %1$s harus versi %2$s, sedangkan Anda menggunakan versi %3$s. Unduh versi %2$s agar game berjalan normal.</string>
     <string name="about_launcher_author_star1xr_title">Star1xr</string>
     <string name="about_launcher_author_star1xr_text">Pembuat Zalith Launcher 2 Plus, proyek dasar dari %s</string>
     <string name="about_website_title">Situs web</string>
     <string name="about_website_text">Kunjungi situs resmi %s untuk unduhan dan kabar terbaru.</string>
     <string name="about_website_open">Buka</string>
+    <string name="theme_color_custom_gradient">Gradien kustom</string>
+    <string name="settings_launcher_animated_gradient_title">Gradien mengalir</string>
+    <string name="settings_launcher_animated_gradient_summary">Gradien aksen mengalir pelan di tombol, saklar, dan indikator</string>
 </resources>

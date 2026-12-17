@@ -146,7 +146,8 @@ fun FloatingBall(
                 },
             color = color,
             contentColor = contentColor,
-            shape = shape
+            shape = shape,
+            border = liquidGlassBorder()
         ) {
             content()
         }

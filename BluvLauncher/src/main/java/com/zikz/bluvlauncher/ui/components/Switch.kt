@@ -21,16 +21,29 @@ package com.zikz.bluvlauncher.ui.components
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CutCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.IntOffset
+import com.zikz.bluvlauncher.ui.theme.LocalAccentGradient
+import com.zikz.bluvlauncher.ui.theme.LocalGradientPhase
+import com.zikz.bluvlauncher.ui.theme.accentFlow
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchColors
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -45,32 +58,53 @@ fun DefaultSwitch(
     colors: SwitchColors = SwitchDefaults.colors(),
     interactionSource: MutableInteractionSource? = null
 ) {
-    Switch(
-        checked = checked,
-        onCheckedChange = onCheckedChange,
-        modifier = modifier,
-        enabled = enabled,
-        thumbContent = {
-            val rotation by animateFloatAsState(
-                if (checked) 0.0f else -(180.0f)
+    val gradient = LocalAccentGradient.current
+    val progress by animateFloatAsState(if (checked) 1f else 0f, label = "BluvSwitch")
+    val trackShape = CutCornerShape(topStart = 10.dp, topEnd = 2.dp, bottomEnd = 10.dp, bottomStart = 2.dp)
+    val thumbShape = CutCornerShape(topStart = 6.dp, topEnd = 1.dp, bottomEnd = 6.dp, bottomStart = 1.dp)
+
+    Box(
+        modifier = modifier
+            .size(width = 52.dp, height = 30.dp)
+            .alpha(if (enabled) 1f else 0.4f)
+            .clip(trackShape)
+            .then(
+                if (checked) Modifier.accentFlow(trackShape, gradient, LocalGradientPhase.current)
+                else Modifier.background(SolidColor(colors.uncheckedTrackColor))
             )
-            Crossfade(
-                modifier = Modifier.rotate(rotation),
-                targetState = checked
-            ) {
+            .border(
+                width = 1.5.dp,
+                color = if (checked) Color.Transparent else colors.uncheckedBorderColor,
+                shape = trackShape
+            )
+            .toggleable(
+                value = checked,
+                enabled = enabled,
+                role = Role.Switch,
+                interactionSource = interactionSource,
+                indication = null,
+                onValueChange = onCheckedChange
+            )
+    ) {
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .offset { IntOffset((4.dp + 22.dp * progress).roundToPx(), 0) }
+                .size(22.dp)
+                .clip(thumbShape)
+                .background(if (checked) Color.White else colors.uncheckedThumbColor),
+            contentAlignment = Alignment.Center
+        ) {
+            Crossfade(targetState = checked, label = "BluvSwitchIcon") { on ->
                 Icon(
-                    modifier = Modifier.size(16.dp),
-                    painter = painterResource(
-                        if (it) R.drawable.ic_check else R.drawable.ic_close
-                    ),
+                    modifier = Modifier.size(14.dp),
+                    painter = painterResource(if (on) R.drawable.ic_check else R.drawable.ic_close),
                     contentDescription = null,
-                    tint = colors.trackColor(enabled, checked)
+                    tint = if (on) Color(0xFF04120A) else colors.uncheckedTrackColor
                 )
             }
-        },
-        colors = colors,
-        interactionSource = interactionSource
-    )
+        }
+    }
 }
 
 /**

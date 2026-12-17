@@ -23,13 +23,16 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 
@@ -45,6 +48,16 @@ data class AccentGradient(val start: Color, val end: Color) {
     fun diagonal(): Brush = Brush.linearGradient(listOf(start, end))
     fun vertical(): Brush = Brush.verticalGradient(listOf(start, end))
 }
+
+/** Readable content color (dark or white) for text/icons drawn on top of this gradient. */
+fun AccentGradient.onGradient(): Color =
+    if (lerp(start, end, 0.5f).luminance() > 0.42f) Color(0xFF04120A) else Color.White
+
+/**
+ * Flow phase (0..1, looping) of the accent gradient, or null when animation is off.
+ * It is a State so only draw scopes that read it are invalidated, never the composition.
+ */
+val LocalGradientPhase = compositionLocalOf<State<Float>?> { null }
 
 val LocalAccentGradient = compositionLocalOf { AccentGradient(BluvGreen, Color(0xFF14B8A6)) }
 
@@ -62,7 +75,7 @@ private val presets: Map<ColorThemeType, BluvPreset> = mapOf(
 )
 
 /** Built-in Bluv themes (green + gradient presets). */
-fun isBluvPreset(type: ColorThemeType): Boolean = type in presets
+fun isBluvPreset(type: ColorThemeType): Boolean = type in presets || type == ColorThemeType.CUSTOM_GRADIENT
 
 fun accentGradientFor(type: ColorThemeType): AccentGradient? = presets[type]?.gradient
 
@@ -73,8 +86,8 @@ private val nearBlack = Color(0xFF050807)
  * Surfaces are near-black with a hint of the accent color so translucent cards
  * stay readable on top of the wallpaper.
  */
-fun bluvColorScheme(type: ColorThemeType, dark: Boolean): ColorScheme {
-    val g = presets[type]?.gradient ?: presets.getValue(ColorThemeType.BLUV).gradient
+fun bluvColorScheme(type: ColorThemeType, dark: Boolean, custom: AccentGradient? = null): ColorScheme {
+    val g = custom ?: presets[type]?.gradient ?: presets.getValue(ColorThemeType.BLUV).gradient
     val start = g.start
     val end = g.end
     val mid = lerp(start, end, 0.5f)
@@ -157,15 +170,23 @@ fun bluvColorScheme(type: ColorThemeType, dark: Boolean): ColorScheme {
 }
 
 /**
- * Accent gradient background for buttons / selected indicators.
+ * Draws [shape] filled with the accent gradient. When [phase] is provided the gradient flows
+ * horizontally in a seamless loop; the phase is only read while drawing.
  */
-@Composable
-fun Modifier.accentGradientBackground(
+fun Modifier.accentFlow(
     shape: Shape,
-    alpha: Float = 1f,
-    gradient: AccentGradient = LocalAccentGradient.current,
-): Modifier = this
-    .clip(shape)
-    .drawBehind {
-        drawRect(brush = gradient.diagonal(), alpha = alpha)
-    }
+    gradient: AccentGradient,
+    phase: State<Float>?,
+    alpha: Float = 1f
+): Modifier = this.drawBehind {
+    val outline = shape.createOutline(size, layoutDirection, this)
+    val p = phase?.value ?: 0f
+    val span = size.width.coerceAtLeast(1f) * 2f
+    val brush = Brush.linearGradient(
+        colors = listOf(gradient.start, gradient.end, gradient.start),
+        start = Offset(p * span, 0f),
+        end = Offset(p * span + span, 0f),
+        tileMode = TileMode.Repeated
+    )
+    drawOutline(outline, brush, alpha)
+}

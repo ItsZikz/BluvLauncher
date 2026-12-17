@@ -40,6 +40,7 @@ enum class ColorThemeType {
     ROYAL,
     LAVA,
     MONO,
+    CUSTOM_GRADIENT,
     EMBERMIRE,
     VELVET_ROSE,
     MISTWAVE,
