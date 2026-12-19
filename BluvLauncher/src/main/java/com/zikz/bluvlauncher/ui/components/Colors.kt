@@ -46,7 +46,7 @@ fun influencedByBackgroundColor(
     enabled: Boolean = true
 ): Color {
     //Liquid glass: the glass itself is tinted nearly black so text stays crisp on any wallpaper
-    val glassBase = if (AllSettings.liquidGlass.state) lerp(color, Color.Black, 0.62f) else color
+    val glassBase = if (AllSettings.liquidGlass.state) lerp(color, Color.Black, 0.88f) else color
     return influencedByBackground(
         value = color,
         influenced = glassBase.copy(alpha = influencedAlpha),

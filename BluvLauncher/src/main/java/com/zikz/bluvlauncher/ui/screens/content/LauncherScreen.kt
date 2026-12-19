@@ -28,6 +28,16 @@ import com.zikz.bluvlauncher.ui.screens.content.elements.HomeMediaDialog
 import com.zikz.bluvlauncher.ui.screens.content.elements.HomeMediaFill
 import com.zikz.bluvlauncher.ui.screens.content.elements.HomeMediaSlot
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.border
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.ui.layout.ContentScale
+import coil3.compose.AsyncImage
+import java.util.Locale
+import com.zikz.bluvlauncher.game.download.assets.platform.Platform
+import com.zikz.bluvlauncher.game.download.assets.platform.PlatformClasses
+import com.zikz.bluvlauncher.game.download.assets.platform.PlatformSearchFilter
+import com.zikz.bluvlauncher.game.download.assets.platform.PlatformSortField
+import com.zikz.bluvlauncher.game.download.assets.platform.searchAssets
 import androidx.annotation.StringRes
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -362,11 +372,11 @@ private const val CHANGELOGS_UPDATE_TR = "https://raw.githubusercontent.com/ItsZ
 private const val CHANGELOGS_UPDATE_ID = "https://raw.githubusercontent.com/ItsZikz/BluvLauncher/refs/heads/main/CHANGELOGS_UPDATE_ID.md"
 
 private enum class HomeTab(@StringRes val titleRes: Int, @DrawableRes val iconRes: Int) {
-    CHANGELOG(R.string.home_tab_changelog, R.drawable.ic_article_outlined),
-    LOG(R.string.home_tab_log, R.drawable.ic_terminal_outlined),
     MOD(R.string.home_tab_mod, R.drawable.ic_extension_outlined),
     SHADER(R.string.home_tab_shader, R.drawable.ic_lightbulb),
-    RESOURCEPACK(R.string.home_tab_resourcepack, R.drawable.ic_format_paint_outlined)
+    RESOURCEPACK(R.string.home_tab_resourcepack, R.drawable.ic_format_paint_outlined),
+    CHANGELOG(R.string.home_tab_changelog, R.drawable.ic_article_outlined),
+    LOG(R.string.home_tab_log, R.drawable.ic_terminal_outlined)
 }
 
 @Composable
@@ -376,7 +386,7 @@ private fun HomeTabs(
     onOpenVersionPage: (TitledNavKey) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var tab by rememberSaveable { mutableStateOf(HomeTab.CHANGELOG) }
+    var tab by rememberSaveable { mutableStateOf(HomeTab.MOD) }
     val currentVersion by VersionsManager.currentVersion.collectAsStateWithLifecycle()
 
     Column(
@@ -411,6 +421,7 @@ private fun HomeTabs(
                 )
                 HomeTab.MOD -> ResourceTabCard(
                     modifier = Modifier.fillMaxSize(),
+                    classes = PlatformClasses.MOD,
                     icon = painterResource(R.drawable.ic_extension_outlined),
                     title = stringResource(R.string.mods_manage),
                     summary = stringResource(R.string.home_tab_mod_summary),
@@ -420,6 +431,7 @@ private fun HomeTabs(
                 )
                 HomeTab.SHADER -> ResourceTabCard(
                     modifier = Modifier.fillMaxSize(),
+                    classes = PlatformClasses.SHADERS,
                     icon = painterResource(R.drawable.ic_image_outlined),
                     title = stringResource(R.string.shader_pack_manage),
                     summary = stringResource(R.string.home_tab_shader_summary),
@@ -429,6 +441,7 @@ private fun HomeTabs(
                 )
                 HomeTab.RESOURCEPACK -> ResourceTabCard(
                     modifier = Modifier.fillMaxSize(),
+                    classes = PlatformClasses.RESOURCE_PACK,
                     icon = painterResource(R.drawable.ic_folder_zip_outlined),
                     title = stringResource(R.string.resource_pack_manage),
                     summary = stringResource(R.string.home_tab_resourcepack_summary),
@@ -483,8 +496,26 @@ private fun HomeTabChip(
     }
 }
 
+/** Minimal data of a "top downloads" entry shown on the Home tab tiles */
+private data class TopAsset(
+    val title: String,
+    val iconUrl: String?,
+    val downloads: Long
+)
+
+//Kept for the whole session so switching tabs does not re-query the platform
+private val topAssetsCache = mutableStateMapOf<PlatformClasses, List<TopAsset>>()
+
+private fun formatDownloads(count: Long): String = when {
+    count >= 1_000_000_000L -> String.format(Locale.US, "%.1fB", count / 1_000_000_000.0)
+    count >= 1_000_000L -> String.format(Locale.US, "%.1fM", count / 1_000_000.0)
+    count >= 1_000L -> String.format(Locale.US, "%.1fK", count / 1_000.0)
+    else -> count.toString()
+}
+
 @Composable
 private fun ResourceTabCard(
+    classes: PlatformClasses,
     icon: Painter,
     title: String,
     summary: String,
@@ -495,80 +526,206 @@ private fun ResourceTabCard(
 ) {
     val gradient = LocalAccentGradient.current
     val onAccent = if (gradient.start.luminance() > 0.6f) Color.Black else Color.White
+    val top = topAssetsCache[classes]
+
+    //Top 3 most downloaded on Modrinth; on failure the tiles simply stay as placeholders
+    LaunchedEffect(classes) {
+        if (topAssetsCache[classes] != null) return@LaunchedEffect
+        searchAssets(
+            searchPlatform = Platform.MODRINTH,
+            searchFilter = PlatformSearchFilter(sortField = PlatformSortField.DOWNLOADS, limit = 3),
+            platformClasses = classes,
+            onSuccess = { result ->
+                val list = result.getAssetsPage(classes).data.take(3).map { (data, _) ->
+                    TopAsset(
+                        title = data.platformTitle(),
+                        iconUrl = data.platformIconUrl(),
+                        downloads = data.platformDownloadCount()
+                    )
+                }
+                if (list.isNotEmpty()) topAssetsCache[classes] = list
+            },
+            onError = { }
+        )
+    }
+
     BackgroundCard(
         modifier = modifier,
         shape = MaterialTheme.shapes.extraLarge
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(MaterialTheme.shapes.large)
-                    .background(Brush.linearGradient(listOf(gradient.start, gradient.end))),
-                contentAlignment = Alignment.Center
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Icon(
-                    modifier = Modifier.size(26.dp),
-                    painter = icon,
-                    contentDescription = null,
-                    tint = onAccent
-                )
-            }
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = summary,
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.alpha(0.75f),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-                if (!manageEnabled) {
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .clip(CircleShape)
+                        .background(Brush.linearGradient(listOf(gradient.start, gradient.end))),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        modifier = Modifier.size(20.dp),
+                        painter = icon,
+                        contentDescription = null,
+                        tint = onAccent
+                    )
+                }
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = stringResource(R.string.home_tab_no_version),
+                        text = title,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = if (manageEnabled) summary else stringResource(R.string.home_tab_no_version),
                         style = MaterialTheme.typography.labelSmall,
-                        modifier = Modifier.alpha(0.6f),
-                        maxLines = 2,
+                        modifier = Modifier.alpha(0.7f),
+                        maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-            }
-            Column(
-                modifier = Modifier.width(112.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
                 ScalingActionButton(
-                    modifier = Modifier.fillMaxWidth(),
                     onClick = onExplore,
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
                 ) {
                     Text(text = stringResource(R.string.home_tab_explore), maxLines = 1)
                 }
                 ScalingActionButton(
-                    modifier = Modifier.fillMaxWidth(),
                     onClick = onManage,
                     enabled = manageEnabled,
                     colors = ButtonDefaults.filledTonalButtonColors(),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
                 ) {
                     Text(text = stringResource(R.string.home_tab_manage), maxLines = 1)
                 }
             }
+
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                for (index in 0 until 3) {
+                    val asset = top?.getOrNull(index)
+                    TopAssetTile(
+                        rank = index + 1,
+                        asset = asset,
+                        onClick = onExplore,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Square tile for one top-downloaded entry; a null [asset] renders a quiet placeholder */
+@Composable
+private fun TopAssetTile(
+    rank: Int,
+    asset: TopAsset?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val gradient = LocalAccentGradient.current
+    val onAccent = if (gradient.start.luminance() > 0.6f) Color.Black else Color.White
+    val shape = MaterialTheme.shapes.large
+    Column(
+        modifier = modifier
+            .clip(shape)
+            .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.10f), Color.Black.copy(alpha = 0.35f))))
+            .border(
+                width = 1.dp,
+                brush = Brush.linearGradient(
+                    listOf(Color.White.copy(alpha = 0.35f), gradient.start.copy(alpha = 0.25f), Color.Transparent)
+                ),
+                shape = shape
+            )
+            .clickable(enabled = asset != null, onClick = onClick)
+            .padding(8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .clip(RoundedCornerShape(12.dp))
+                .background(Color.Black.copy(alpha = 0.25f)),
+            contentAlignment = Alignment.Center
+        ) {
+            if (asset?.iconUrl != null) {
+                AsyncImage(
+                    model = asset.iconUrl,
+                    contentDescription = asset.title,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+            Text(
+                text = "#$rank",
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                color = onAccent,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(4.dp)
+                    .clip(CircleShape)
+                    .background(Brush.horizontalGradient(listOf(gradient.start, gradient.end)))
+                    .padding(horizontal = 7.dp, vertical = 2.dp)
+            )
+        }
+        if (asset != null) {
+            Text(
+                text = asset.title,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Icon(
+                    modifier = Modifier.size(12.dp),
+                    painter = painterResource(R.drawable.ic_download),
+                    contentDescription = null,
+                )
+                Text(
+                    text = formatDownloads(asset.downloads),
+                    style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier.alpha(0.8f),
+                    maxLines = 1
+                )
+            }
+        } else {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(0.7f)
+                    .height(10.dp)
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.10f))
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(0.4f)
+                    .height(8.dp)
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.07f))
+            )
         }
     }
 }

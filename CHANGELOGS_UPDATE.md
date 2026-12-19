@@ -25,3 +25,10 @@
 - Default green wallpaper and 20% default element transparency.
 - Fixed the update notification: it now reads releases of this repository (`vX.Y.Z` tags).
 - Removed the statistics feature.
+- Home: Mod, Shader and Resource pack tabs come first (Mod is the default) and show the top 3 most downloaded entries as square tiles; Changelog and Latest log moved after them. The side image panel is wider and every tab has its own icon.
+- Download: horizontal pill tabs replace the side menu. Settings: grouped pill menu with a new order (General, Gameplay, Manage).
+- Account manager redesigned: round avatars with an accent ring, per-type badges, grouped actions and a header with the account count.
+- Version manager redesigned: game folders in their own card, accent pills for categories, rounded version cards with an accent ring and grouped actions.
+- Floating in-game and control editor menu button uses the new Bluv ring icon.
+- Liquid glass is darker with a soft gradient variation; effect itself is unchanged.
+- New strings translated for all supported languages.

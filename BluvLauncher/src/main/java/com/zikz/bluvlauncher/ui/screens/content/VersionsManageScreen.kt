@@ -23,6 +23,11 @@ import android.os.Environment
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -421,11 +426,18 @@ private fun LeftMenu(
         val currentPath by GamePathManager.currentPath.collectAsStateWithLifecycle()
         val context = LocalContext.current
 
-        LazyColumn(
+        //Game folders sit in their own rounded card, buttons stay below it
+        BackgroundCard(
             modifier = Modifier
-                .padding(all = 12.dp)
+                .padding(start = 12.dp, end = 4.dp, top = 12.dp, bottom = 4.dp)
                 .fillMaxWidth()
-                .weight(1f)
+                .weight(1f),
+            shape = MaterialTheme.shapes.extraLarge
+        ) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(all = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             items(gamePaths, key = { it.id }) { pathItem ->
                 GamePathItemLayout(
@@ -459,6 +471,7 @@ private fun LeftMenu(
                 )
             }
         }
+        }
 
         ScalingActionButton(
             modifier = Modifier
@@ -479,6 +492,12 @@ private fun LeftMenu(
             },
             enabled = canHandlePermission
         ) {
+            Icon(
+                modifier = Modifier.size(18.dp),
+                painter = painterResource(R.drawable.ic_add),
+                contentDescription = null
+            )
+            Spacer(modifier = Modifier.width(6.dp))
             MarqueeText(text = stringResource(R.string.versions_manage_game_path_add_new))
         }
 
@@ -486,8 +505,15 @@ private fun LeftMenu(
             modifier = Modifier
                 .padding(PaddingValues(horizontal = 12.dp, vertical = 8.dp))
                 .fillMaxWidth(),
-            onClick = onMoveVersions
+            onClick = onMoveVersions,
+            colors = ButtonDefaults.filledTonalButtonColors()
         ) {
+            Icon(
+                modifier = Modifier.size(18.dp),
+                painter = painterResource(R.drawable.ic_folder_zip_outlined),
+                contentDescription = null
+            )
+            Spacer(modifier = Modifier.width(6.dp))
             MarqueeText(text = stringResource(R.string.versions_manage_move_versions))
         }
 
@@ -495,8 +521,15 @@ private fun LeftMenu(
             modifier = Modifier
                 .padding(PaddingValues(horizontal = 12.dp, vertical = 8.dp))
                 .fillMaxWidth(),
-            onClick = onCleanupGameFiles
+            onClick = onCleanupGameFiles,
+            colors = ButtonDefaults.filledTonalButtonColors()
         ) {
+            Icon(
+                modifier = Modifier.size(18.dp),
+                painter = painterResource(R.drawable.ic_delete_filled),
+                contentDescription = null
+            )
+            Spacer(modifier = Modifier.width(6.dp))
             MarqueeText(text = stringResource(R.string.versions_manage_cleanup))
         }
     }

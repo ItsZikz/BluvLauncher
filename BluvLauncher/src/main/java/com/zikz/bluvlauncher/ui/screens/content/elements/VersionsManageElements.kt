@@ -22,6 +22,17 @@ import androidx.annotation.DrawableRes
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.material3.LocalContentColor
+import com.zikz.bluvlauncher.ui.theme.LocalAccentGradient
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -156,91 +167,111 @@ fun GamePathItemLayout(
     enabled: Boolean = true,
 ) {
     val notDefault = item.id != GamePathManager.DEFAULT_ID
+    val accent = LocalAccentGradient.current
+    val onAccent = if (accent.start.luminance() > 0.6f) Color.Black else Color.White
+    val accentBrush = Brush.horizontalGradient(listOf(accent.start, accent.end))
+    val shape = MaterialTheme.shapes.large
 
-    NavigationDrawerItem(
-        modifier = modifier,
-        colors = NavigationDrawerItemDefaults.colors(),
-        label = {
-            Column(
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(
+                if (selected) Brush.horizontalGradient(
+                    listOf(accent.start.copy(alpha = 0.20f), accent.end.copy(alpha = 0.10f))
+                ) else SolidColor(Color.White.copy(alpha = 0.06f))
+            )
+            .then(if (selected) Modifier.border(1.5.dp, accentBrush, shape) else Modifier)
+            .clickable(enabled = enabled) { onClick() }
+            .alpha(if (enabled) 1f else DisabledAlpha)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(34.dp)
+                .clip(CircleShape)
+                .background(if (selected) accentBrush else SolidColor(Color.White.copy(alpha = 0.12f))),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                modifier = Modifier.size(18.dp),
+                painter = painterResource(R.drawable.ic_folder_outlined),
+                contentDescription = null,
+                tint = if (selected) onAccent else LocalContentColor.current
+            )
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
+                text = if (notDefault) item.title else stringResource(R.string.versions_manage_game_path_default),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1
+            )
+            Text(
                 modifier = Modifier
-                    .padding(top = 4.dp, bottom = 4.dp)
-                    .alpha(if (enabled) 1f else DisabledAlpha)
+                    .basicMarquee(iterations = Int.MAX_VALUE)
+                    .alpha(0.65f),
+                text = item.path,
+                style = MaterialTheme.typography.labelSmall,
+                maxLines = 1
+            )
+        }
+
+        var menuExpanded by remember { mutableStateOf(false) }
+        Box {
+            IconButton(
+                modifier = Modifier.size(28.dp),
+                onClick = { menuExpanded = !menuExpanded }
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE).weight(1f),
-                        text = if (notDefault) item.title else stringResource(R.string.versions_manage_game_path_default),
-                        style = MaterialTheme.typography.labelMedium,
-                        maxLines = 1
-                    )
-                }
-                Text(
-                    modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
-                    text = item.path,
-                    style = MaterialTheme.typography.labelSmall,
-                    maxLines = 1
+                Icon(
+                    modifier = Modifier.size(20.dp),
+                    painter = painterResource(R.drawable.ic_more_horiz),
+                    contentDescription = stringResource(R.string.generic_more),
                 )
             }
-        },
-        badge = {
-            var menuExpanded by remember { mutableStateOf(false) }
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(
-                    modifier = Modifier.size(24.dp),
-                    onClick = { menuExpanded = !menuExpanded }
-                ) {
-                    Icon(
-                        modifier = Modifier.size(20.dp),
-                        painter = painterResource(R.drawable.ic_more_horiz),
-                        contentDescription = stringResource(R.string.generic_more),
-                    )
-                }
-
-                DropdownMenu(
-                    expanded = menuExpanded,
-                    shape = MaterialTheme.shapes.large,
-                    shadowElevation = 3.dp,
-                    onDismissRequest = { menuExpanded = false }
-                ) {
-                    DropdownMenuItem(
-                        enabled = notDefault,
-                        text = { Text(text = stringResource(R.string.generic_rename)) },
-                        leadingIcon = {
-                            Icon(
-                                modifier = Modifier.size(20.dp),
-                                painter = painterResource(R.drawable.ic_edit_filled),
-                                contentDescription = stringResource(R.string.generic_rename)
-                            )
-                        },
-                        onClick = {
-                            onRename()
-                            menuExpanded = false
-                        }
-                    )
-                    DropdownMenuItem(
-                        enabled = notDefault,
-                        text = { Text(text = stringResource(R.string.generic_delete)) },
-                        leadingIcon = {
-                            Icon(
-                                modifier = Modifier.size(20.dp),
-                                painter = painterResource(R.drawable.ic_delete_filled),
-                                contentDescription = stringResource(R.string.generic_delete)
-                            )
-                        },
-                        onClick = {
-                            onDelete()
-                            menuExpanded = false
-                        }
-                    )
-                }
+            DropdownMenu(
+                expanded = menuExpanded,
+                shape = MaterialTheme.shapes.large,
+                shadowElevation = 3.dp,
+                onDismissRequest = { menuExpanded = false }
+            ) {
+                DropdownMenuItem(
+                    enabled = notDefault,
+                    text = { Text(text = stringResource(R.string.generic_rename)) },
+                    leadingIcon = {
+                        Icon(
+                            modifier = Modifier.size(20.dp),
+                            painter = painterResource(R.drawable.ic_edit_filled),
+                            contentDescription = stringResource(R.string.generic_rename)
+                        )
+                    },
+                    onClick = {
+                        onRename()
+                        menuExpanded = false
+                    }
+                )
+                DropdownMenuItem(
+                    enabled = notDefault,
+                    text = { Text(text = stringResource(R.string.generic_delete)) },
+                    leadingIcon = {
+                        Icon(
+                            modifier = Modifier.size(20.dp),
+                            painter = painterResource(R.drawable.ic_delete_filled),
+                            contentDescription = stringResource(R.string.generic_delete)
+                        )
+                    },
+                    onClick = {
+                        onDelete()
+                        menuExpanded = false
+                    }
+                )
             }
-        },
-        selected = selected,
-        onClick = {
-            if (enabled) onClick()
         }
-    )
+    }
 }
 
 @Composable
@@ -319,33 +350,46 @@ fun VersionCategoryItem(
     value: VersionCategory,
     versionsCount: Int,
     selected: Boolean,
-    shape: Shape = MaterialTheme.shapes.large,
+    shape: Shape = CircleShape,
     selectedContentColor: Color = MaterialTheme.colorScheme.onSurface,
     unselectedContentColor: Color = MaterialTheme.colorScheme.onSurface,
     style: TextStyle = MaterialTheme.typography.labelMedium,
     enabled: Boolean = true,
     onClick: () -> Unit = {}
 ) {
-    TextRailItem(
-        modifier = modifier,
-        text = {
-            Text(
-                text = stringResource(value.textRes),
-                style = style
+    val accent = LocalAccentGradient.current
+    val onAccent = if (accent.start.luminance() > 0.6f) Color.Black else Color.White
+    val contentColor = if (selected) onAccent else unselectedContentColor
+    Row(
+        modifier = modifier
+            .clip(shape)
+            .background(
+                if (selected) Brush.horizontalGradient(listOf(accent.start, accent.end))
+                else SolidColor(Color.White.copy(alpha = 0.08f))
             )
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(
-                text = "($versionsCount)",
-                style = style
-            )
-        },
-        onClick = onClick,
-        selected = selected,
-        shape = shape,
-        selectedContentColor = selectedContentColor,
-        unselectedContentColor = unselectedContentColor,
-        enabled = enabled
-    )
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(start = 14.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Text(
+            text = stringResource(value.textRes),
+            style = style,
+            fontWeight = FontWeight.Bold,
+            color = contentColor,
+            maxLines = 1
+        )
+        Text(
+            text = versionsCount.toString(),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            color = contentColor,
+            modifier = Modifier
+                .clip(CircleShape)
+                .background(Color.Black.copy(alpha = if (selected) 0.18f else 0.25f))
+                .padding(horizontal = 7.dp, vertical = 1.dp)
+        )
+    }
 }
 
 @Composable
@@ -700,11 +744,16 @@ fun VersionItemLayout(
     LaunchedEffect(Unit) {
         scale.animateTo(targetValue = 1f, animationSpec = getAnimateTween())
     }
+    val accent = LocalAccentGradient.current
     Surface(
         modifier = modifier.graphicsLayer(scaleY = scale.value, scaleX = scale.value),
         color = color,
         contentColor = contentColor,
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.extraLarge,
+        border = if (selected) BorderStroke(
+            width = 1.5.dp,
+            brush = Brush.horizontalGradient(listOf(accent.start, accent.end))
+        ) else null,
         onClick = {
             if (selected) return@Surface
             callbacks.onSelected()
@@ -713,8 +762,8 @@ fun VersionItemLayout(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(shape = MaterialTheme.shapes.large)
-                .padding(all = 8.dp),
+                .clip(shape = MaterialTheme.shapes.extraLarge)
+                .padding(start = 8.dp, top = 8.dp, bottom = 8.dp, end = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             RadioButton(
@@ -729,6 +778,13 @@ fun VersionItemLayout(
                 version = version
             )
 
+            //Pin, settings and the menu live together in one pill
+            Row(
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.07f)),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
             IconButton(
                 onClick = {
                     val currentValue = version.pinnedState
@@ -863,6 +919,7 @@ fun VersionItemLayout(
                         }
                     )
                 }
+            }
             }
         }
     }

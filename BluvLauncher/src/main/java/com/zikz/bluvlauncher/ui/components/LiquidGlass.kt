@@ -55,12 +55,15 @@ fun liquidGlassBorder(): BorderStroke? {
 @Composable
 fun Modifier.liquidSheen(): Modifier {
     if (!AllSettings.liquidGlass.state) return this
+    val g = LocalAccentGradient.current
+    //Top-left catches a little light, the middle carries a faint accent tint, the bottom falls into black
     return this.background(
-        Brush.verticalGradient(
+        Brush.linearGradient(
             colorStops = arrayOf(
-                0.0f to Color.White.copy(alpha = 0.13f),
-                0.35f to Color.White.copy(alpha = 0.03f),
-                1.0f to Color.Black.copy(alpha = 0.18f),
+                0.0f to Color.White.copy(alpha = 0.12f),
+                0.40f to g.start.copy(alpha = 0.06f),
+                0.75f to Color.Black.copy(alpha = 0.18f),
+                1.0f to g.end.copy(alpha = 0.10f),
             )
         )
     )

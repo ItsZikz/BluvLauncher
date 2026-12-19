@@ -25,3 +25,10 @@
 - Wallpaper hijau default dan transparansi elemen 20% secara default.
 - Notifikasi pembaruan diperbaiki: sekarang membaca rilis repositori ini (tag `vX.Y.Z`).
 - Fitur statistik dihapus.
+- Beranda: tab Mod, Shader, dan Resource pack kini di depan (Mod jadi default) dan menampilkan 3 teratas yang paling banyak diunduh dalam kotak persegi; Changelog dan Log terakhir dipindah ke belakangnya. Panel gambar samping lebih lebar dan setiap tab punya ikon sendiri.
+- Unduh: tab pill horizontal menggantikan menu samping. Pengaturan: menu pill berkelompok dengan urutan baru (Umum, Permainan, Kelola).
+- Manajer akun didesain ulang: avatar bulat dengan cincin aksen, lencana per tipe akun, aksi dikelompokkan, dan header jumlah akun.
+- Manajer versi didesain ulang: folder game dalam kartu sendiri, pill aksen untuk kategori, kartu versi membulat dengan cincin aksen dan aksi dikelompokkan.
+- Tombol menu melayang di game dan editor kontrol memakai ikon cincin Bluv yang baru.
+- Liquid glass lebih gelap dengan variasi gradien lembut; efeknya sendiri tidak berubah.
+- String baru diterjemahkan ke semua bahasa yang didukung.
