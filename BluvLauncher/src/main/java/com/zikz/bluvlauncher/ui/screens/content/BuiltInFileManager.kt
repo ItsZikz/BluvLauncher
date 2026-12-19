@@ -1559,3 +1559,41 @@ private fun getFileIcon(file: File): Int {
         else -> R.drawable.ic_description_outlined
     }
 }
+
+@Composable
+private fun SidebarStorageFooter(rootDirectory: File) {
+    val total = remember(rootDirectory) { runCatching { rootDirectory.totalSpace }.getOrDefault(0L) }
+    val free = remember(rootDirectory) { runCatching { rootDirectory.usableSpace }.getOrDefault(0L) }
+    val used = (total - free).coerceAtLeast(0L)
+    val fraction = if (total > 0L) (used.toFloat() / total.toFloat()).coerceIn(0f, 1f) else 0f
+
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
+        Text(
+            text = stringResource(R.string.file_manager_storage_label),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(6.dp))
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(6.dp)
+                .clip(RoundedCornerShape(3.dp))
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(fraction)
+                    .fillMaxHeight()
+                    .clip(RoundedCornerShape(3.dp))
+                    .background(MaterialTheme.colorScheme.primary)
+            )
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = stringResource(R.string.file_manager_storage_used, formatBytesShort(used), formatBytesShort(total)),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}

@@ -1691,4 +1691,9 @@
     <string name="home_media_add">Add photo or video</string>
     <string name="home_media_change">Change</string>
     <string name="home_media_remove">Remove</string>
+    <string name="home_media_title">Home media</string>
+    <string name="home_media_summary">Pick a photo or video to show in this slot on the home screen.</string>
+    <string name="home_media_choose">Choose</string>
+    <string name="file_manager_storage_label">Storage</string>
+    <string name="file_manager_storage_used">%1$s used of %2$s</string>
 </resources>
