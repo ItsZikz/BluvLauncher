@@ -80,6 +80,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import com.zikz.bluvlauncher.ui.theme.LocalAccentGradient
 import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -316,7 +319,12 @@ private fun AccountManageContent(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .weight(1f),
+                            .weight(1f)
+                            .background(
+                                Brush.verticalGradient(
+                                    listOf(LocalAccentGradient.current.start.copy(alpha = 0.22f), Color.Transparent)
+                                )
+                            ),
                         contentAlignment = Alignment.Center
                     ) {
                         AndroidView(
@@ -363,16 +371,12 @@ private fun AccountManageContent(
                         if (currentAccount != null) {
                             Text(
                                 text = currentAccount.username,
-                                style = MaterialTheme.typography.titleMedium.copy(brush = LocalAccentGradient.current.horizontal()),
+                                style = MaterialTheme.typography.titleLarge.copy(brush = LocalAccentGradient.current.horizontal()),
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
-                            Text(
-                                text = getAccountTypeName(context, currentAccount),
-                                style = MaterialTheme.typography.labelSmall,
-                                modifier = Modifier.alpha(0.7f)
-                            )
+                            AccountTypeBadge(account = currentAccount)
                         } else {
                             Text(
                                 text = stringResource(R.string.account_no_account),
@@ -424,6 +428,7 @@ private fun AccountManageContent(
 
                 FilledTonalButton(
                     modifier = Modifier.weight(1f),
+                    shape = CircleShape,
                     onClick = {
                         val activity = context as? android.app.Activity ?: return@FilledTonalButton
                         checkStoragePermissions(
@@ -451,6 +456,7 @@ private fun AccountManageContent(
                 }
                 FilledTonalButton(
                     modifier = Modifier.weight(1f),
+                    shape = CircleShape,
                     onClick = { importLauncher.launch("application/json") }
                 ) {
                     Icon(painter = painterResource(R.drawable.ic_upload), contentDescription = null, modifier = Modifier.size(18.dp))
@@ -468,6 +474,38 @@ private fun AccountManageContent(
             shape = MaterialTheme.shapes.extraLarge
         ) {
             val accounts = profileUiState.accounts
+            Column(modifier = Modifier.fillMaxSize()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(width = 3.dp, height = 16.dp)
+                        .clip(CircleShape)
+                        .background(LocalAccentGradient.current.vertical())
+                )
+                Text(
+                    modifier = Modifier.weight(1f),
+                    text = stringResource(R.string.page_title_account_list),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = accounts.size.toString(),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(LocalAccentGradient.current.start.copy(alpha = 0.18f))
+                        .padding(horizontal = 10.dp, vertical = 3.dp)
+                )
+            }
             if (accounts.isNotEmpty()) {
                 val scrollState = rememberLazyListState()
                 val reorderableState = rememberReorderableLazyListState(
@@ -479,7 +517,8 @@ private fun AccountManageContent(
 
                 LazyColumn(
                     modifier = Modifier
-                        .fillMaxSize()
+                        .fillMaxWidth()
+                        .weight(1f)
                         .scrollbar(
                             state = scrollState.scrollIndicatorState,
                             orientation = androidx.compose.foundation.gestures.Orientation.Vertical,
@@ -536,12 +575,13 @@ private fun AccountManageContent(
                     }
                 }
             } else {
-                Box(modifier = Modifier.fillMaxSize()) {
+                Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
                     ScalingLabel(
                         modifier = Modifier.align(Alignment.Center),
                         text = stringResource(R.string.account_no_account)
                     )
                 }
+            }
             }
         }
     }
@@ -579,9 +619,9 @@ private fun AccountCard(
     val accent = LocalAccentGradient.current
     BackgroundCard(
         modifier = modifier.then(
-            if (isSelected) Modifier.border(1.5.dp, accent.horizontal(), MaterialTheme.shapes.medium) else Modifier
+            if (isSelected) Modifier.border(1.5.dp, accent.horizontal(), MaterialTheme.shapes.large) else Modifier
         ),
-        shape = MaterialTheme.shapes.medium,
+        shape = MaterialTheme.shapes.large,
         onClick = onSelected,
         elevation = CardDefaults.cardElevation(defaultElevation = elevation)
     ) {
@@ -596,13 +636,22 @@ private fun AccountCard(
                     modifier = dragHandleModifier,
                     contentAlignment = Alignment.Center
                 ) {
-                    PlayerFace(
+                    //Round avatar; the selected account gets an accent ring
+                    Box(
                         modifier = Modifier
-                            .size(44.dp)
-                            .clip(RoundedCornerShape(10.dp)),
-                        account = account,
-                        avatarSize = 44.dp
-                    )
+                            .then(
+                                if (isSelected) Modifier.border(2.dp, accent.horizontal(), CircleShape) else Modifier
+                            )
+                            .padding(3.dp)
+                    ) {
+                        PlayerFace(
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(CircleShape),
+                            account = account,
+                            avatarSize = 44.dp
+                        )
+                    }
                 }
 
                 // Account info
@@ -626,19 +675,17 @@ private fun AccountCard(
                             modifier = Modifier.weight(1f, fill = false)
                         )
                     }
-                    Text(
-                        text = getAccountTypeName(context, account),
-                        style = MaterialTheme.typography.labelSmall,
-                        modifier = Modifier
-                            .padding(top = 3.dp)
-                            .clip(RoundedCornerShape(5.dp))
-                            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f))
-                            .padding(horizontal = 6.dp, vertical = 1.dp)
-                    )
+                    AccountTypeBadge(account = account, modifier = Modifier.padding(top = 4.dp))
                 }
 
-                // Action buttons
-                Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                // Action buttons (grouped in one pill)
+                Row(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
+                        .padding(horizontal = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
                     if (!account.isAuthServerAccount() || account.isElyByAccount()) {
                         IconButton(
                             modifier = Modifier.size(36.dp),
@@ -691,6 +738,38 @@ private fun AccountCard(
             }
 
         }
+    }
+}
+
+/** Pill with a per-type icon: local, authentication server or Microsoft account */
+@Composable
+private fun AccountTypeBadge(account: Account, modifier: Modifier = Modifier) {
+    val accent = LocalAccentGradient.current
+    val iconRes = when {
+        account.isLocalAccount() -> R.drawable.ic_person_outlined
+        account.isAuthServerAccount() -> R.drawable.ic_dns_outlined
+        else -> R.drawable.ic_public
+    }
+    Row(
+        modifier = modifier
+            .clip(CircleShape)
+            .background(accent.start.copy(alpha = 0.16f))
+            .padding(start = 6.dp, end = 9.dp, top = 2.dp, bottom = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Icon(
+            modifier = Modifier.size(12.dp),
+            painter = painterResource(iconRes),
+            contentDescription = null,
+            tint = accent.start
+        )
+        Text(
+            text = getAccountTypeName(LocalContext.current, account),
+            style = MaterialTheme.typography.labelSmall,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 

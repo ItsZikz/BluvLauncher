@@ -27,6 +27,7 @@ import com.zikz.bluvlauncher.ui.screens.content.elements.HomeMedia
 import com.zikz.bluvlauncher.ui.screens.content.elements.HomeMediaDialog
 import com.zikz.bluvlauncher.ui.screens.content.elements.HomeMediaFill
 import com.zikz.bluvlauncher.ui.screens.content.elements.HomeMediaSlot
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -220,7 +221,7 @@ fun LauncherScreen(
                     }
                 ) {
                     ContentMenu(
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(5f),
                         isVisible = isVisible,
                         onHomePageEvent = onHomePageEvent,
                         onNavigateToLog = onNavigateToLog,
@@ -250,7 +251,7 @@ fun LauncherScreen(
                 HomeMediaPanel(
                     isVisible = isVisible,
                     modifier = Modifier
-                        .width(112.dp)
+                        .weight(3f)
                         .fillMaxHeight()
                 )
             }
@@ -360,12 +361,12 @@ private const val CHANGELOGS_URL = "https://raw.githubusercontent.com/ItsZikz/Bl
 private const val CHANGELOGS_UPDATE_TR = "https://raw.githubusercontent.com/ItsZikz/BluvLauncher/refs/heads/main/CHANGELOGS_UPDATE_TR.md"
 private const val CHANGELOGS_UPDATE_ID = "https://raw.githubusercontent.com/ItsZikz/BluvLauncher/refs/heads/main/CHANGELOGS_UPDATE_ID.md"
 
-private enum class HomeTab(@StringRes val titleRes: Int) {
-    CHANGELOG(R.string.home_tab_changelog),
-    LOG(R.string.home_tab_log),
-    MOD(R.string.home_tab_mod),
-    SHADER(R.string.home_tab_shader),
-    RESOURCEPACK(R.string.home_tab_resourcepack)
+private enum class HomeTab(@StringRes val titleRes: Int, @DrawableRes val iconRes: Int) {
+    CHANGELOG(R.string.home_tab_changelog, R.drawable.ic_article_outlined),
+    LOG(R.string.home_tab_log, R.drawable.ic_terminal_outlined),
+    MOD(R.string.home_tab_mod, R.drawable.ic_extension_outlined),
+    SHADER(R.string.home_tab_shader, R.drawable.ic_lightbulb),
+    RESOURCEPACK(R.string.home_tab_resourcepack, R.drawable.ic_format_paint_outlined)
 }
 
 @Composable
@@ -391,6 +392,7 @@ private fun HomeTabs(
             HomeTab.entries.forEach { entry ->
                 HomeTabChip(
                     label = stringResource(entry.titleRes),
+                    iconRes = entry.iconRes,
                     selected = tab == entry,
                     onClick = { tab = entry }
                 )
@@ -442,6 +444,7 @@ private fun HomeTabs(
 @Composable
 private fun HomeTabChip(
     label: String,
+    @DrawableRes iconRes: Int,
     selected: Boolean,
     onClick: () -> Unit,
 ) {
@@ -455,16 +458,28 @@ private fun HomeTabChip(
                 else Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.08f)))
             )
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 7.dp),
+            .padding(start = 10.dp, end = 14.dp, top = 7.dp, bottom = 7.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-            color = if (selected) onAccent else LocalContentColor.current,
-            maxLines = 1
-        )
+        val tint = if (selected) onAccent else LocalContentColor.current
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Icon(
+                modifier = Modifier.size(18.dp),
+                painter = painterResource(iconRes),
+                contentDescription = null,
+                tint = tint
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = tint,
+                maxLines = 1
+            )
+        }
     }
 }
 
