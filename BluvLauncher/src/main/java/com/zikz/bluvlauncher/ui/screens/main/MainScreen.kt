@@ -268,17 +268,8 @@ fun MainScreen(
                     }
                 )
 
-                //Accent gradient hairline under the page header
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(1.5.dp)
-                        .accentFlow(
-                            shape = RectangleShape,
-                            gradient = LocalAccentGradient.current,
-                            phase = LocalGradientPhase.current
-                        )
-                )
+                //Spacer keeps the same 1.5.dp gap so the layout below does not shift (hairline removed)
+                Spacer(modifier = Modifier.height(1.5.dp))
 
                 Box(
                     modifier = Modifier
