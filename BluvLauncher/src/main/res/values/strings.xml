@@ -1712,4 +1712,7 @@
     <string name="home_tab_no_version">Select or install a version to manage it.</string>
     <string name="home_media_add">Add photo or video</string>
     <string name="home_media_change">Change</string>
+    <string name="settings_group_general">General</string>
+    <string name="settings_group_play">Gameplay</string>
+    <string name="settings_group_manage">Manage</string>
 </resources>

@@ -19,6 +19,20 @@
 package com.zikz.bluvlauncher.ui.screens.content
 
 import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.text.font.FontWeight
+import com.zikz.bluvlauncher.ui.theme.LocalAccentGradient
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -100,9 +114,9 @@ fun DownloadScreen(
         currentKey = backScreenViewModel.mainScreen.currentKey,
         useClassEquality = true
     ) { isVisible: Boolean ->
-        Row(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize()) {
             TabMenu(
-                modifier = Modifier.fillMaxHeight(),
+                modifier = Modifier,
                 isVisible = isVisible,
                 backStack = key.backStack,
                 backScreenViewModel = backScreenViewModel,
@@ -114,7 +128,9 @@ fun DownloadScreen(
                 eventViewModel = eventViewModel,
                 modpackImportViewModel = modpackImportViewModel,
                 submitError = submitError,
-                modifier = Modifier.fillMaxHeight()
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
             )
         }
     }
@@ -137,55 +153,65 @@ private fun TabMenu(
         CategoryItem(NormalNavKey.SearchId, { CategoryIcon(R.drawable.ic_card, R.string.download_category_by_id) }, R.string.download_category_by_id, division = true),
     )
 
-    val xOffset by swapAnimateDpAsState(
-        targetValue = (-40).dp,
-        swapIn = isVisible,
-        isHorizontal = true
+    val yOffset by swapAnimateDpAsState(
+        targetValue = (-32).dp,
+        swapIn = isVisible
     )
-
+    val gradient = LocalAccentGradient.current
+    val onAccent = if (gradient.start.luminance() > 0.6f) Color.Black else Color.White
+    val idleContent = LocalContentColor.current
+    val currentKey = backScreenViewModel.downloadScreen.currentKey
     val scrollState = rememberScrollState()
-    Column(
+
+    //Horizontal pill tabs: the whole width stays free for the download lists
+    Row(
         modifier = modifier
-            .fadeEdge(scrollState)
-            .width(184.dp)
-            .padding(start = 8.dp)
-            .offset { IntOffset(x = xOffset.roundToPx(), y = 0) }
-            .sectionPanel()
-            .padding(8.dp)
-            .verticalScroll(scrollState),
-        horizontalAlignment = Alignment.Start
+            .fillMaxWidth()
+            .offset { IntOffset(x = 0, y = yOffset.roundToPx()) }
+            .horizontalScroll(scrollState)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Spacer(modifier = Modifier.height(12.dp))
         downloadsList.forEach { item ->
             if (item.division) {
-                HorizontalDivider(
+                Box(
                     modifier = Modifier
-                        .padding(vertical = 12.dp)
-                        .fillMaxWidth(0.4f)
-                        .alpha(0.4f),
-                    color = MaterialTheme.colorScheme.onSurface
+                        .size(width = 1.dp, height = 22.dp)
+                        .background(idleContent.copy(alpha = 0.25f))
                 )
             }
 
-            SectionMenuItem(
-                selected = backScreenViewModel.downloadScreen.currentKey == item.key,
-                onClick = {
-                    backStack.navigateOnce(item.key)
-                },
-                icon = {
-                    item.icon()
-                },
-                label = {
+            val selected = currentKey == item.key
+            val contentColor = if (selected) onAccent else idleContent
+            Row(
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(
+                        if (selected) Brush.horizontalGradient(listOf(gradient.start, gradient.end))
+                        else Brush.horizontalGradient(
+                            listOf(Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.08f))
+                        )
+                    )
+                    .clickable { backStack.navigateOnce(item.key) }
+                    .padding(start = 12.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                CompositionLocalProvider(LocalContentColor provides contentColor) {
+                    Box(modifier = Modifier.size(20.dp), contentAlignment = Alignment.Center) {
+                        item.icon()
+                    }
                     Text(
-                        modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
                         text = stringResource(item.textRes),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = contentColor,
                         maxLines = 1,
-                        style = MaterialTheme.typography.labelLarge
+                        softWrap = false
                     )
                 }
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
+            }
         }
     }
 }
