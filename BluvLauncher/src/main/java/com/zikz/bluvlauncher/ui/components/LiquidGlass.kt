@@ -1,5 +1,5 @@
 /*
- * Bluv Launcher (a fork of Zalith Launcher 2)
+ * Bluv Launcher (based on Zalith Launcher 2 Plus: https://github.com/Star1xr/ZalithLauncher2Plus)
  * Copyright (C) 2025 MovTery <movtery228@qq.com> and contributors
  * Copyright (C) 2026 Zikz
  *

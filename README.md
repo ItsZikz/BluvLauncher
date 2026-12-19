@@ -184,7 +184,7 @@ Yes: Settings → Launcher → Liquid glass mode.
 - Donate: <https://sociabuzz.com/bluv/tribe>
 - Issues and feature requests: <https://github.com/ItsZikz/BluvLauncher/issues>
 
-Pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
+Bluv Launcher is currently developed by its maintainer alone and is not taking outside code contributions right now. Bug reports and ideas are still appreciated, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License and credits
 
