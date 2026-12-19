@@ -99,6 +99,7 @@ import com.zikz.bluvlauncher.ui.components.TextRailItem
 import com.zikz.bluvlauncher.ui.screens.BackStackNavKey
 import com.zikz.bluvlauncher.ui.screens.NestedNavKey
 import com.zikz.bluvlauncher.ui.screens.NormalNavKey
+import com.zikz.bluvlauncher.ui.screens.content.FirstLoginMenu
 import com.zikz.bluvlauncher.ui.screens.TitledNavKey
 import com.zikz.bluvlauncher.ui.screens.content.AccountManageScreen
 import com.zikz.bluvlauncher.ui.screens.content.BuiltInFileManagerScreen
@@ -206,8 +207,8 @@ fun MainScreen(
         ) {
             SideDock(
                 modifier = Modifier
-                    .width(64.dp)
-                    .align(Alignment.CenterVertically)
+                    .fillMaxHeight()
+                    .width(60.dp)
                     .padding(start = 8.dp, top = 8.dp, bottom = 8.dp),
                 mainScreenKey = mainScreenKey,
                 inLauncherScreen = inLauncherScreen,
@@ -261,9 +262,7 @@ fun MainScreen(
                     toMainScreen = toMainScreen,
                     toAccountScreen = {
                         screenBackStackModel.mainScreen.navigateTo(
-                            screenKey = NormalNavKey.AccountManager(
-                                com.zikz.bluvlauncher.ui.screens.content.FirstLoginMenu.NONE
-                            )
+                            screenKey = NormalNavKey.AccountManager(FirstLoginMenu.NONE)
                         )
                     }
                 )

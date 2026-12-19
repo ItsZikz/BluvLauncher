@@ -1199,4 +1199,16 @@
     <string name="home_release_title">Minecraft のバージョン</string>
     <string name="home_release_text">リリース、スナップショット、旧バージョン</string>
     <string name="home_release_install">インストール</string>
+    <string name="settings_launcher_background_choose">写真または動画を選択</string>
+    <string name="theme_color_green">グリーン</string>
+    <string name="theme_color_red">レッド</string>
+    <string name="theme_color_yellow">イエロー</string>
+    <string name="theme_color_blue">ブルー</string>
+    <string name="theme_color_purple">パープル</string>
+    <string name="theme_color_pink">ピンク</string>
+    <string name="theme_color_white">ホワイト</string>
+    <string name="theme_color_black">ブラック</string>
+    <string name="home_media_add">写真または動画を追加</string>
+    <string name="home_media_change">変更</string>
+    <string name="home_media_remove">削除</string>
 </resources>

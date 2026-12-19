@@ -35,4 +35,16 @@
     <string name="home_release_title">Minecraft 版本</string>
     <string name="home_release_text">正式版、快照和旧版本</string>
     <string name="home_release_install">安装</string>
+    <string name="settings_launcher_background_choose">选择照片或视频</string>
+    <string name="theme_color_green">绿色</string>
+    <string name="theme_color_red">红色</string>
+    <string name="theme_color_yellow">黄色</string>
+    <string name="theme_color_blue">蓝色</string>
+    <string name="theme_color_purple">紫色</string>
+    <string name="theme_color_pink">粉色</string>
+    <string name="theme_color_white">白色</string>
+    <string name="theme_color_black">黑色</string>
+    <string name="home_media_add">添加照片或视频</string>
+    <string name="home_media_change">更换</string>
+    <string name="home_media_remove">移除</string>
 </resources>

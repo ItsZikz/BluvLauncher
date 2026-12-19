@@ -1038,4 +1038,16 @@
     <string name="home_release_title">Versiones de Minecraft</string>
     <string name="home_release_text">Versiones estables, snapshots y antiguas</string>
     <string name="home_release_install">Instalar</string>
+    <string name="settings_launcher_background_choose">Elegir foto o vídeo</string>
+    <string name="theme_color_green">Verde</string>
+    <string name="theme_color_red">Rojo</string>
+    <string name="theme_color_yellow">Amarillo</string>
+    <string name="theme_color_blue">Azul</string>
+    <string name="theme_color_purple">Morado</string>
+    <string name="theme_color_pink">Rosa</string>
+    <string name="theme_color_white">Blanco</string>
+    <string name="theme_color_black">Negro</string>
+    <string name="home_media_add">Añadir foto o vídeo</string>
+    <string name="home_media_change">Cambiar</string>
+    <string name="home_media_remove">Quitar</string>
 </resources>

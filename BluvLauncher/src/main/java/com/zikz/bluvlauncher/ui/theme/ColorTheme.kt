@@ -41,6 +41,13 @@ enum class ColorThemeType {
     LAVA,
     MONO,
     CUSTOM_GRADIENT,
+    RED,
+    YELLOW,
+    BLUE,
+    PURPLE,
+    PINK,
+    WHITE,
+    BLACK,
     EMBERMIRE,
     VELVET_ROSE,
     MISTWAVE,
@@ -48,12 +55,5 @@ enum class ColorThemeType {
     VERDANTFIELD,
     URBAN_ASH,
     VERDANT_DAWN,
-    CUSTOM,
-    GRADIENT_RED,
-    GRADIENT_YELLOW,
-    GRADIENT_BLUE,
-    GRADIENT_PURPLE,
-    GRADIENT_PINK,
-    GRADIENT_WHITE,
-    SOLID_BLACK
+    CUSTOM
 }

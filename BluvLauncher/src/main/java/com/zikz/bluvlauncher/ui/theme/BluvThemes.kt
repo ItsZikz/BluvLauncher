@@ -61,7 +61,7 @@ val LocalGradientPhase = compositionLocalOf<State<Float>?> { null }
 
 val LocalAccentGradient = compositionLocalOf { AccentGradient(BluvGreen, Color(0xFF14B8A6)) }
 
-private data class BluvPreset(val gradient: AccentGradient)
+private data class BluvPreset(val gradient: AccentGradient, val scheme: AccentGradient? = null)
 
 private val presets: Map<ColorThemeType, BluvPreset> = mapOf(
     ColorThemeType.BLUV to BluvPreset(AccentGradient(BluvGreen, Color(0xFF14B8A6))),
@@ -72,13 +72,17 @@ private val presets: Map<ColorThemeType, BluvPreset> = mapOf(
     ColorThemeType.ROYAL to BluvPreset(AccentGradient(Color(0xFFA78BFA), Color(0xFF38BDF8))),
     ColorThemeType.LAVA to BluvPreset(AccentGradient(Color(0xFFF97316), Color(0xFFEF4444))),
     ColorThemeType.MONO to BluvPreset(AccentGradient(Color(0xFFE5E7EB), Color(0xFF9CA3AF))),
-    ColorThemeType.GRADIENT_RED to BluvPreset(AccentGradient(Color(0xFFFF5A5F), Color(0xFFD62839))),
-    ColorThemeType.GRADIENT_YELLOW to BluvPreset(AccentGradient(Color(0xFFFDE047), Color(0xFFF59E0B))),
-    ColorThemeType.GRADIENT_BLUE to BluvPreset(AccentGradient(Color(0xFF60A5FA), Color(0xFF2563EB))),
-    ColorThemeType.GRADIENT_PURPLE to BluvPreset(AccentGradient(Color(0xFFC084FC), Color(0xFF7C3AED))),
-    ColorThemeType.GRADIENT_PINK to BluvPreset(AccentGradient(Color(0xFFF472B6), Color(0xFFDB2777))),
-    ColorThemeType.GRADIENT_WHITE to BluvPreset(AccentGradient(Color(0xFFFFFFFF), Color(0xFFCBD5E1))),
-    ColorThemeType.SOLID_BLACK to BluvPreset(AccentGradient(Color(0xFF30363A), Color(0xFF30363A))),
+    ColorThemeType.RED to BluvPreset(AccentGradient(Color(0xFFFF6B6B), Color(0xFFE11D48))),
+    ColorThemeType.YELLOW to BluvPreset(AccentGradient(Color(0xFFFDE047), Color(0xFFF59E0B))),
+    ColorThemeType.BLUE to BluvPreset(AccentGradient(Color(0xFF60A5FA), Color(0xFF2563EB))),
+    ColorThemeType.PURPLE to BluvPreset(AccentGradient(Color(0xFFC084FC), Color(0xFF7C3AED))),
+    ColorThemeType.PINK to BluvPreset(AccentGradient(Color(0xFFF9A8D4), Color(0xFFEC4899))),
+    ColorThemeType.WHITE to BluvPreset(AccentGradient(Color(0xFFFFFFFF), Color(0xFFCBD5E1))),
+    // Solid black accent for buttons; the rest of the UI uses light gray accents so text stays readable
+    ColorThemeType.BLACK to BluvPreset(
+        gradient = AccentGradient(Color(0xFF0A0A0A), Color(0xFF0A0A0A)),
+        scheme = AccentGradient(Color(0xFFE5E7EB), Color(0xFF9CA3AF))
+    ),
 )
 
 /** Built-in Bluv themes (green + gradient presets). */
@@ -94,7 +98,7 @@ private val nearBlack = Color(0xFF050807)
  * stay readable on top of the wallpaper.
  */
 fun bluvColorScheme(type: ColorThemeType, dark: Boolean, custom: AccentGradient? = null): ColorScheme {
-    val g = custom ?: presets[type]?.gradient ?: presets.getValue(ColorThemeType.BLUV).gradient
+    val g = custom ?: presets[type]?.let { it.scheme ?: it.gradient } ?: presets.getValue(ColorThemeType.BLUV).gradient
     val start = g.start
     val end = g.end
     val mid = lerp(start, end, 0.5f)

@@ -563,4 +563,16 @@
     <string name="home_release_title">إصدارات Minecraft</string>
     <string name="home_release_text">الإصدارات الرسمية واللقطات والإصدارات القديمة</string>
     <string name="home_release_install">تثبيت</string>
+    <string name="settings_launcher_background_choose">اختر صورة أو فيديو</string>
+    <string name="theme_color_green">أخضر</string>
+    <string name="theme_color_red">أحمر</string>
+    <string name="theme_color_yellow">أصفر</string>
+    <string name="theme_color_blue">أزرق</string>
+    <string name="theme_color_purple">بنفسجي</string>
+    <string name="theme_color_pink">وردي</string>
+    <string name="theme_color_white">أبيض</string>
+    <string name="theme_color_black">أسود</string>
+    <string name="home_media_add">أضف صورة أو فيديو</string>
+    <string name="home_media_change">تغيير</string>
+    <string name="home_media_remove">إزالة</string>
 </resources>

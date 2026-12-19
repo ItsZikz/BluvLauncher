@@ -260,4 +260,16 @@
     <string name="home_release_title">Mga bersyon ng Minecraft</string>
     <string name="home_release_text">Mga release, snapshot, at lumang bersyon</string>
     <string name="home_release_install">I-install</string>
+    <string name="settings_launcher_background_choose">Pumili ng larawan o video</string>
+    <string name="theme_color_green">Berde</string>
+    <string name="theme_color_red">Pula</string>
+    <string name="theme_color_yellow">Dilaw</string>
+    <string name="theme_color_blue">Asul</string>
+    <string name="theme_color_purple">Lila</string>
+    <string name="theme_color_pink">Pink</string>
+    <string name="theme_color_white">Puti</string>
+    <string name="theme_color_black">Itim</string>
+    <string name="home_media_add">Magdagdag ng larawan o video</string>
+    <string name="home_media_change">Palitan</string>
+    <string name="home_media_remove">Alisin</string>
 </resources>

@@ -81,7 +81,7 @@ fun ScalingActionButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    shape: Shape = com.zikz.bluvlauncher.ui.theme.BluvButtonShape,
+    shape: Shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
     colors: ButtonColors = ButtonDefaults.buttonColors(),
     elevation: ButtonElevation? = ButtonDefaults.buttonElevation(),
     border: BorderStroke? = null,

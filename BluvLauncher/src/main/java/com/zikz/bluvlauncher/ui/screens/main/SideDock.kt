@@ -144,20 +144,24 @@ import com.zikz.bluvlauncher.ui.theme.LocalAccentGradient
 import com.zikz.bluvlauncher.ui.theme.onGradient
 import com.zikz.bluvlauncher.ui.components.indicatorPath
 import androidx.compose.foundation.Image
+import com.zikz.bluvlauncher.ui.screens.content.elements.PlayerFace
+import com.zikz.bluvlauncher.game.account.AccountsManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.heightIn
 import com.zikz.bluvlauncher.BuildConfig
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.widthIn
-import com.zikz.bluvlauncher.game.account.AccountsManager
-import com.zikz.bluvlauncher.ui.screens.content.elements.PlayerFace
+import java.util.Locale
+import java.util.Date
+import java.text.SimpleDateFormat
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.text.style.TextOverflow
 
 /**
- * Bluv navigation dock: a floating glass icon strip on the left edge. Every destination keeps the same
- * behaviour as the old top bar; labels are exposed as content descriptions only.
+ * Bluv navigation dock: a floating glass list on the left edge. Every destination keeps the same
+ * behaviour as the old top bar; labels are always visible.
  */
 @Composable
 internal fun <E : TitledNavKey> SideDock(
@@ -188,9 +192,9 @@ internal fun <E : TitledNavKey> SideDock(
         ) {
             Column(
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(vertical = 8.dp, horizontal = 6.dp),
+                    .padding(vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
@@ -237,18 +241,18 @@ internal fun <E : TitledNavKey> SideDock(
                         modifier = Modifier
                             .padding(top = 4.dp)
                             .size(44.dp)
-                            .clip(CircleShape)
-                            .clickable { changeExpandedState() }
-                            .padding(horizontal = 8.dp, vertical = 8.dp),
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable { changeExpandedState() },
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                        verticalArrangement = Arrangement.Center
                     ) {
                         Icon(
-                            modifier = Modifier.size(20.dp),
+                            modifier = Modifier.size(22.dp),
                             painter = painterResource(R.drawable.ic_assignment_filled),
                             contentDescription = stringResource(R.string.main_task_menu)
                         )
-                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        Spacer(modifier = Modifier.height(4.dp))
+                        LinearProgressIndicator(modifier = Modifier.width(26.dp))
                     }
                 }
             }
@@ -267,16 +271,17 @@ private fun DockItem(
     val gradient = LocalAccentGradient.current
     val on = gradient.onGradient()
     val tint by animateColorAsState(
-        targetValue = if (selected) on else LocalContentColor.current.copy(alpha = 0.82f),
+        targetValue = if (selected) on else LocalContentColor.current.copy(alpha = 0.85f),
         label = "DockTint"
     )
     Box(
         modifier = modifier
             .size(44.dp)
-            .clip(CircleShape)
+            .clip(RoundedCornerShape(12.dp))
             .drawBehind {
                 if (selected) {
-                    drawCircle(
+                    drawPath(
+                        path = indicatorPath(0f, 0f, size.width, size.height, 12.dp.toPx()),
                         brush = Brush.linearGradient(listOf(gradient.start, gradient.end))
                     )
                 }
@@ -295,7 +300,7 @@ private fun DockItem(
 
 /**
  * Header chips above the page: brand + version, back button and page title on the left,
- * and the current account chip on the right.
+ * a Liquid Glass quick toggle and the clock on the right.
  */
 @Composable
 internal fun ContentHeader(
@@ -389,27 +394,35 @@ internal fun ContentHeader(
 
             Spacer(modifier = Modifier.weight(1f))
 
-            //Account chip (opens the account manager)
+            //Current account: tap to open the account manager
             HeaderChip(onClick = toAccountScreen) {
-                account?.let {
+                val current = account
+                if (current != null) {
                     PlayerFace(
-                        modifier = Modifier.clip(CircleShape),
-                        account = it,
-                        avatarSize = 22.dp
+                        modifier = Modifier.clip(RoundedCornerShape(6.dp)),
+                        account = current,
+                        avatarSize = 24.dp
                     )
-                } ?: Icon(
-                    modifier = Modifier.size(20.dp),
-                    painter = painterResource(R.drawable.ic_person_outlined),
-                    contentDescription = null
-                )
-                Text(
-                    text = account?.username ?: stringResource(R.string.account_add_new_account),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.widthIn(max = 120.dp)
-                )
+                    Text(
+                        text = current.username,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                } else {
+                    Icon(
+                        modifier = Modifier.size(20.dp),
+                        painter = painterResource(R.drawable.ic_person_outlined),
+                        contentDescription = null
+                    )
+                    Text(
+                        text = stringResource(R.string.account_no_account),
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
             }
         }
     }
@@ -421,7 +434,7 @@ private fun HeaderChip(
     onClick: (() -> Unit)? = null,
     content: @Composable RowScope.() -> Unit
 ) {
-    val shape = CircleShape
+    val shape = RoundedCornerShape(10.dp)
     val inner: @Composable () -> Unit = {
         Row(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),

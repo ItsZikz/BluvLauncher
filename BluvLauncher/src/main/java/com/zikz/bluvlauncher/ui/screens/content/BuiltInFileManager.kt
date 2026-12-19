@@ -1,8 +1,6 @@
 package com.zikz.bluvlauncher.ui.screens.content
 
 import android.net.Uri
-import android.os.StatFs
-import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -93,7 +91,6 @@ import com.zikz.bluvlauncher.game.path.getGameHome
 import com.zikz.bluvlauncher.ui.androidText
 import com.zikz.bluvlauncher.ui.base.BaseScreen
 import com.zikz.bluvlauncher.ui.components.CardTitleLayout
-import androidx.compose.foundation.layout.widthIn
 import com.zikz.bluvlauncher.ui.components.IconTextButton
 import com.zikz.bluvlauncher.ui.components.SimpleTextInputField
 import com.zikz.bluvlauncher.ui.screens.NormalNavKey
@@ -284,7 +281,7 @@ fun BuiltInFileManagerScreen(
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 12.dp, vertical = 6.dp)
+                .padding(16.dp)
         ) {
             AnimatedVisibility(
                 visible = sidebarVisible,
@@ -606,11 +603,12 @@ fun BuiltInFileManagerScreen(
                                 }
                             }
                         } else {
+                            Column {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(horizontal = 8.dp)
-                                    .padding(top = 2.dp),
+                                    .padding(top = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 IconButton(onClick = { sidebarVisible = !sidebarVisible }) {
@@ -649,7 +647,6 @@ fun BuiltInFileManagerScreen(
                                 SimpleTextInputField(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .widthIn(min = 160.dp)
                                         .padding(start = 4.dp),
                                     value = searchQuery,
                                     onValueChange = { searchQuery = it },
@@ -677,6 +674,23 @@ fun BuiltInFileManagerScreen(
                                     )
                                 }
 
+                                IconButton(onClick = { refreshCounter++ }) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_refresh),
+                                        contentDescription = stringResource(R.string.file_manager_refresh)
+                                    )
+                                }
+                            }
+
+                            //Second row: clipboard + create/import actions, scrolls sideways instead of squeezing the search field
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .horizontalScroll(rememberScrollState())
+                                    .padding(horizontal = 8.dp, vertical = 2.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
                                 if (clipboardFiles.isNotEmpty()) {
                                     TextButton(onClick = {
                                         clipboardFiles.forEach { source ->
@@ -694,33 +708,25 @@ fun BuiltInFileManagerScreen(
 
                                 Spacer(Modifier.width(6.dp))
 
-                                IconButton(onClick = {
-                                    newFolderName = ""
-                                    showCreateFolderDialog = true
-                                }) {
-                                    Icon(
-                                        painter = painterResource(R.drawable.ic_folder_outlined),
-                                        contentDescription = stringResource(R.string.file_manager_new_folder)
-                                    )
-                                }
-                                IconButton(onClick = { showCreateFileDialog = true }) {
-                                    Icon(
-                                        painter = painterResource(R.drawable.ic_article_outlined),
-                                        contentDescription = stringResource(R.string.file_manager_new_file)
-                                    )
-                                }
-                                IconButton(onClick = { importLauncher.launch(arrayOf("*/*")) }) {
-                                    Icon(
-                                        painter = painterResource(R.drawable.ic_upload),
-                                        contentDescription = stringResource(R.string.file_manager_import)
-                                    )
-                                }
-                                IconButton(onClick = { refreshCounter++ }) {
-                                    Icon(
-                                        painter = painterResource(R.drawable.ic_refresh),
-                                        contentDescription = stringResource(R.string.file_manager_refresh)
-                                    )
-                                }
+                                IconTextButton(
+                                    onClick = {
+                                        newFolderName = ""
+                                        showCreateFolderDialog = true
+                                    },
+                                    painter = painterResource(R.drawable.ic_folder_outlined),
+                                    text = stringResource(R.string.file_manager_new_folder)
+                                )
+                                IconTextButton(
+                                    onClick = { showCreateFileDialog = true },
+                                    painter = painterResource(R.drawable.ic_article_outlined),
+                                    text = stringResource(R.string.file_manager_new_file)
+                                )
+                                IconTextButton(
+                                    onClick = { importLauncher.launch(arrayOf("*/*")) },
+                                    painter = painterResource(R.drawable.ic_upload),
+                                    text = stringResource(R.string.file_manager_import)
+                                )
+                            }
                             }
                         }
                     }
@@ -874,8 +880,8 @@ fun BuiltInFileManagerScreen(
                         } else {
                             LazyColumn(
                                 modifier = Modifier.fillMaxSize(),
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                                contentPadding = PaddingValues(all = 12.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
                                 items(
                                     items = displayedFiles,
@@ -1283,64 +1289,6 @@ private fun SidebarNavItem(
 }
 
 @Composable
-private fun SidebarStorageFooter(rootDirectory: File) {
-    val context = LocalContext.current
-    // Pair(used, total) in bytes; null until measured or if the volume cannot be read
-    var usage by remember(rootDirectory) { mutableStateOf<Pair<Long, Long>?>(null) }
-
-    LaunchedEffect(rootDirectory) {
-        usage = withContext(Dispatchers.IO) {
-            try {
-                var dir: File? = rootDirectory
-                while (dir != null && !dir.exists()) dir = dir.parentFile
-                if (dir == null) {
-                    null
-                } else {
-                    val stat = StatFs(dir.absolutePath)
-                    val total = stat.totalBytes
-                    if (total <= 0L) null else (total - stat.availableBytes).coerceIn(0L, total) to total
-                }
-            } catch (e: Exception) {
-                Logger.warning(TAG, "Failed to read storage usage", e)
-                null
-            }
-        }
-    }
-
-    val current = usage ?: return
-    val (used, total) = current
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 4.dp)
-    ) {
-        Text(
-            text = stringResource(R.string.file_manager_storage),
-            style = MaterialTheme.typography.labelMedium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-        Spacer(Modifier.height(6.dp))
-        LinearProgressIndicator(
-            progress = { (used.toFloat() / total.toFloat()).coerceIn(0f, 1f) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(4.dp)
-                .clip(RoundedCornerShape(2.dp))
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = "${Formatter.formatShortFileSize(context, used)} / ${Formatter.formatShortFileSize(context, total)}",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-    }
-}
-
-@Composable
 private fun FileItemLayout(
     modifier: Modifier = Modifier,
     file: File,
@@ -1370,7 +1318,7 @@ private fun FileItemLayout(
         contentColor = onItemColor()
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             AnimatedVisibility(
@@ -1389,7 +1337,7 @@ private fun FileItemLayout(
             val accent = LocalAccentGradient.current
             Box(
                 modifier = Modifier
-                    .size(42.dp)
+                    .size(38.dp)
                     .clip(RoundedCornerShape(10.dp))
                     .background(
                         if (file.isDirectory) accent.start.copy(alpha = 0.18f)

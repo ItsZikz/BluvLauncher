@@ -1257,14 +1257,6 @@
     <string name="about_website_text">Kunjungi situs resmi %s untuk unduhan dan kabar terbaru.</string>
     <string name="about_website_open">Buka</string>
     <string name="theme_color_custom_gradient">Gradien kustom</string>
-    <string name="theme_color_red">Merah</string>
-    <string name="theme_color_yellow">Kuning</string>
-    <string name="theme_color_blue">Biru</string>
-    <string name="theme_color_purple">Ungu</string>
-    <string name="theme_color_pink">Pink</string>
-    <string name="theme_color_white">Putih</string>
-    <string name="theme_color_black">Hitam solid</string>
-    <string name="theme_color_green">Hijau</string>
     <string name="settings_launcher_animated_gradient_title">Gradien mengalir</string>
     <string name="settings_launcher_animated_gradient_summary">Gradien aksen mengalir pelan di tombol, saklar, dan indikator</string>
     <string name="about_hero_made_by">Dibuat oleh %1$s</string>
@@ -1280,11 +1272,16 @@
     <string name="home_release_title">Versi Minecraft</string>
     <string name="home_release_text">Rilis, snapshot, dan versi lama</string>
     <string name="home_release_install">Pasang</string>
-    <string name="settings_launcher_background_choose">Pilih foto / video</string>
-    <string name="home_media_title">Foto, GIF, atau video</string>
-    <string name="home_media_summary">Pilih foto, GIF, atau video untuk ditampilkan di bagian ini.</string>
-    <string name="home_media_choose">Pilih</string>
+    <string name="settings_launcher_background_choose">Pilih foto atau video</string>
+    <string name="theme_color_green">Hijau</string>
+    <string name="theme_color_red">Merah</string>
+    <string name="theme_color_yellow">Kuning</string>
+    <string name="theme_color_blue">Biru</string>
+    <string name="theme_color_purple">Ungu</string>
+    <string name="theme_color_pink">Pink</string>
+    <string name="theme_color_white">Putih</string>
+    <string name="theme_color_black">Hitam</string>
+    <string name="home_media_add">Tambah foto atau video</string>
+    <string name="home_media_change">Ganti</string>
     <string name="home_media_remove">Hapus</string>
-    <string name="home_media_add_hint">Tambah foto / video</string>
-    <string name="home_install_version">Versi Minecraft</string>
 </resources>

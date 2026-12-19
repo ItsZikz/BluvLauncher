@@ -18,15 +18,6 @@
 
 package com.zikz.bluvlauncher.ui.screens.content
 
-import android.widget.Toast
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.ui.platform.LocalContext
-import com.zikz.bluvlauncher.ui.screens.content.elements.HomeMedia
-import com.zikz.bluvlauncher.ui.screens.content.elements.HomeMediaDialog
-import com.zikz.bluvlauncher.ui.screens.content.elements.HomeMediaFill
-import com.zikz.bluvlauncher.ui.screens.content.elements.HomeMediaSlot
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.combinedClickable
@@ -36,6 +27,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import com.zikz.bluvlauncher.setting.AllSettings
+import com.zikz.bluvlauncher.ui.components.MediaPlaceholder
+import com.zikz.bluvlauncher.ui.components.MediaBackedCard
 import com.zikz.bluvlauncher.ui.theme.onGradient
 import androidx.compose.foundation.layout.IntrinsicSize
 import com.zikz.bluvlauncher.ui.theme.LocalAccentGradient
@@ -165,12 +159,27 @@ fun LauncherScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
+            val toVersionManageScreen: () -> Unit = {
+                backStackViewModel.mainScreen.removeAndNavigateTo(
+                    remove = NestedNavKey.VersionSettings::class,
+                    screenKey = NormalNavKey.VersionsManager
+                )
+            }
+            val toVersionSettingsScreen: () -> Unit = {
+                VersionsManager.currentVersion.value?.let { version ->
+                    navigateToVersions(version)
+                }
+            }
             HomeHeroRow(
                 isVisible = isVisible,
                 onInstallClick = { backStackViewModel.navigateToDownload() },
+                onLaunchGame = onLaunchGame,
+                toVersionManageScreen = toVersionManageScreen,
+                toVersionSettingsScreen = toVersionSettingsScreen,
                 onFpsClick = {
                     performanceSettingsState = PerformanceSettingsOperation.Fps
                 },
@@ -182,18 +191,6 @@ fun LauncherScreen(
                 },
                 onInfoClick = {
                     showAboutDialog = true
-                },
-                onLaunchGame = onLaunchGame,
-                toVersionManageScreen = {
-                    backStackViewModel.mainScreen.removeAndNavigateTo(
-                        remove = NestedNavKey.VersionSettings::class,
-                        screenKey = NormalNavKey.VersionsManager
-                    )
-                },
-                toVersionSettingsScreen = {
-                    VersionsManager.currentVersion.value?.let { version ->
-                        navigateToVersions(version)
-                    }
                 }
             )
 
@@ -205,17 +202,18 @@ fun LauncherScreen(
                 }
             ) {
                 ContentMenu(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(190.dp),
                     isVisible = isVisible,
                     onHomePageEvent = onHomePageEvent,
                     onNavigateToLog = onNavigateToLog
                 )
             }
 
-            PlayBar(
+            HomeBottomRow(
                 isVisible = isVisible,
-                modifier = Modifier.fillMaxWidth(),
-                onLaunchGame = onLaunchGame,
+                onLaunchGame = onLaunchGame
             )
         }
     }
@@ -416,13 +414,17 @@ private fun LastLogCard(
     }
 }
 
+/**
+ * Minecraft version picker: shows the selected version, opens a list to switch or launch a specific
+ * version, and a settings shortcut for the selected one.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun VersionSelector(
+    modifier: Modifier = Modifier,
     onLaunchGame: (Version?) -> Unit,
     toVersionManageScreen: () -> Unit,
     toVersionSettingsScreen: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     val version by VersionsManager.currentVersion.collectAsStateWithLifecycle()
     val isRefreshing by VersionsManager.isRefreshing.collectAsStateWithLifecycle()
@@ -477,9 +479,9 @@ private fun VersionSelector(
                 modifier = Modifier.width(260.dp),
                 offset = DpOffset(
                     x = with(LocalDensity.current) { menuAnchorX.toDp() },
-                    y = with(LocalDensity.current) { (-menuAnchorHeight).toDp() } - 8.dp
+                    y = 4.dp
                 ),
-                shape = MaterialTheme.shapes.extraLarge
+                shape = MaterialTheme.shapes.medium
             ) {
                 val versions by VersionsManager.versions.collectAsStateWithLifecycle()
                 versions.forEach { version0 ->
@@ -517,81 +519,12 @@ private fun VersionSelector(
                 }
             }
         }
-}
 
-@Composable
-private fun PlayBar(
-    isVisible: Boolean,
-    onLaunchGame: (Version?) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val context = LocalContext.current
-    val yOffset by swapAnimateDpAsState(
-        targetValue = 48.dp,
-        swapIn = isVisible
-    )
-    var showMediaDialog by remember { mutableStateOf(false) }
-    val hasMedia = remember(HomeMedia.version) { HomeMedia.get(HomeMediaSlot.PANEL) != null }
-
-    Row(
-        modifier = modifier
-            .height(84.dp)
-            .offset { IntOffset(x = 0, y = yOffset.roundToPx()) },
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        //Free slot (photo / GIF / video), kept apart from the launch button
-        BackgroundCard(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight(),
-            shape = MaterialTheme.shapes.large,
-            onClick = { showMediaDialog = true }
-        ) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                HomeMediaFill(HomeMediaSlot.PANEL)
-                if (!hasMedia) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(
-                            modifier = Modifier.size(20.dp),
-                            painter = painterResource(R.drawable.ic_add),
-                            contentDescription = null,
-                            tint = LocalContentColor.current.copy(alpha = 0.7f)
-                        )
-                        Text(
-                            text = stringResource(R.string.home_media_add_hint),
-                            style = MaterialTheme.typography.labelMedium,
-                            modifier = Modifier.alpha(0.7f)
-                        )
-                    }
-                }
-            }
-        }
-
-        ScalingActionButton(
-            modifier = Modifier
-                .width(220.dp)
-                .fillMaxHeight(),
-            onClick = { onLaunchGame(null) }
-        ) {
-            MarqueeText(text = stringResource(R.string.main_launch_game))
-        }
-    }
-
-    if (showMediaDialog) {
-        HomeMediaDialog(
-            slot = HomeMediaSlot.PANEL,
-            onDismiss = { showMediaDialog = false },
-            onError = { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
-        )
-    }
 }
 
 /**
- * Top of the home page: a welcome hero with quick shortcuts (performance overlay, versions, about)
- * next to a card that jumps straight to installing a Minecraft version.
+ * Top of the home page: a welcome hero whose background can be a photo or video, next to the
+ * Minecraft version card (version picker + jump to installing a new version).
  */
 @Composable
 private fun HomeHeroRow(
@@ -605,15 +538,11 @@ private fun HomeHeroRow(
     toVersionSettingsScreen: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
     val yOffset by swapAnimateDpAsState(
         targetValue = (-32).dp,
         swapIn = isVisible
     )
     val gradient = LocalAccentGradient.current
-    var showHeroMediaDialog by remember { mutableStateOf(false) }
-    val heroHasMedia = remember(HomeMedia.version) { HomeMedia.get(HomeMediaSlot.HERO) != null }
-
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -621,95 +550,59 @@ private fun HomeHeroRow(
             .offset { IntOffset(x = 0, y = yOffset.roundToPx()) },
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        BackgroundCard(
+        MediaBackedCard(
+            setting = AllSettings.homeHeroMedia,
+            mediaName = "hero",
             modifier = Modifier
                 .weight(6f)
                 .fillMaxHeight(),
             shape = MaterialTheme.shapes.large
         ) {
-            Box(modifier = Modifier.fillMaxWidth()) {
-                //Optional photo / GIF / video behind the hero; the scrim keeps the text readable
-                Box(modifier = Modifier.matchParentSize()) {
-                    HomeMediaFill(HomeMediaSlot.HERO)
-                    if (heroHasMedia) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(
-                                    Brush.verticalGradient(
-                                        listOf(Color.Black.copy(alpha = 0.25f), Color.Black.copy(alpha = 0.55f))
-                                    )
-                                )
-                        )
-                    }
-                }
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.home_welcome),
-                        style = MaterialTheme.typography.labelMedium,
-                        modifier = Modifier.alpha(0.7f)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.home_welcome),
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.alpha(0.8f)
+                )
+                Text(
+                    text = "Minecraft Java",
+                    style = MaterialTheme.typography.headlineSmall.copy(brush = gradient.horizontal()),
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = stringResource(R.string.home_hero_tagline),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.alpha(0.85f)
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    QuickAction(
+                        modifier = Modifier.weight(1f),
+                        icon = painterResource(R.drawable.ic_video_settings),
+                        label = stringResource(R.string.game_menu_option_fps_settings),
+                        onClick = onFpsClick
                     )
-                    Text(
-                        text = "Minecraft Java",
-                        style = MaterialTheme.typography.headlineSmall.copy(brush = gradient.horizontal()),
-                        fontWeight = FontWeight.Bold
+                    QuickAction(
+                        modifier = Modifier.weight(1f),
+                        icon = painterResource(R.drawable.ic_assignment_filled),
+                        label = stringResource(R.string.page_title_version_manage),
+                        onClick = onVersionsClick
                     )
-                    Text(
-                        text = stringResource(R.string.home_hero_tagline),
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.alpha(0.75f)
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        QuickAction(
-                            modifier = Modifier.weight(1f),
-                            icon = painterResource(R.drawable.ic_video_settings),
-                            label = stringResource(R.string.game_menu_option_fps_settings),
-                            onClick = onFpsClick
-                        )
-                        QuickAction(
-                            modifier = Modifier.weight(1f),
-                            icon = painterResource(R.drawable.ic_assignment_filled),
-                            label = stringResource(R.string.page_title_version_manage),
-                            onClick = onVersionsClick
-                        )
-                        QuickAction(
-                            modifier = Modifier.weight(1f),
-                            icon = painterResource(R.drawable.ic_info_outlined),
-                            label = stringResource(R.string.about_launcher_title),
-                            onClick = onInfoClick
-                        )
-                    }
-                }
-
-                //Button to add / change the hero photo, GIF or video
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(10.dp)
-                        .size(32.dp)
-                        .clip(CircleShape)
-                        .background(Color.Black.copy(alpha = 0.4f))
-                        .clickable { showHeroMediaDialog = true },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        modifier = Modifier.size(18.dp),
-                        painter = painterResource(R.drawable.ic_image_outlined),
-                        contentDescription = stringResource(R.string.home_media_title),
-                        tint = Color.White
+                    QuickAction(
+                        modifier = Modifier.weight(1f),
+                        icon = painterResource(R.drawable.ic_info_outlined),
+                        label = stringResource(R.string.about_launcher_title),
+                        onClick = onInfoClick
                     )
                 }
             }
         }
 
-        //Minecraft version card: the selected version lives here, not in the bottom bar
         BackgroundCard(
             modifier = Modifier
                 .weight(4f)
@@ -720,35 +613,43 @@ private fun HomeHeroRow(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(14.dp),
-                verticalArrangement = Arrangement.SpaceBetween
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Column {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(gradient.diagonal()),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            modifier = Modifier.size(20.dp),
+                            painter = painterResource(R.drawable.ic_download_2_filled),
+                            contentDescription = null,
+                            tint = gradient.onGradient()
+                        )
+                    }
                     Text(
                         text = stringResource(R.string.home_release_title),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold
                     )
-                    Text(
-                        text = stringResource(R.string.home_release_text),
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.alpha(0.75f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
                 }
-                Spacer(modifier = Modifier.height(8.dp))
+
                 VersionSelector(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(MaterialTheme.shapes.large)
-                        .background(Color.White.copy(alpha = 0.06f)),
+                    modifier = Modifier.fillMaxWidth(),
                     onLaunchGame = onLaunchGame,
                     toVersionManageScreen = toVersionManageScreen,
                     toVersionSettingsScreen = toVersionSettingsScreen
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+
                 Button(
                     modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(50),
                     onClick = onInstallClick
                 ) {
                     Text(text = stringResource(R.string.home_release_install))
@@ -756,13 +657,50 @@ private fun HomeHeroRow(
             }
         }
     }
+}
 
-    if (showHeroMediaDialog) {
-        HomeMediaDialog(
-            slot = HomeMediaSlot.HERO,
-            onDismiss = { showHeroMediaDialog = false },
-            onError = { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
+/**
+ * Bottom of the home page: a free photo/video slot on the left and the big Launch button on the right.
+ */
+@Composable
+private fun HomeBottomRow(
+    isVisible: Boolean,
+    onLaunchGame: (Version?) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val yOffset by swapAnimateDpAsState(
+        targetValue = 48.dp,
+        swapIn = isVisible
+    )
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(104.dp)
+            .offset { IntOffset(x = 0, y = yOffset.roundToPx()) },
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        MediaBackedCard(
+            setting = AllSettings.homeSlotMedia,
+            mediaName = "slot",
+            modifier = Modifier
+                .weight(6f)
+                .fillMaxHeight(),
+            shape = MaterialTheme.shapes.large,
+            fillHeight = true,
+            placeholder = { MediaPlaceholder() }
         )
+
+        ScalingActionButton(
+            modifier = Modifier
+                .weight(4f)
+                .fillMaxHeight(),
+            onClick = { onLaunchGame(null) }
+        ) {
+            MarqueeText(
+                text = stringResource(R.string.main_launch_game),
+                style = MaterialTheme.typography.titleMedium
+            )
+        }
     }
 }
 
@@ -775,13 +713,13 @@ private fun QuickAction(
 ) {
     BackgroundCard(
         modifier = modifier,
-        shape = CircleShape,
+        shape = MaterialTheme.shapes.medium,
         onClick = onClick
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+                .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {

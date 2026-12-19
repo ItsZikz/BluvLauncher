@@ -352,7 +352,7 @@ private fun AboutHeroCard(
             )
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { openLink(URL_WEBSITE) }) {
+                Button(onClick = { openLink(URL_WEBSITE) }, shape = RoundedCornerShape(50)) {
                     Text(text = stringResource(R.string.about_website_title))
                 }
                 FilledTonalButton(onClick = { openLink(URL_PROJECT) }) {
@@ -392,7 +392,7 @@ private fun AboutSupportCard(
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.alpha(0.8f)
             )
-            Button(onClick = { openLink(URL_SUPPORT) }) {
+            Button(onClick = { openLink(URL_SUPPORT) }, shape = RoundedCornerShape(50)) {
                 Text(text = stringResource(R.string.about_donate))
             }
         }

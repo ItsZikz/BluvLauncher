@@ -30,6 +30,10 @@ import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
+import com.zikz.bluvlauncher.ui.components.BrandLoading
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -345,6 +349,19 @@ class MainActivity : BaseAppCompatActivity() {
                         modifier = Modifier.fillMaxSize(),
                         festivals = festivals
                     )
+
+                    //Brand loading screen (cold start only)
+                    var showIntro by remember { mutableStateOf(savedInstanceState == null) }
+                    LaunchedEffect(Unit) {
+                        delay(1300)
+                        showIntro = false
+                    }
+                    AnimatedVisibility(
+                        visible = showIntro,
+                        exit = fadeOut(tween(350))
+                    ) {
+                        BrandLoading(modifier = Modifier.fillMaxSize())
+                    }
 
                     //启动游戏操作流程
                     LaunchGameOperation(

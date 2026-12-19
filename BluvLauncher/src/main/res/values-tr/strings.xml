@@ -1590,4 +1590,16 @@
     <string name="home_release_title">Minecraft sürümleri</string>
     <string name="home_release_text">Sürümler, snapshot\'lar ve eski sürümler</string>
     <string name="home_release_install">Yükle</string>
+    <string name="settings_launcher_background_choose">Fotoğraf veya video seç</string>
+    <string name="theme_color_green">Yeşil</string>
+    <string name="theme_color_red">Kırmızı</string>
+    <string name="theme_color_yellow">Sarı</string>
+    <string name="theme_color_blue">Mavi</string>
+    <string name="theme_color_purple">Mor</string>
+    <string name="theme_color_pink">Pembe</string>
+    <string name="theme_color_white">Beyaz</string>
+    <string name="theme_color_black">Siyah</string>
+    <string name="home_media_add">Fotoğraf veya video ekle</string>
+    <string name="home_media_change">Değiştir</string>
+    <string name="home_media_remove">Kaldır</string>
 </resources>

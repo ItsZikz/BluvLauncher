@@ -1246,4 +1246,16 @@
     <string name="home_release_title">Версии Minecraft</string>
     <string name="home_release_text">Релизы, снапшоты и старые версии</string>
     <string name="home_release_install">Установить</string>
+    <string name="settings_launcher_background_choose">Выбрать фото или видео</string>
+    <string name="theme_color_green">Зелёный</string>
+    <string name="theme_color_red">Красный</string>
+    <string name="theme_color_yellow">Жёлтый</string>
+    <string name="theme_color_blue">Синий</string>
+    <string name="theme_color_purple">Фиолетовый</string>
+    <string name="theme_color_pink">Розовый</string>
+    <string name="theme_color_white">Белый</string>
+    <string name="theme_color_black">Чёрный</string>
+    <string name="home_media_add">Добавить фото или видео</string>
+    <string name="home_media_change">Изменить</string>
+    <string name="home_media_remove">Удалить</string>
 </resources>

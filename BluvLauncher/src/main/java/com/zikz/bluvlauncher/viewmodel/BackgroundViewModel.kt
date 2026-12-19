@@ -40,9 +40,6 @@ import kotlinx.coroutines.withContext
 import org.apache.commons.io.FileUtils
 import java.io.File
 
-private const val OLD_DEFAULT_WALLPAPER_SHA256 =
-    "63c55398a1fefd1db742a2266e2a2cdce80d963d23ae694bd37cc123e1ec2356"
-
 /**
  * 启动器背景管理
  */
@@ -102,11 +99,11 @@ class BackgroundViewModel: ViewModel() {
      */
     suspend fun installDefaultIfNeeded(context: Context) {
         withContext(Dispatchers.IO) {
-            if (AllSettings.defaultWallpaperInstalled.getValue()) {
-                upgradeOldDefault(context)
-                return@withContext
-            }
+            if (AllSettings.defaultWallpaperInstalled.getValue()) return@withContext
             try {
+                //Replace the previous default wallpaper (never changed by the user), or install on first run
+                val oldDefault = backgroundFile.exists() && backgroundFile.length() == 220190L
+                if (oldDefault) backgroundFile.delete()
                 if (!backgroundFile.exists()) {
                     backgroundFile.parentFile?.mkdirs()
                     context.assets.open("default_wallpaper.webp").use { input ->
@@ -114,44 +111,11 @@ class BackgroundViewModel: ViewModel() {
                     }
                 }
                 AllSettings.defaultWallpaperInstalled.save(true)
-                AllSettings.defaultWallpaperV2Applied.save(true)
             } catch (_: Exception) {
                 FileUtils.deleteQuietly(backgroundFile)
             }
             updateState()
         }
-    }
-
-    /**
-     * Replaces the previous default wallpaper with the new one, but only when the current
-     * wallpaper is still byte-identical to the old default (a user's own wallpaper is never touched).
-     */
-    private suspend fun upgradeOldDefault(context: Context) {
-        if (AllSettings.defaultWallpaperV2Applied.getValue()) return
-        try {
-            if (backgroundFile.exists() && sha256(backgroundFile) == OLD_DEFAULT_WALLPAPER_SHA256) {
-                context.assets.open("default_wallpaper.webp").use { input ->
-                    backgroundFile.outputStream().use { input.copyTo(it) }
-                }
-            }
-            AllSettings.defaultWallpaperV2Applied.save(true)
-        } catch (_: Exception) {
-            //keep the current wallpaper; try again on the next launch
-        }
-        updateState()
-    }
-
-    private fun sha256(file: File): String {
-        val digest = java.security.MessageDigest.getInstance("SHA-256")
-        file.inputStream().use { input ->
-            val buffer = ByteArray(8192)
-            while (true) {
-                val read = input.read(buffer)
-                if (read < 0) break
-                digest.update(buffer, 0, read)
-            }
-        }
-        return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
     suspend fun delete() {

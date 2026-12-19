@@ -748,4 +748,16 @@
     <string name="home_release_title">Minecraft 버전</string>
     <string name="home_release_text">릴리스, 스냅샷, 이전 버전</string>
     <string name="home_release_install">설치</string>
+    <string name="settings_launcher_background_choose">사진 또는 동영상 선택</string>
+    <string name="theme_color_green">초록</string>
+    <string name="theme_color_red">빨강</string>
+    <string name="theme_color_yellow">노랑</string>
+    <string name="theme_color_blue">파랑</string>
+    <string name="theme_color_purple">보라</string>
+    <string name="theme_color_pink">분홍</string>
+    <string name="theme_color_white">흰색</string>
+    <string name="theme_color_black">검정</string>
+    <string name="home_media_add">사진 또는 동영상 추가</string>
+    <string name="home_media_change">변경</string>
+    <string name="home_media_remove">제거</string>
 </resources>

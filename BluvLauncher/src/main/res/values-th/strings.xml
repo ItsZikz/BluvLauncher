@@ -383,4 +383,16 @@
     <string name="home_release_title">เวอร์ชัน Minecraft</string>
     <string name="home_release_text">รีลีส สแนปชอต และเวอร์ชันเก่า</string>
     <string name="home_release_install">ติดตั้ง</string>
+    <string name="settings_launcher_background_choose">เลือกรูปภาพหรือวิดีโอ</string>
+    <string name="theme_color_green">เขียว</string>
+    <string name="theme_color_red">แดง</string>
+    <string name="theme_color_yellow">เหลือง</string>
+    <string name="theme_color_blue">น้ำเงิน</string>
+    <string name="theme_color_purple">ม่วง</string>
+    <string name="theme_color_pink">ชมพู</string>
+    <string name="theme_color_white">ขาว</string>
+    <string name="theme_color_black">ดำ</string>
+    <string name="home_media_add">เพิ่มรูปภาพหรือวิดีโอ</string>
+    <string name="home_media_change">เปลี่ยน</string>
+    <string name="home_media_remove">ลบ</string>
 </resources>

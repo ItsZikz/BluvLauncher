@@ -1651,4 +1651,16 @@
     <string name="home_release_title">Phiên bản Minecraft</string>
     <string name="home_release_text">Bản phát hành, snapshot và bản cũ</string>
     <string name="home_release_install">Cài đặt</string>
+    <string name="settings_launcher_background_choose">Chọn ảnh hoặc video</string>
+    <string name="theme_color_green">Xanh lá</string>
+    <string name="theme_color_red">Đỏ</string>
+    <string name="theme_color_yellow">Vàng</string>
+    <string name="theme_color_blue">Xanh dương</string>
+    <string name="theme_color_purple">Tím</string>
+    <string name="theme_color_pink">Hồng</string>
+    <string name="theme_color_white">Trắng</string>
+    <string name="theme_color_black">Đen</string>
+    <string name="home_media_add">Thêm ảnh hoặc video</string>
+    <string name="home_media_change">Đổi</string>
+    <string name="home_media_remove">Xóa</string>
 </resources>

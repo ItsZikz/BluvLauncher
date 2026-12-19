@@ -56,20 +56,21 @@ APKs with the tag as the app version, so the update dialog appears for everyone 
 |---|---|
 | **Tuned shapes** | Plain square/rounded shapes with a radius chosen per component: tiny tags stay tight, buttons and fields are softly rounded, cards and dialogs get a calm medium radius. Paired with the Oxanium typeface. |
 | **Dark liquid-glass UI** | Translucent dark glass cards with a glowing gradient edge. No blur, so it stays smooth on weak GPUs. |
-| **Gradient everywhere** | Buttons, switches, the navigation dock and the header line all use the accent gradient. Pick a swatch (Green, Red, Yellow, Blue, Purple, Pink, White, Solid black) or build your own two-color gradient. |
+| **Gradient everywhere** | Buttons, switches, the navigation rail and the header line all use the accent gradient. Pick a swatch or build your own two-color gradient. |
 | **Flowing gradient** | The accent gradient can slowly flow across the UI. It only redraws, never recomposes, so it stays light. |
-| **Layout** | Pill-shaped header chips (brand and version, page title, current account), a short icon-only navigation dock on the left, and a home page with a hero card, a Minecraft version card, content and a play bar with a separate Launch button. |
-| **Your own media on Home** | The hero card and a free slot next to the Launch button can show your own photo, GIF or video. |
+| **Layout** | Header chips (brand and version, page title, current account), a slim icon-only navigation rail on the left, and a home page with a hero card, a Minecraft version card, content, a photo/video slot and a separate Launch button. |
+| **Your own media** | The home hero card and the bottom slot can use any photo or video you pick; the launcher wallpaper has a visible "Choose photo or video" button. |
+| **Theme swatches** | Round gradient swatches (Green, Red, Yellow, Blue, Purple, Pink, White, Black, Custom gradient) in a sideways-scrolling row. |
 | **Oxanium font** | The whole UI uses the Oxanium typeface. |
 | **Game audio recording** | Screen recording can capture the in-game sound, not just the microphone (Android 10+). |
-| **Default wallpaper** | A night-forest Minecraft-style wallpaper is installed on first launch; change or remove it any time. |
+| **Default wallpaper** | A green Minecraft-style wallpaper is installed on first launch; change or remove it any time. |
 | **Latest MobileGlues** | The newest MobileGlues release is fetched automatically at build time. |
 | **Many languages** | The launcher UI is translated into a large set of languages and follows your system language. |
 
 ## Themes and design
 
-- **Liquid glass mode** (default; Settings → Launcher): near-black translucent glass, light-catching rim, soft top sheen. No blur.
-- **Color themes**: a sideways-scrolling row of swatches: Green (default), Red, Yellow, Blue, Purple, Pink, White, Solid black and **Custom gradient** (pick any two colors). Themes from earlier versions keep working.
+- **Liquid glass mode** (default; Settings → Launcher or the header chip): near-black translucent glass, light-catching rim, soft top sheen. No blur.
+- **Color themes**: Bluv Green (default), Aurora, Ocean, Sunset, Sakura, Royal, Lava, Mono, **Custom gradient** (pick any two colors), plus the dynamic and custom-color palettes.
 - **Flowing gradient** toggle in the same page.
 - **Dark mode is the default**; light and system-follow modes remain available.
 - **Element transparency** defaults to 20% and can be adjusted in the same settings page.
