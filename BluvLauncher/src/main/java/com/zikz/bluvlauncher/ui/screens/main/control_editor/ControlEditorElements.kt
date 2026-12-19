@@ -71,6 +71,7 @@ import com.zikz.bluvlauncher.bridge.CURSOR_DISABLED
 import com.zikz.bluvlauncher.bridge.CURSOR_ENABLED
 import com.zikz.bluvlauncher.setting.AllSettings
 import com.zikz.bluvlauncher.ui.components.DualMenuSubscreen
+import com.zikz.bluvlauncher.ui.components.BluvRingIcon
 import com.zikz.bluvlauncher.ui.components.FloatingBall
 import com.zikz.bluvlauncher.ui.components.MarqueeText
 import com.zikz.bluvlauncher.ui.components.MenuListLayout
@@ -185,19 +186,7 @@ fun MenuBox(
                 .size(28.dp),
             contentAlignment = Alignment.Center
         ) {
-            Crossfade(opened) { state ->
-                Icon(
-                    modifier = Modifier.size(24.dp),
-                    painter = painterResource(
-                        if (state) {
-                            R.drawable.ic_menu_open
-                        } else {
-                            R.drawable.ic_menu
-                        }
-                    ),
-                    contentDescription = null
-                )
-            }
+            BluvRingIcon(opened = opened, size = 24.dp)
         }
     }
 }

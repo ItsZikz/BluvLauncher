@@ -55,6 +55,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zikz.bluvlauncher.R
 import com.zikz.bluvlauncher.game.recorder.RecordingState
+import com.zikz.bluvlauncher.ui.components.BluvRingIcon
 import com.zikz.bluvlauncher.ui.components.FloatingBall
 import com.zikz.bluvlauncher.ui.screens.content.elements.MemoryPreview
 
@@ -190,19 +191,7 @@ private fun GameBallContent(
             modifier = Modifier.size(28.dp),
             contentAlignment = Alignment.Center
         ) {
-            Crossfade(opened) { state ->
-                Icon(
-                    modifier = Modifier.size(24.dp),
-                    painter = painterResource(
-                        if (state) {
-                            R.drawable.ic_menu_open
-                        } else {
-                            R.drawable.ic_menu
-                        }
-                    ),
-                    contentDescription = null
-                )
-            }
+            BluvRingIcon(opened = opened, size = 24.dp)
         }
 
         AnimatedVisibility(
