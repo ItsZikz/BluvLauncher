@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -166,9 +167,13 @@ fun LauncherScreen(
             onDismissRequest = { performanceSettingsState = PerformanceSettingsOperation.None }
         )
 
+        //The page scrolls vertically so the tabs, log and side image are always fully reachable on short screens
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val bottomHeight = maxOf(260.dp, (maxHeight - 20.dp) * 0.5f)
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
@@ -203,7 +208,7 @@ fun LauncherScreen(
 
             Row(
                 modifier = Modifier
-                    .weight(1f)
+                    .height(bottomHeight)
                     .fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
@@ -249,6 +254,7 @@ fun LauncherScreen(
                         .fillMaxHeight()
                 )
             }
+        }
         }
     }
 }
@@ -663,7 +669,7 @@ private fun VersionSelector(
                         isRefreshing = isRefreshing,
                         version = version,
                         modifier = Modifier
-                            .padding(8.dp)
+                            .padding(4.dp)
                             .fillMaxWidth(),
                         swapToVersionManage = toVersionManageScreen,
                         openListMenu = { showList = true },
@@ -829,7 +835,7 @@ private fun HomeHeroRow(
                 .fillMaxHeight(),
             shape = MaterialTheme.shapes.large
         ) {
-            Box(modifier = Modifier.fillMaxWidth()) {
+            Box(modifier = Modifier.fillMaxSize()) {
                 //Optional photo / GIF / video behind the hero; the scrim keeps the text readable
                 Box(modifier = Modifier.matchParentSize()) {
                     HomeMediaFill(HomeMediaSlot.HERO)
@@ -849,7 +855,7 @@ private fun HomeHeroRow(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp),
+                        .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
@@ -937,7 +943,7 @@ private fun HomeHeroRow(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(14.dp),
+                        .padding(10.dp),
                     verticalArrangement = Arrangement.SpaceBetween
                 ) {
                     Column(modifier = Modifier.padding(end = 38.dp)) {
@@ -956,7 +962,6 @@ private fun HomeHeroRow(
                             overflow = TextOverflow.Ellipsis
                         )
                     }
-                    Spacer(modifier = Modifier.height(8.dp))
                     VersionSelector(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -966,7 +971,6 @@ private fun HomeHeroRow(
                         toVersionManageScreen = toVersionManageScreen,
                         toVersionSettingsScreen = toVersionSettingsScreen
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
                     //With a version selected the main button launches the game; otherwise it installs one
                     ScalingActionButton(
                         modifier = Modifier.fillMaxWidth(),

@@ -366,7 +366,8 @@ internal fun ContentHeader(
                 }
             }
 
-            //Page title chip
+            //Page title chip (wrapped so the account chip stays pinned to the right edge)
+            Row(modifier = Modifier.weight(1f)) {
             HeaderChip(modifier = Modifier.weight(1f, fill = false)) {
                 Box(
                     modifier = Modifier
@@ -386,8 +387,7 @@ internal fun ContentHeader(
                     }
                 }
             }
-
-            Spacer(modifier = Modifier.weight(1f))
+            }
 
             //Account chip (opens the account manager)
             HeaderChip(onClick = toAccountScreen) {
