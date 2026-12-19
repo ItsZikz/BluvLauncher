@@ -39,13 +39,13 @@ fun liquidGlassBorder(): BorderStroke? {
     val g = LocalAccentGradient.current
     //Light catches the top-left rim, the accent glows along the bottom-right edge
     return BorderStroke(
-        width = 1.dp,
+        width = 1.2.dp,
         brush = Brush.linearGradient(
             colorStops = arrayOf(
-                0.0f to Color.White.copy(alpha = 0.55f),
-                0.30f to g.start.copy(alpha = 0.28f),
-                0.65f to Color.White.copy(alpha = 0.05f),
-                1.0f to g.end.copy(alpha = 0.38f),
+                0.0f to Color.White.copy(alpha = 0.70f),
+                0.28f to g.start.copy(alpha = 0.55f),
+                0.62f to Color.White.copy(alpha = 0.08f),
+                1.0f to g.end.copy(alpha = 0.70f),
             )
         )
     )
@@ -60,10 +60,10 @@ fun Modifier.liquidSheen(): Modifier {
     return this.background(
         Brush.linearGradient(
             colorStops = arrayOf(
-                0.0f to Color.White.copy(alpha = 0.12f),
-                0.40f to g.start.copy(alpha = 0.06f),
-                0.75f to Color.Black.copy(alpha = 0.18f),
-                1.0f to g.end.copy(alpha = 0.10f),
+                0.0f to Color.White.copy(alpha = 0.10f),
+                0.35f to g.start.copy(alpha = 0.05f),
+                0.75f to Color.Black.copy(alpha = 0.22f),
+                1.0f to g.end.copy(alpha = 0.08f),
             )
         )
     )

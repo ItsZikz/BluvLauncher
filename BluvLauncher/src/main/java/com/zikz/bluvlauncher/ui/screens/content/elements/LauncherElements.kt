@@ -396,14 +396,14 @@ fun Background(
                 }
             }
             if (AllSettings.liquidGlass.state) {
-                //liquid glass: deep black scrim with a soft vertical falloff + accent gradient tint
+                //liquid glass: very light scrim (wallpaper stays sharp and visible), faint falloff at the edges + subtle accent tint
                 val accent = LocalAccentGradient.current
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(
                             Brush.verticalGradient(
-                                listOf(Color.Black.copy(alpha = 0.50f), Color.Black.copy(alpha = 0.34f), Color.Black.copy(alpha = 0.62f))
+                                listOf(Color.Black.copy(alpha = 0.22f), Color.Black.copy(alpha = 0.06f), Color.Black.copy(alpha = 0.34f))
                             )
                         )
                 )
@@ -412,7 +412,7 @@ fun Background(
                         .fillMaxSize()
                         .background(
                             Brush.linearGradient(
-                                listOf(accent.start.copy(alpha = 0.20f), Color.Transparent, accent.end.copy(alpha = 0.22f))
+                                listOf(accent.start.copy(alpha = 0.07f), Color.Transparent, accent.end.copy(alpha = 0.08f))
                             )
                         )
                 )
