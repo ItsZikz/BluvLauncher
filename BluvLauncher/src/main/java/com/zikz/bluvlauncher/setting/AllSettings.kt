@@ -446,12 +446,6 @@ object AllSettings : SettingsRegistry() {
     val animatedGradient = boolSetting("animatedGradient", true)
 
     /**
-     * Home page photo/video slots (absolute file path inside app storage, empty = none)
-     */
-    val homeHeroMedia = stringSetting("homeHeroMedia", "")
-    val homeSlotMedia = stringSetting("homeSlotMedia", "")
-
-    /**
      * Screen recording also captures internal game audio (Android 10+)
      */
     val recordGameAudio = boolSetting("recordGameAudio", true)
@@ -459,7 +453,12 @@ object AllSettings : SettingsRegistry() {
     /**
      * The default Bluv wallpaper was installed (so it is not re-installed after the user deletes it)
      */
-    val defaultWallpaperInstalled = boolSetting("defaultWallpaperInstalledV2", false)
+    val defaultWallpaperInstalled = boolSetting("defaultWallpaperInstalled", false)
+
+    /**
+     * The night-forest default wallpaper replaced the old green one (only if the user never changed it)
+     */
+    val defaultWallpaperV2Applied = boolSetting("defaultWallpaperV2Applied", false)
 
     /**
      * 启动器视频背景音量

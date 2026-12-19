@@ -32,7 +32,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -57,16 +56,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.scrollbar
 import androidx.compose.runtime.Composable
-import com.zikz.bluvlauncher.ui.components.BackgroundCard
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.border
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -128,6 +117,7 @@ import com.zikz.bluvlauncher.ui.screens.content.settings.layouts.ListSettingsCar
 import com.zikz.bluvlauncher.ui.screens.content.settings.layouts.SettingsCard
 import com.zikz.bluvlauncher.ui.screens.content.settings.layouts.SettingsCardColumn
 import com.zikz.bluvlauncher.ui.screens.content.settings.layouts.SwitchSettingsCard
+import com.zikz.bluvlauncher.ui.screens.content.settings.layouts.ThemeSwatchSettingsCard
 import com.zikz.bluvlauncher.ui.theme.ColorThemeType
 import com.zikz.bluvlauncher.ui.theme.cardColor
 import com.zikz.bluvlauncher.ui.theme.onCardColor
@@ -254,11 +244,38 @@ fun LauncherSettingsScreen(
                         updateOperation = { customColorOperation = it }
                     )
 
-                    ThemeSwatchCard(
+                    ThemeSwatchSettingsCard(
                         modifier = Modifier.fillMaxWidth(),
-                        onCustomGradient = {
-                            AllSettings.launcherColorTheme.save(ColorThemeType.CUSTOM_GRADIENT)
-                            customColorOperation = CustomColorOperation.GradientStart
+                        position = CardPosition.Top,
+                        title = stringResource(R.string.settings_launcher_color_theme_title),
+                        summary = stringResource(R.string.settings_launcher_color_theme_summary),
+                        entries = listOf(
+                            ColorThemeType.BLUV,
+                            ColorThemeType.GRADIENT_RED,
+                            ColorThemeType.GRADIENT_YELLOW,
+                            ColorThemeType.GRADIENT_BLUE,
+                            ColorThemeType.GRADIENT_PURPLE,
+                            ColorThemeType.GRADIENT_PINK,
+                            ColorThemeType.GRADIENT_WHITE,
+                            ColorThemeType.SOLID_BLACK,
+                            ColorThemeType.CUSTOM_GRADIENT,
+                        ),
+                        getLabel = { type ->
+                            when (type) {
+                                ColorThemeType.BLUV -> stringResource(R.string.theme_color_green)
+                                ColorThemeType.GRADIENT_RED -> stringResource(R.string.theme_color_red)
+                                ColorThemeType.GRADIENT_YELLOW -> stringResource(R.string.theme_color_yellow)
+                                ColorThemeType.GRADIENT_BLUE -> stringResource(R.string.theme_color_blue)
+                                ColorThemeType.GRADIENT_PURPLE -> stringResource(R.string.theme_color_purple)
+                                ColorThemeType.GRADIENT_PINK -> stringResource(R.string.theme_color_pink)
+                                ColorThemeType.GRADIENT_WHITE -> stringResource(R.string.theme_color_white)
+                                ColorThemeType.SOLID_BLACK -> stringResource(R.string.theme_color_black)
+                                ColorThemeType.CUSTOM_GRADIENT -> stringResource(R.string.theme_color_custom_gradient)
+                                else -> type.name
+                            }
+                        },
+                        onSwatchClick = { type ->
+                            if (type == ColorThemeType.CUSTOM_GRADIENT) customColorOperation = CustomColorOperation.GradientStart
                         }
                     )
 
@@ -1068,15 +1085,15 @@ private fun CustomBackground(
             )
         }
 
-        Button(
-            onClick = { filePicker.launch(Unit) },
-            shape = RoundedCornerShape(50)
-        ) {
-            Text(text = stringResource(R.string.settings_launcher_background_choose))
-        }
+        IconTextButton(
+            painter = painterResource(R.drawable.ic_photo_library_outlined),
+            text = stringResource(R.string.settings_launcher_background_choose),
+            shape = androidx.compose.foundation.shape.CircleShape,
+            onClick = { filePicker.launch(Unit) }
+        )
 
         AnimatedVisibility(
-            modifier = Modifier.padding(horizontal = 16.dp),
+            modifier = Modifier.padding(end = 16.dp),
             visible = backgroundViewModel.isValid
         ) {
             IconTextButton(
@@ -1118,173 +1135,5 @@ private fun BackgroundOperation(
                 changeOperation(BackgroundOperation.None)
             }
         }
-    }
-}
-
-private data class ThemeSwatch(
-    val type: ColorThemeType,
-    val labelRes: Int,
-    val colors: List<Color>
-)
-
-private val themeSwatches = listOf(
-    ThemeSwatch(ColorThemeType.BLUV, R.string.theme_color_green, listOf(Color(0xFF35D477), Color(0xFF14B8A6))),
-    ThemeSwatch(ColorThemeType.RED, R.string.theme_color_red, listOf(Color(0xFFFF6B6B), Color(0xFFE11D48))),
-    ThemeSwatch(ColorThemeType.YELLOW, R.string.theme_color_yellow, listOf(Color(0xFFFDE047), Color(0xFFF59E0B))),
-    ThemeSwatch(ColorThemeType.BLUE, R.string.theme_color_blue, listOf(Color(0xFF60A5FA), Color(0xFF2563EB))),
-    ThemeSwatch(ColorThemeType.PURPLE, R.string.theme_color_purple, listOf(Color(0xFFC084FC), Color(0xFF7C3AED))),
-    ThemeSwatch(ColorThemeType.PINK, R.string.theme_color_pink, listOf(Color(0xFFF9A8D4), Color(0xFFEC4899))),
-    ThemeSwatch(ColorThemeType.WHITE, R.string.theme_color_white, listOf(Color(0xFFFFFFFF), Color(0xFFCBD5E1))),
-    ThemeSwatch(ColorThemeType.BLACK, R.string.theme_color_black, listOf(Color(0xFF0A0A0A), Color(0xFF0A0A0A))),
-)
-
-/**
- * Theme picker: a sideways-scrolling row of round gradient swatches. Edge fades and arrows show
- * when there is more to scroll, so the row never has to be squeezed onto one screen.
- */
-@Composable
-private fun ThemeSwatchCard(
-    onCustomGradient: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val selected = AllSettings.launcherColorTheme.state
-    val scroll = rememberScrollState()
-    val custom = AllSettings.customGradientStart.state to AllSettings.customGradientEnd.state
-
-    BackgroundCard(
-        modifier = modifier,
-        shape = RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp, bottomStart = 4.dp, bottomEnd = 4.dp)
-    ) {
-        Column(
-            modifier = Modifier.padding(vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            TitleAndSummary(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                title = stringResource(R.string.settings_launcher_color_theme_title),
-                summary = stringResource(R.string.settings_launcher_color_theme_summary)
-            )
-
-            Box {
-                Row(
-                    modifier = Modifier
-                        .horizontalScroll(scroll)
-                        .padding(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    themeSwatches.forEach { swatch ->
-                        SwatchItem(
-                            brush = Brush.linearGradient(swatch.colors),
-                            label = stringResource(swatch.labelRes),
-                            selected = selected == swatch.type,
-                            checkTint = if (swatch.type == ColorThemeType.BLACK) Color.White else Color(0xFF04120A),
-                            onClick = { AllSettings.launcherColorTheme.save(swatch.type) }
-                        )
-                    }
-                    SwatchItem(
-                        brush = if (selected == ColorThemeType.CUSTOM_GRADIENT) {
-                            Brush.linearGradient(listOf(Color(custom.first), Color(custom.second)))
-                        } else {
-                            Brush.sweepGradient(
-                                listOf(Color.Red, Color.Yellow, Color.Green, Color.Cyan, Color.Blue, Color.Magenta, Color.Red)
-                            )
-                        },
-                        label = stringResource(R.string.theme_color_custom_gradient),
-                        selected = selected == ColorThemeType.CUSTOM_GRADIENT,
-                        checkTint = Color.White,
-                        icon = R.drawable.ic_add,
-                        onClick = onCustomGradient
-                    )
-                }
-
-                //Scroll hints
-                if (scroll.canScrollForward) {
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.CenterEnd)
-                            .fillMaxHeight()
-                            .width(44.dp)
-                            .background(Brush.horizontalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f)))),
-                        contentAlignment = Alignment.CenterEnd
-                    ) {
-                        Icon(
-                            modifier = Modifier
-                                .padding(end = 6.dp)
-                                .size(22.dp),
-                            painter = painterResource(R.drawable.ic_arrow_right_rounded),
-                            contentDescription = null
-                        )
-                    }
-                }
-                if (scroll.canScrollBackward) {
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.CenterStart)
-                            .fillMaxHeight()
-                            .width(44.dp)
-                            .background(Brush.horizontalGradient(listOf(Color.Black.copy(alpha = 0.55f), Color.Transparent))),
-                        contentAlignment = Alignment.CenterStart
-                    ) {
-                        Icon(
-                            modifier = Modifier
-                                .padding(start = 6.dp)
-                                .size(22.dp)
-                                .graphicsLayer { rotationZ = 180f },
-                            painter = painterResource(R.drawable.ic_arrow_right_rounded),
-                            contentDescription = null
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SwatchItem(
-    brush: Brush,
-    label: String,
-    selected: Boolean,
-    checkTint: Color,
-    onClick: () -> Unit,
-    icon: Int = R.drawable.ic_check
-) {
-    Column(
-        modifier = Modifier
-            .width(64.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick)
-            .padding(vertical = 4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(48.dp)
-                .clip(CircleShape)
-                .background(brush)
-                .border(
-                    width = if (selected) 2.5.dp else 1.dp,
-                    color = if (selected) Color.White else Color.White.copy(alpha = 0.28f),
-                    shape = CircleShape
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            if (selected || icon != R.drawable.ic_check) {
-                Icon(
-                    modifier = Modifier.size(22.dp),
-                    painter = painterResource(icon),
-                    contentDescription = null,
-                    tint = checkTint
-                )
-            }
-        }
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
-        )
     }
 }

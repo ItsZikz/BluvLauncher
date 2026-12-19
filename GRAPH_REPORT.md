@@ -13,8 +13,8 @@ Short map kept for faster future edits. Update it only when structure changes.
 
 ## Layout
 - `screens/main/MainScreen.kt`  Row[`SideDock`, Column[`ContentHeader` (chips), gradient line, NavigationUI + TaskMenu]]
-- `screens/main/SideDock.kt`    dock + header composables
-- `screens/content/LauncherScreen.kt` home: HomeHeroRow (hero + version card), ContentMenu (changelog/log/custom page), HomeBottomRow (media slot + launch)
+- `screens/main/SideDock.kt`    icon-only dock + header chips (brand, back, title, account chip)
+- `screens/content/LauncherScreen.kt` home: HomeHeroRow (hero w/ media + version card), ContentMenu (changelog/log/custom page), PlayBar (media slot + standalone Launch)
 - `screens/content/settings/*`  settings pages (cards use shapes from `layouts/_SettingsCard.kt`)
 - `screens/game/*`              in-game UI; `game/elements/GameBall.kt` = FPS/RAM HUD
 
@@ -22,5 +22,6 @@ Short map kept for faster future edits. Update it only when structure changes.
 - `viewmodel/LauncherUpgradeViewModel.kt` update check (GitHub releases, `vX.Y.Z` tags)
 - `game/recorder/*`             screen + game-audio recorder
 - Removed on purpose: statistics screens, crash analyzer (backup of the latter is not part of the repo).
-
-- `components/MediaBackedCard.kt` photo/video card; `components/BrandLoading.kt` start-up screen
+- `screens/content/elements/HomeMedia.kt`  per-slot (hero/panel) photo/GIF/video store + picker dialog + `HomeMediaFill`
+- `screens/content/settings/layouts/ThemeSwatchCard.kt`  horizontally scrolling round color swatches
+- `screens/splash/BrandTitle.kt`  animated "Bluv Launcher" title (splash)

@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 /**
  * Bluv shape tokens. Plain rounded rectangles, with each size step tuned for its job:
  * tiny tags and bars stay nearly square, buttons and fields are softly rounded,
- * cards and dialogs get a calm medium radius. Nothing is a pill, nothing is cut.
+ * cards and dialogs get a calm medium radius. Primary buttons are pills ([BluvButtonShape]).
  */
 val BluvShapes = Shapes(
     extraSmall = RoundedCornerShape(5.dp),   // tags, tiny bars, tooltips
@@ -37,4 +37,4 @@ val BluvShapes = Shapes(
 )
 
 /** Default shape of buttons, switches and selection indicators. */
-val BluvButtonShape = RoundedCornerShape(10.dp)
+val BluvButtonShape = RoundedCornerShape(50)

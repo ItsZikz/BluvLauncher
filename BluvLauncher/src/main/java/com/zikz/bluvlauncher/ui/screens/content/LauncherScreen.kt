@@ -18,6 +18,19 @@
 
 package com.zikz.bluvlauncher.ui.screens.content
 
+import android.widget.Toast
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.ui.platform.LocalContext
+import com.zikz.bluvlauncher.ui.screens.content.elements.HomeMedia
+import com.zikz.bluvlauncher.ui.screens.content.elements.HomeMediaDialog
+import com.zikz.bluvlauncher.ui.screens.content.elements.HomeMediaFill
+import com.zikz.bluvlauncher.ui.screens.content.elements.HomeMediaSlot
+import androidx.annotation.StringRes
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.combinedClickable
@@ -27,9 +40,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import com.zikz.bluvlauncher.setting.AllSettings
-import com.zikz.bluvlauncher.ui.components.MediaPlaceholder
-import com.zikz.bluvlauncher.ui.components.MediaBackedCard
 import com.zikz.bluvlauncher.ui.theme.onGradient
 import androidx.compose.foundation.layout.IntrinsicSize
 import com.zikz.bluvlauncher.ui.theme.LocalAccentGradient
@@ -159,27 +169,12 @@ fun LauncherScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            val toVersionManageScreen: () -> Unit = {
-                backStackViewModel.mainScreen.removeAndNavigateTo(
-                    remove = NestedNavKey.VersionSettings::class,
-                    screenKey = NormalNavKey.VersionsManager
-                )
-            }
-            val toVersionSettingsScreen: () -> Unit = {
-                VersionsManager.currentVersion.value?.let { version ->
-                    navigateToVersions(version)
-                }
-            }
             HomeHeroRow(
                 isVisible = isVisible,
                 onInstallClick = { backStackViewModel.navigateToDownload() },
-                onLaunchGame = onLaunchGame,
-                toVersionManageScreen = toVersionManageScreen,
-                toVersionSettingsScreen = toVersionSettingsScreen,
                 onFpsClick = {
                     performanceSettingsState = PerformanceSettingsOperation.Fps
                 },
@@ -191,30 +186,69 @@ fun LauncherScreen(
                 },
                 onInfoClick = {
                     showAboutDialog = true
-                }
-            )
-
-            CompositionLocalProvider(
-                LocalUriHandler provides object : UriHandler {
-                    override fun openUri(uri: String) {
-                        onOpenLink(uri)
+                },
+                onLaunchGame = onLaunchGame,
+                toVersionManageScreen = {
+                    backStackViewModel.mainScreen.removeAndNavigateTo(
+                        remove = NestedNavKey.VersionSettings::class,
+                        screenKey = NormalNavKey.VersionsManager
+                    )
+                },
+                toVersionSettingsScreen = {
+                    VersionsManager.currentVersion.value?.let { version ->
+                        navigateToVersions(version)
                     }
                 }
+            )
+
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                ContentMenu(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(190.dp),
+                CompositionLocalProvider(
+                    LocalUriHandler provides object : UriHandler {
+                        override fun openUri(uri: String) {
+                            onOpenLink(uri)
+                        }
+                    }
+                ) {
+                    ContentMenu(
+                        modifier = Modifier.weight(1f),
+                        isVisible = isVisible,
+                        onHomePageEvent = onHomePageEvent,
+                        onNavigateToLog = onNavigateToLog,
+                        onOpenSearch = { tab ->
+                            backStackViewModel.navigateToDownload(
+                                when (tab) {
+                                    HomeTab.MOD -> backStackViewModel.downloadModScreen
+                                    HomeTab.SHADER -> backStackViewModel.downloadShadersScreen
+                                    HomeTab.RESOURCEPACK -> backStackViewModel.downloadResourcePackScreen
+                                    else -> null
+                                }
+                            )
+                        },
+                        onOpenVersionPage = { page ->
+                            VersionsManager.currentVersion.value?.let { version ->
+                                val key = NestedNavKey.VersionSettings(version)
+                                key.clearWith(page)
+                                backStackViewModel.mainScreen.removeAndNavigateTo(
+                                    remove = NestedNavKey.VersionSettings::class,
+                                    screenKey = key
+                                )
+                            }
+                        }
+                    )
+                }
+
+                HomeMediaPanel(
                     isVisible = isVisible,
-                    onHomePageEvent = onHomePageEvent,
-                    onNavigateToLog = onNavigateToLog
+                    modifier = Modifier
+                        .width(112.dp)
+                        .fillMaxHeight()
                 )
             }
-
-            HomeBottomRow(
-                isVisible = isVisible,
-                onLaunchGame = onLaunchGame
-            )
         }
     }
 }
@@ -225,6 +259,8 @@ private fun ContentMenu(
     isVisible: Boolean,
     onHomePageEvent: (MarkdownBlock.Button.Event) -> Unit,
     onNavigateToLog: (String) -> Unit,
+    onOpenSearch: (HomeTab) -> Unit,
+    onOpenVersionPage: (TitledNavKey) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val yOffset by swapAnimateDpAsState(
@@ -268,10 +304,12 @@ private fun ContentMenu(
             }
         }
 
-        // Beranda: changelog + log terakhir mengisi sisa ruang
-        HomeGrid(
+        // Home tabs (changelog, latest log, mods, shaders, resource packs) fill the remaining space
+        HomeTabs(
             modifier = Modifier.weight(1f),
-            onNavigateToLog = onNavigateToLog
+            onNavigateToLog = onNavigateToLog,
+            onOpenSearch = onOpenSearch,
+            onOpenVersionPage = onOpenVersionPage
         )
 
         // Home page content below (only shown when configured)
@@ -314,23 +352,203 @@ private fun ContentMenu(
 
 private const val CHANGELOGS_URL = "https://raw.githubusercontent.com/ItsZikz/BluvLauncher/refs/heads/main/CHANGELOGS_UPDATE.md"
 private const val CHANGELOGS_UPDATE_TR = "https://raw.githubusercontent.com/ItsZikz/BluvLauncher/refs/heads/main/CHANGELOGS_UPDATE_TR.md"
+private const val CHANGELOGS_UPDATE_ID = "https://raw.githubusercontent.com/ItsZikz/BluvLauncher/refs/heads/main/CHANGELOGS_UPDATE_ID.md"
+
+private enum class HomeTab(@StringRes val titleRes: Int) {
+    CHANGELOG(R.string.home_tab_changelog),
+    LOG(R.string.home_tab_log),
+    MOD(R.string.home_tab_mod),
+    SHADER(R.string.home_tab_shader),
+    RESOURCEPACK(R.string.home_tab_resourcepack)
+}
 
 @Composable
-private fun HomeGrid(
-    modifier: Modifier = Modifier,
+private fun HomeTabs(
     onNavigateToLog: (String) -> Unit,
+    onOpenSearch: (HomeTab) -> Unit,
+    onOpenVersionPage: (TitledNavKey) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Row(
+    var tab by rememberSaveable { mutableStateOf(HomeTab.CHANGELOG) }
+    val currentVersion by VersionsManager.currentVersion.collectAsStateWithLifecycle()
+
+    Column(
         modifier = modifier.fillMaxSize(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        ChangelogCard(
-            modifier = Modifier.weight(3f).fillMaxHeight()
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            HomeTab.entries.forEach { entry ->
+                HomeTabChip(
+                    label = stringResource(entry.titleRes),
+                    selected = tab == entry,
+                    onClick = { tab = entry }
+                )
+            }
+        }
+
+        Box(modifier = Modifier
+            .weight(1f)
+            .fillMaxWidth()
+        ) {
+            when (tab) {
+                HomeTab.CHANGELOG -> ChangelogCard(modifier = Modifier.fillMaxSize())
+                HomeTab.LOG -> LastLogCard(
+                    modifier = Modifier.fillMaxSize(),
+                    onNavigateToLog = onNavigateToLog
+                )
+                HomeTab.MOD -> ResourceTabCard(
+                    modifier = Modifier.fillMaxSize(),
+                    icon = painterResource(R.drawable.ic_extension_outlined),
+                    title = stringResource(R.string.mods_manage),
+                    summary = stringResource(R.string.home_tab_mod_summary),
+                    manageEnabled = currentVersion != null,
+                    onExplore = { onOpenSearch(HomeTab.MOD) },
+                    onManage = { onOpenVersionPage(NormalNavKey.Versions.ModsManager) }
+                )
+                HomeTab.SHADER -> ResourceTabCard(
+                    modifier = Modifier.fillMaxSize(),
+                    icon = painterResource(R.drawable.ic_image_outlined),
+                    title = stringResource(R.string.shader_pack_manage),
+                    summary = stringResource(R.string.home_tab_shader_summary),
+                    manageEnabled = currentVersion != null,
+                    onExplore = { onOpenSearch(HomeTab.SHADER) },
+                    onManage = { onOpenVersionPage(NormalNavKey.Versions.ShadersManager) }
+                )
+                HomeTab.RESOURCEPACK -> ResourceTabCard(
+                    modifier = Modifier.fillMaxSize(),
+                    icon = painterResource(R.drawable.ic_folder_zip_outlined),
+                    title = stringResource(R.string.resource_pack_manage),
+                    summary = stringResource(R.string.home_tab_resourcepack_summary),
+                    manageEnabled = currentVersion != null,
+                    onExplore = { onOpenSearch(HomeTab.RESOURCEPACK) },
+                    onManage = { onOpenVersionPage(NormalNavKey.Versions.ResourcePackManager) }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeTabChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val gradient = LocalAccentGradient.current
+    val onAccent = if (gradient.start.luminance() > 0.6f) Color.Black else Color.White
+    Box(
+        modifier = Modifier
+            .clip(CircleShape)
+            .background(
+                if (selected) Brush.horizontalGradient(listOf(gradient.start, gradient.end))
+                else Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.08f)))
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 7.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            color = if (selected) onAccent else LocalContentColor.current,
+            maxLines = 1
         )
-        LastLogCard(
-            modifier = Modifier.weight(2f).fillMaxHeight(),
-            onNavigateToLog = onNavigateToLog
-        )
+    }
+}
+
+@Composable
+private fun ResourceTabCard(
+    icon: Painter,
+    title: String,
+    summary: String,
+    manageEnabled: Boolean,
+    onExplore: () -> Unit,
+    onManage: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val gradient = LocalAccentGradient.current
+    val onAccent = if (gradient.start.luminance() > 0.6f) Color.Black else Color.White
+    BackgroundCard(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.extraLarge
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(MaterialTheme.shapes.large)
+                    .background(Brush.linearGradient(listOf(gradient.start, gradient.end))),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    modifier = Modifier.size(26.dp),
+                    painter = icon,
+                    contentDescription = null,
+                    tint = onAccent
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = summary,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.alpha(0.75f),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (!manageEnabled) {
+                    Text(
+                        text = stringResource(R.string.home_tab_no_version),
+                        style = MaterialTheme.typography.labelSmall,
+                        modifier = Modifier.alpha(0.6f),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+            Column(
+                modifier = Modifier.width(112.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                ScalingActionButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = onExplore,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                ) {
+                    Text(text = stringResource(R.string.home_tab_explore), maxLines = 1)
+                }
+                ScalingActionButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = onManage,
+                    enabled = manageEnabled,
+                    colors = ButtonDefaults.filledTonalButtonColors(),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                ) {
+                    Text(text = stringResource(R.string.home_tab_manage), maxLines = 1)
+                }
+            }
+        }
     }
 }
 
@@ -414,17 +632,13 @@ private fun LastLogCard(
     }
 }
 
-/**
- * Minecraft version picker: shows the selected version, opens a list to switch or launch a specific
- * version, and a settings shortcut for the selected one.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun VersionSelector(
-    modifier: Modifier = Modifier,
     onLaunchGame: (Version?) -> Unit,
     toVersionManageScreen: () -> Unit,
     toVersionSettingsScreen: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val version by VersionsManager.currentVersion.collectAsStateWithLifecycle()
     val isRefreshing by VersionsManager.isRefreshing.collectAsStateWithLifecycle()
@@ -479,9 +693,9 @@ private fun VersionSelector(
                 modifier = Modifier.width(260.dp),
                 offset = DpOffset(
                     x = with(LocalDensity.current) { menuAnchorX.toDp() },
-                    y = 4.dp
+                    y = with(LocalDensity.current) { (-menuAnchorHeight).toDp() } - 8.dp
                 ),
-                shape = MaterialTheme.shapes.medium
+                shape = MaterialTheme.shapes.extraLarge
             ) {
                 val versions by VersionsManager.versions.collectAsStateWithLifecycle()
                 versions.forEach { version0 ->
@@ -519,12 +733,64 @@ private fun VersionSelector(
                 }
             }
         }
+}
 
+@Composable
+private fun HomeMediaPanel(
+    isVisible: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val yOffset by swapAnimateDpAsState(
+        targetValue = (-40).dp,
+        swapIn = isVisible
+    )
+    var showMediaDialog by remember { mutableStateOf(false) }
+    val hasMedia = remember(HomeMedia.version) { HomeMedia.get(HomeMediaSlot.PANEL) != null }
+
+    //Free slot (photo / GIF / video)
+    BackgroundCard(
+        modifier = modifier.offset { IntOffset(x = 0, y = yOffset.roundToPx()) },
+        shape = MaterialTheme.shapes.extraLarge,
+        onClick = { showMediaDialog = true }
+    ) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            HomeMediaFill(HomeMediaSlot.PANEL)
+            if (!hasMedia) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.padding(8.dp)
+                ) {
+                    Icon(
+                        modifier = Modifier.size(22.dp),
+                        painter = painterResource(R.drawable.ic_add),
+                        contentDescription = null,
+                        tint = LocalContentColor.current.copy(alpha = 0.7f)
+                    )
+                    Text(
+                        text = stringResource(R.string.home_media_add_hint),
+                        style = MaterialTheme.typography.labelSmall,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.alpha(0.7f)
+                    )
+                }
+            }
+        }
+    }
+
+    if (showMediaDialog) {
+        HomeMediaDialog(
+            slot = HomeMediaSlot.PANEL,
+            onDismiss = { showMediaDialog = false },
+            onError = { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
+        )
+    }
 }
 
 /**
- * Top of the home page: a welcome hero whose background can be a photo or video, next to the
- * Minecraft version card (version picker + jump to installing a new version).
+ * Top of the home page: a welcome hero with quick shortcuts (performance overlay, versions, about)
+ * next to a card that jumps straight to installing a Minecraft version.
  */
 @Composable
 private fun HomeHeroRow(
@@ -538,11 +804,18 @@ private fun HomeHeroRow(
     toVersionSettingsScreen: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val yOffset by swapAnimateDpAsState(
         targetValue = (-32).dp,
         swapIn = isVisible
     )
     val gradient = LocalAccentGradient.current
+    var showHeroMediaDialog by remember { mutableStateOf(false) }
+    val heroHasMedia = remember(HomeMedia.version) { HomeMedia.get(HomeMediaSlot.HERO) != null }
+    var showVersionMediaDialog by remember { mutableStateOf(false) }
+    val versionHasMedia = remember(HomeMedia.version) { HomeMedia.get(HomeMediaSlot.VERSION) != null }
+    val currentVersion by VersionsManager.currentVersion.collectAsStateWithLifecycle()
+
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -550,157 +823,199 @@ private fun HomeHeroRow(
             .offset { IntOffset(x = 0, y = yOffset.roundToPx()) },
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        MediaBackedCard(
-            setting = AllSettings.homeHeroMedia,
-            mediaName = "hero",
+        BackgroundCard(
             modifier = Modifier
                 .weight(6f)
                 .fillMaxHeight(),
             shape = MaterialTheme.shapes.large
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.home_welcome),
-                    style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.alpha(0.8f)
-                )
-                Text(
-                    text = "Minecraft Java",
-                    style = MaterialTheme.typography.headlineSmall.copy(brush = gradient.horizontal()),
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = stringResource(R.string.home_hero_tagline),
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.alpha(0.85f)
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    QuickAction(
-                        modifier = Modifier.weight(1f),
-                        icon = painterResource(R.drawable.ic_video_settings),
-                        label = stringResource(R.string.game_menu_option_fps_settings),
-                        onClick = onFpsClick
+            Box(modifier = Modifier.fillMaxWidth()) {
+                //Optional photo / GIF / video behind the hero; the scrim keeps the text readable
+                Box(modifier = Modifier.matchParentSize()) {
+                    HomeMediaFill(HomeMediaSlot.HERO)
+                    if (heroHasMedia) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(
+                                    Brush.verticalGradient(
+                                        listOf(Color.Black.copy(alpha = 0.25f), Color.Black.copy(alpha = 0.55f))
+                                    )
+                                )
+                        )
+                    }
+                }
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.home_welcome),
+                        style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.alpha(0.7f)
                     )
-                    QuickAction(
-                        modifier = Modifier.weight(1f),
-                        icon = painterResource(R.drawable.ic_assignment_filled),
-                        label = stringResource(R.string.page_title_version_manage),
-                        onClick = onVersionsClick
+                    Text(
+                        text = "Minecraft Java",
+                        style = MaterialTheme.typography.headlineSmall.copy(brush = gradient.horizontal()),
+                        fontWeight = FontWeight.Bold
                     )
-                    QuickAction(
-                        modifier = Modifier.weight(1f),
-                        icon = painterResource(R.drawable.ic_info_outlined),
-                        label = stringResource(R.string.about_launcher_title),
-                        onClick = onInfoClick
+                    Text(
+                        text = stringResource(R.string.home_hero_tagline),
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.alpha(0.75f)
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        QuickAction(
+                            modifier = Modifier.weight(1f),
+                            icon = painterResource(R.drawable.ic_video_settings),
+                            label = stringResource(R.string.game_menu_option_fps_settings),
+                            onClick = onFpsClick
+                        )
+                        QuickAction(
+                            modifier = Modifier.weight(1f),
+                            icon = painterResource(R.drawable.ic_assignment_filled),
+                            label = stringResource(R.string.page_title_version_manage),
+                            onClick = onVersionsClick
+                        )
+                        QuickAction(
+                            modifier = Modifier.weight(1f),
+                            icon = painterResource(R.drawable.ic_info_outlined),
+                            label = stringResource(R.string.about_launcher_title),
+                            onClick = onInfoClick
+                        )
+                    }
+                }
+
+                //Button to add / change the hero photo, GIF or video
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(10.dp)
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(Color.Black.copy(alpha = 0.4f))
+                        .clickable { showHeroMediaDialog = true },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        modifier = Modifier.size(18.dp),
+                        painter = painterResource(R.drawable.ic_image_outlined),
+                        contentDescription = stringResource(R.string.home_media_title),
+                        tint = Color.White
                     )
                 }
             }
         }
 
+        //Minecraft version card: the selected version, Launch/Install and an optional photo/GIF/video
         BackgroundCard(
             modifier = Modifier
                 .weight(4f)
                 .fillMaxHeight(),
             shape = MaterialTheme.shapes.large
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(gradient.diagonal()),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            modifier = Modifier.size(20.dp),
-                            painter = painterResource(R.drawable.ic_download_2_filled),
-                            contentDescription = null,
-                            tint = gradient.onGradient()
+            Box(modifier = Modifier.fillMaxSize()) {
+                Box(modifier = Modifier.matchParentSize()) {
+                    HomeMediaFill(HomeMediaSlot.VERSION)
+                    if (versionHasMedia) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(
+                                    Brush.verticalGradient(
+                                        listOf(Color.Black.copy(alpha = 0.25f), Color.Black.copy(alpha = 0.55f))
+                                    )
+                                )
                         )
                     }
-                    Text(
-                        text = stringResource(R.string.home_release_title),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
-                    )
                 }
 
-                VersionSelector(
-                    modifier = Modifier.fillMaxWidth(),
-                    onLaunchGame = onLaunchGame,
-                    toVersionManageScreen = toVersionManageScreen,
-                    toVersionSettingsScreen = toVersionSettingsScreen
-                )
-
-                Button(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(50),
-                    onClick = onInstallClick
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(text = stringResource(R.string.home_release_install))
+                    Column(modifier = Modifier.padding(end = 38.dp)) {
+                        Text(
+                            text = stringResource(R.string.home_release_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = stringResource(R.string.home_release_text),
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.alpha(0.75f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    VersionSelector(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(MaterialTheme.shapes.large)
+                            .background(Color.Black.copy(alpha = 0.28f)),
+                        onLaunchGame = onLaunchGame,
+                        toVersionManageScreen = toVersionManageScreen,
+                        toVersionSettingsScreen = toVersionSettingsScreen
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    //With a version selected the main button launches the game; otherwise it installs one
+                    ScalingActionButton(
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = {
+                            if (currentVersion != null) onLaunchGame(null) else onInstallClick()
+                        }
+                    ) {
+                        MarqueeText(
+                            text = stringResource(
+                                if (currentVersion != null) R.string.main_launch_game else R.string.home_release_install
+                            )
+                        )
+                    }
+                }
+
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(10.dp)
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(Color.Black.copy(alpha = 0.4f))
+                        .clickable { showVersionMediaDialog = true },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        modifier = Modifier.size(18.dp),
+                        painter = painterResource(R.drawable.ic_image_outlined),
+                        contentDescription = stringResource(R.string.home_media_title),
+                        tint = Color.White
+                    )
                 }
             }
         }
     }
-}
 
-/**
- * Bottom of the home page: a free photo/video slot on the left and the big Launch button on the right.
- */
-@Composable
-private fun HomeBottomRow(
-    isVisible: Boolean,
-    onLaunchGame: (Version?) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val yOffset by swapAnimateDpAsState(
-        targetValue = 48.dp,
-        swapIn = isVisible
-    )
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(104.dp)
-            .offset { IntOffset(x = 0, y = yOffset.roundToPx()) },
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        MediaBackedCard(
-            setting = AllSettings.homeSlotMedia,
-            mediaName = "slot",
-            modifier = Modifier
-                .weight(6f)
-                .fillMaxHeight(),
-            shape = MaterialTheme.shapes.large,
-            fillHeight = true,
-            placeholder = { MediaPlaceholder() }
+    if (showHeroMediaDialog) {
+        HomeMediaDialog(
+            slot = HomeMediaSlot.HERO,
+            onDismiss = { showHeroMediaDialog = false },
+            onError = { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
         )
-
-        ScalingActionButton(
-            modifier = Modifier
-                .weight(4f)
-                .fillMaxHeight(),
-            onClick = { onLaunchGame(null) }
-        ) {
-            MarqueeText(
-                text = stringResource(R.string.main_launch_game),
-                style = MaterialTheme.typography.titleMedium
-            )
-        }
+    }
+    if (showVersionMediaDialog) {
+        HomeMediaDialog(
+            slot = HomeMediaSlot.VERSION,
+            onDismiss = { showVersionMediaDialog = false },
+            onError = { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
+        )
     }
 }
 
@@ -713,13 +1028,13 @@ private fun QuickAction(
 ) {
     BackgroundCard(
         modifier = modifier,
-        shape = MaterialTheme.shapes.medium,
+        shape = CircleShape,
         onClick = onClick
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
+                .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
@@ -820,17 +1135,25 @@ private fun ChangelogCard(
     var isLoading by remember { mutableStateOf(true) }
     var showDialog by remember { mutableStateOf(false) }
 
-    val isTurkey = LocalConfiguration.current.locales[0].language == "tr"
-    val changelogUrl = if (isTurkey) CHANGELOGS_UPDATE_TR else CHANGELOGS_URL
+    //"in" is the legacy code Android still reports for Indonesian on some versions
+    val language = LocalConfiguration.current.locales[0].language
+    val localizedUrl = when (language) {
+        "tr" -> CHANGELOGS_UPDATE_TR
+        "in", "id" -> CHANGELOGS_UPDATE_ID
+        else -> CHANGELOGS_URL
+    }
 
-    LaunchedEffect(Unit) {
-        try {
-            val text = withContext(Dispatchers.IO) {
-                java.net.URL(changelogUrl).readText()
+    LaunchedEffect(localizedUrl) {
+        isLoading = true
+        //the localized file is tried first; the default (English) file is the fallback
+        content = withContext(Dispatchers.IO) {
+            listOf(localizedUrl, CHANGELOGS_URL).distinct().firstNotNullOfOrNull { url ->
+                try {
+                    java.net.URL(url).readText().takeIf { it.isNotBlank() }
+                } catch (_: Exception) {
+                    null
+                }
             }
-            content = text
-        } catch (_: Exception) {
-            content = null
         }
         isLoading = false
     }

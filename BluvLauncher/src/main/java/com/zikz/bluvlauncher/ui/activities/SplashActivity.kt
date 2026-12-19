@@ -87,8 +87,8 @@ class SplashActivity : BaseAppCompatActivity() {
             BluvLauncherTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = backgroundColor(),
-                    contentColor = onBackgroundColor()
+                    color = androidx.compose.ui.graphics.Color.Black,
+                    contentColor = androidx.compose.ui.graphics.Color.White
                 ) {
                     SplashScreen(
                         startAllTask = { startAllTask() },

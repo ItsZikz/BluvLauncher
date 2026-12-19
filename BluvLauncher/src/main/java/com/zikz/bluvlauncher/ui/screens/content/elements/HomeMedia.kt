@@ -21,18 +21,30 @@ package com.zikz.bluvlauncher.ui.screens.content.elements
 import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.unit.dp
+import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -49,12 +61,30 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import kotlin.math.roundToInt
 
 /** Home page slots that can hold a user photo / GIF / video. */
 enum class HomeMediaSlot(val key: String) {
     HERO("hero"),
+    VERSION("version"),
     PANEL("panel")
 }
+
+/** How the media is fitted into its slot. */
+enum class HomeMediaScale(val key: String) {
+    /** Fills the slot and crops the overflow (no distortion, no empty margins). */
+    FILL("fill"),
+    /** Shows the whole picture, possibly with empty margins. */
+    FIT("fit"),
+    /** Stretches the picture to exactly the slot's shape (may distort). */
+    STRETCH("stretch")
+}
+
+/** Per-slot display settings. [opacity] is 0.1..1. */
+data class HomeMediaConfig(
+    val opacity: Float = 1f,
+    val scale: HomeMediaScale = HomeMediaScale.FILL
+)
 
 /**
  * Stores one photo, GIF or video per [HomeMediaSlot] inside the launcher's private storage.
@@ -68,6 +98,51 @@ object HomeMedia {
     class Entry(val file: File, val isVideo: Boolean)
 
     private fun dir(): File = File(PathManager.DIR_BACKGROUND, "home_media")
+
+    private fun configFile(slot: HomeMediaSlot) = File(dir(), "${slot.key}.cfg")
+
+    private fun readConfig(slot: HomeMediaSlot): HomeMediaConfig {
+        return try {
+            val file = configFile(slot)
+            if (!file.isFile) return HomeMediaConfig()
+            val values = file.readLines().mapNotNull { line ->
+                val index = line.indexOf('=')
+                if (index <= 0) null else line.substring(0, index).trim() to line.substring(index + 1).trim()
+            }.toMap()
+            HomeMediaConfig(
+                opacity = (values["opacity"]?.toFloatOrNull() ?: 1f).coerceIn(0.1f, 1f),
+                scale = HomeMediaScale.entries.firstOrNull { it.key == values["scale"] } ?: HomeMediaScale.FILL
+            )
+        } catch (_: Exception) {
+            HomeMediaConfig()
+        }
+    }
+
+    /** Observable by composables: any change recomposes whoever reads it. */
+    private val configs = mutableStateMapOf<HomeMediaSlot, HomeMediaConfig>()
+
+    init {
+        //loaded once, when the object is first touched (PathManager is already initialized by then)
+        HomeMediaSlot.entries.forEach { configs[it] = readConfig(it) }
+    }
+
+    fun getConfig(slot: HomeMediaSlot): HomeMediaConfig = configs[slot] ?: HomeMediaConfig()
+
+    /**
+     * Updates the slot's display settings. With [persist] = false only the in-memory value changes
+     * (used while dragging the opacity slider so the preview is live without writing files).
+     */
+    fun setConfig(slot: HomeMediaSlot, config: HomeMediaConfig, persist: Boolean = true) {
+        configs[slot] = config
+        if (!persist) return
+        try {
+            val folder = dir()
+            if (!folder.exists()) folder.mkdirs()
+            configFile(slot).writeText("opacity=${config.opacity}\nscale=${config.scale.key}\n")
+        } catch (_: Exception) {
+            //settings are cosmetic; keep the in-memory value
+        }
+    }
 
     private fun imageFile(slot: HomeMediaSlot) = File(dir(), "${slot.key}.image")
     private fun videoFile(slot: HomeMediaSlot) = File(dir(), "${slot.key}.video")
@@ -83,6 +158,8 @@ object HomeMedia {
     fun clear(slot: HomeMediaSlot) {
         imageFile(slot).delete()
         videoFile(slot).delete()
+        configFile(slot).delete()
+        configs[slot] = HomeMediaConfig()
         version++
     }
 
@@ -112,17 +189,30 @@ object HomeMedia {
     }
 }
 
-/** Fills its parent with the slot's photo/GIF/video; draws nothing if the slot is empty. */
+/**
+ * Fills its parent with the slot's photo/GIF/video, honouring the slot's opacity and scale mode.
+ * Draws nothing if the slot is empty.
+ */
 @Composable
 fun HomeMediaFill(slot: HomeMediaSlot, modifier: Modifier = Modifier.fillMaxSize()) {
     val entry = remember(slot, HomeMedia.version) { HomeMedia.get(slot) } ?: return
+    val config = HomeMedia.getConfig(slot)
     val context = LocalContext.current
+    val shown = modifier.alpha(config.opacity)
     if (entry.isVideo) {
-        VideoPlayer(
-            videoUri = Uri.fromFile(entry.file),
-            modifier = modifier,
-            refreshTrigger = HomeMedia.version
-        )
+        //the player view reads its resize mode only when created, so a new mode needs a new view
+        key(config.scale) {
+            VideoPlayer(
+                videoUri = Uri.fromFile(entry.file),
+                modifier = shown,
+                resizeMode = when (config.scale) {
+                    HomeMediaScale.FILL -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                    HomeMediaScale.FIT -> AspectRatioFrameLayout.RESIZE_MODE_FIT
+                    HomeMediaScale.STRETCH -> AspectRatioFrameLayout.RESIZE_MODE_FILL
+                },
+                refreshTrigger = HomeMedia.version
+            )
+        }
     } else {
         val request = remember(entry.file, HomeMedia.version) {
             ImageRequest.Builder(context)
@@ -132,8 +222,12 @@ fun HomeMediaFill(slot: HomeMediaSlot, modifier: Modifier = Modifier.fillMaxSize
         AsyncImage(
             model = request,
             contentDescription = null,
-            modifier = modifier,
-            contentScale = ContentScale.Crop
+            modifier = shown,
+            contentScale = when (config.scale) {
+                HomeMediaScale.FILL -> ContentScale.Crop
+                HomeMediaScale.FIT -> ContentScale.Fit
+                HomeMediaScale.STRETCH -> ContentScale.FillBounds
+            }
         )
     }
 }
@@ -170,7 +264,56 @@ fun HomeMediaDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.home_media_title)) },
-        text = { Text(stringResource(R.string.home_media_summary)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(stringResource(R.string.home_media_summary))
+                if (hasMedia) {
+                    val config = HomeMedia.getConfig(slot)
+                    var opacity by remember(slot) { mutableFloatStateOf(config.opacity) }
+                    Text(
+                        text = stringResource(R.string.home_media_opacity, (opacity * 100).roundToInt()),
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                    Slider(
+                        value = opacity,
+                        onValueChange = {
+                            opacity = it
+                            HomeMedia.setConfig(slot, HomeMedia.getConfig(slot).copy(opacity = it), persist = false)
+                        },
+                        onValueChangeFinished = {
+                            HomeMedia.setConfig(slot, HomeMedia.getConfig(slot).copy(opacity = opacity))
+                        },
+                        valueRange = 0.1f..1f
+                    )
+                    Text(
+                        text = stringResource(R.string.home_media_scale),
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        HomeMediaScale.entries.forEach { scale ->
+                            FilterChip(
+                                selected = config.scale == scale,
+                                onClick = { HomeMedia.setConfig(slot, HomeMedia.getConfig(slot).copy(scale = scale)) },
+                                label = {
+                                    Text(
+                                        stringResource(
+                                            when (scale) {
+                                                HomeMediaScale.FILL -> R.string.home_media_scale_fill
+                                                HomeMediaScale.FIT -> R.string.home_media_scale_fit
+                                                HomeMediaScale.STRETCH -> R.string.home_media_scale_stretch
+                                            }
+                                        )
+                                    )
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+        },
         confirmButton = {
             Row {
                 if (hasMedia) {

@@ -1,7 +1,21 @@
+# Bluv Launcher 0.0.1
 
+- New color picker: one row of round gradient swatches (Green, Red, Yellow, Blue, Purple, Pink, White, Solid black, Custom gradient) that scrolls sideways, with an arrow and fading edge showing there is more to swipe. Older themes keep working for existing users.
+- Header: the Liquid Glass toggle and the clock were replaced by an account chip that opens the account manager. Header chips and primary buttons are now pill-shaped.
+- Navigation dock is now a short, icon-only strip.
+- Home page: the selected Minecraft version moved into the version card (top right); the account and version were removed from the bottom bar.
+- Home page: the hero card, the version card and a free slot next to the tabs can show your own photo, GIF or video.
+- Wallpaper is clearer in liquid glass mode (lighter scrim, the glass effect is unchanged) and there is an explicit "Choose photo / video" button in Settings → Launcher.
+- New default wallpaper. It only replaces the old default one, never a wallpaper you picked.
+- Loading screen: black background with an animated "Bluv Launcher" title.
+- Home page: the selected Minecraft version card now launches the game ("Launch" replaces "Install" once a version exists) and the account chip in the header is larger.
+- Home page: new tabs at the bottom: Changelog, Latest log, Mods, Shaders and Resource packs (Explore opens the download page, Manage opens the version's manager). This also gives the changelog and log back the room they lost on short screens.
+- Every photo/video slot has an opacity slider and a Fill / Fit / Stretch option, so pictures are no longer cut off.
+- The changelog now follows your language (English, Indonesian, Turkish) and falls back to English.
+- File manager: the search field is no longer squeezed out by the toolbar (action buttons are icon-only), and the list sits higher with tighter spacing.
 - Rebranded as **Bluv Launcher** by Zikz, based on Zalith Launcher 2 Plus by Star1xr (itself based on Zalith Launcher 2 by MovTery).
 - New design language: shape radii tuned per component, Oxanium font, darker liquid-glass surfaces (default), no blur.
-- New layout: header chips with the current account, a slim icon-only navigation rail, a hero card, a Minecraft version card (with the version picker), a photo/video slot and a separate Launch button on the home page; labeled section lists in Settings, Download and Version settings.
+- New layout: header chips, a labeled navigation dock, a hero + install card and a wide play bar on the home page; labeled section lists in Settings, Download and Version settings.
 - Redesigned task menu, account cards, file manager, multiplayer page and in-game menu.
 - New About page with an unofficial-build notice, source/website buttons and a donation card (translated).
 - Removed the invoice/rank and play-time displays.
@@ -11,8 +25,3 @@
 - Default green wallpaper and 20% default element transparency.
 - Fixed the update notification: it now reads releases of this repository (`vX.Y.Z` tags).
 - Removed the statistics feature.
-- Home hero card and bottom slot can show your own photo or video; the wallpaper picker now has a visible button.
-- Black loading screen with an animated "Bluv Launcher" title; some primary buttons are pill-shaped.
-- Theme picker is a sideways-scrolling row of round swatches, including Black and Custom gradient.
-- File manager: search field and actions split into two rows so the file list is higher and easier to reach.
-- New default wallpaper; the wallpaper is no longer darkened.
