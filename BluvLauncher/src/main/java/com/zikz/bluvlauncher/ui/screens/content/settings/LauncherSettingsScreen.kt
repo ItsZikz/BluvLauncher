@@ -117,6 +117,7 @@ import com.zikz.bluvlauncher.ui.screens.content.settings.layouts.ListSettingsCar
 import com.zikz.bluvlauncher.ui.screens.content.settings.layouts.SettingsCard
 import com.zikz.bluvlauncher.ui.screens.content.settings.layouts.SettingsCardColumn
 import com.zikz.bluvlauncher.ui.screens.content.settings.layouts.SwitchSettingsCard
+import com.zikz.bluvlauncher.ui.screens.content.settings.layouts.ThemeSwatchSettingsCard
 import com.zikz.bluvlauncher.ui.theme.ColorThemeType
 import com.zikz.bluvlauncher.ui.theme.cardColor
 import com.zikz.bluvlauncher.ui.theme.onCardColor
@@ -243,42 +244,38 @@ fun LauncherSettingsScreen(
                         updateOperation = { customColorOperation = it }
                     )
 
-                    EnumSettingsCard(
+                    ThemeSwatchSettingsCard(
                         modifier = Modifier.fillMaxWidth(),
                         position = CardPosition.Top,
-                        unit = AllSettings.launcherColorTheme,
                         title = stringResource(R.string.settings_launcher_color_theme_title),
                         summary = stringResource(R.string.settings_launcher_color_theme_summary),
-                        entries = ColorThemeType.entries,
-                        getRadioEnable = { enum ->
-                            if (enum == ColorThemeType.DYNAMIC) Build.VERSION.SDK_INT >= Build.VERSION_CODES.S else true
-                        },
-                        getRadioText = { enum ->
-                            when (enum) {
-                                ColorThemeType.DYNAMIC -> stringResource(R.string.theme_color_dynamic)
-                                ColorThemeType.BLUV -> stringResource(R.string.theme_color_bluv)
-                                ColorThemeType.AURORA -> stringResource(R.string.theme_color_aurora)
-                                ColorThemeType.OCEAN -> stringResource(R.string.theme_color_ocean)
-                                ColorThemeType.SUNSET -> stringResource(R.string.theme_color_sunset)
-                                ColorThemeType.SAKURA -> stringResource(R.string.theme_color_sakura)
-                                ColorThemeType.ROYAL -> stringResource(R.string.theme_color_royal)
-                                ColorThemeType.LAVA -> stringResource(R.string.theme_color_lava)
-                                ColorThemeType.MONO -> stringResource(R.string.theme_color_mono)
-                                ColorThemeType.EMBERMIRE -> stringResource(R.string.theme_color_embermire)
-                                ColorThemeType.VELVET_ROSE -> stringResource(R.string.theme_color_velvet_rose)
-                                ColorThemeType.MISTWAVE -> stringResource(R.string.theme_color_mistwave)
-                                ColorThemeType.GLACIER -> stringResource(R.string.theme_color_glacier)
-                                ColorThemeType.VERDANTFIELD -> stringResource(R.string.theme_color_verdant_field)
-                                ColorThemeType.URBAN_ASH -> stringResource(R.string.theme_color_urban_ash)
-                                ColorThemeType.VERDANT_DAWN -> stringResource(R.string.theme_color_verdant_dawn)
-                                ColorThemeType.CUSTOM -> stringResource(R.string.generic_custom)
+                        entries = listOf(
+                            ColorThemeType.BLUV,
+                            ColorThemeType.GRADIENT_RED,
+                            ColorThemeType.GRADIENT_YELLOW,
+                            ColorThemeType.GRADIENT_BLUE,
+                            ColorThemeType.GRADIENT_PURPLE,
+                            ColorThemeType.GRADIENT_PINK,
+                            ColorThemeType.GRADIENT_WHITE,
+                            ColorThemeType.SOLID_BLACK,
+                            ColorThemeType.CUSTOM_GRADIENT,
+                        ),
+                        getLabel = { type ->
+                            when (type) {
+                                ColorThemeType.BLUV -> stringResource(R.string.theme_color_green)
+                                ColorThemeType.GRADIENT_RED -> stringResource(R.string.theme_color_red)
+                                ColorThemeType.GRADIENT_YELLOW -> stringResource(R.string.theme_color_yellow)
+                                ColorThemeType.GRADIENT_BLUE -> stringResource(R.string.theme_color_blue)
+                                ColorThemeType.GRADIENT_PURPLE -> stringResource(R.string.theme_color_purple)
+                                ColorThemeType.GRADIENT_PINK -> stringResource(R.string.theme_color_pink)
+                                ColorThemeType.GRADIENT_WHITE -> stringResource(R.string.theme_color_white)
+                                ColorThemeType.SOLID_BLACK -> stringResource(R.string.theme_color_black)
                                 ColorThemeType.CUSTOM_GRADIENT -> stringResource(R.string.theme_color_custom_gradient)
+                                else -> type.name
                             }
                         },
-                        maxItemsInEachRow = 5,
-                        onRadioClick = { enum ->
-                            if (enum == ColorThemeType.CUSTOM) customColorOperation = CustomColorOperation.Dialog
-                            if (enum == ColorThemeType.CUSTOM_GRADIENT) customColorOperation = CustomColorOperation.GradientStart
+                        onSwatchClick = { type ->
+                            if (type == ColorThemeType.CUSTOM_GRADIENT) customColorOperation = CustomColorOperation.GradientStart
                         }
                     )
 
@@ -1088,8 +1085,15 @@ private fun CustomBackground(
             )
         }
 
+        IconTextButton(
+            painter = painterResource(R.drawable.ic_photo_library_outlined),
+            text = stringResource(R.string.settings_launcher_background_choose),
+            shape = androidx.compose.foundation.shape.CircleShape,
+            onClick = { filePicker.launch(Unit) }
+        )
+
         AnimatedVisibility(
-            modifier = Modifier.padding(horizontal = 16.dp),
+            modifier = Modifier.padding(end = 16.dp),
             visible = backgroundViewModel.isValid
         ) {
             IconTextButton(

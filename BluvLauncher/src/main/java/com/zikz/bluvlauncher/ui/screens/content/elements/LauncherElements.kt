@@ -396,14 +396,14 @@ fun Background(
                 }
             }
             if (AllSettings.liquidGlass.state) {
-                //liquid glass: dark scrim + accent gradient tint so translucent cards stay readable
+                //liquid glass: light scrim (wallpaper stays clear) + accent gradient tint
                 val accent = LocalAccentGradient.current
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(
                             Brush.verticalGradient(
-                                listOf(Color.Black.copy(alpha = 0.62f), Color.Black.copy(alpha = 0.46f), Color.Black.copy(alpha = 0.72f))
+                                listOf(Color.Black.copy(alpha = 0.22f), Color.Black.copy(alpha = 0.10f), Color.Black.copy(alpha = 0.30f))
                             )
                         )
                 )

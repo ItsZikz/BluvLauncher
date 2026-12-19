@@ -150,16 +150,14 @@ import com.zikz.bluvlauncher.BuildConfig
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.RowScope
-import java.util.Locale
-import java.util.Date
-import java.text.SimpleDateFormat
-import kotlinx.coroutines.delay
-import androidx.compose.runtime.produceState
+import androidx.compose.foundation.layout.widthIn
+import com.zikz.bluvlauncher.game.account.AccountsManager
+import com.zikz.bluvlauncher.ui.screens.content.elements.PlayerFace
 import androidx.compose.ui.text.style.TextOverflow
 
 /**
- * Bluv navigation dock: a floating glass list on the left edge. Every destination keeps the same
- * behaviour as the old top bar; labels are always visible.
+ * Bluv navigation dock: a floating glass icon strip on the left edge. Every destination keeps the same
+ * behaviour as the old top bar; labels are exposed as content descriptions only.
  */
 @Composable
 internal fun <E : TitledNavKey> SideDock(
@@ -190,10 +188,11 @@ internal fun <E : TitledNavKey> SideDock(
         ) {
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
+                    .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                    .padding(vertical = 8.dp, horizontal = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 DockItem(
                     selected = inLauncherScreen,
@@ -236,29 +235,19 @@ internal fun <E : TitledNavKey> SideDock(
                 AnimatedVisibility(visible = !(isTasksExpanded || taskRunning)) {
                     Column(
                         modifier = Modifier
-                            .padding(top = 6.dp)
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
+                            .padding(top = 4.dp)
+                            .size(44.dp)
+                            .clip(CircleShape)
                             .clickable { changeExpandedState() }
-                            .padding(horizontal = 10.dp, vertical = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                            .padding(horizontal = 8.dp, vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Icon(
-                                modifier = Modifier.size(20.dp),
-                                painter = painterResource(R.drawable.ic_assignment_filled),
-                                contentDescription = null
-                            )
-                            Text(
-                                text = stringResource(R.string.main_task_menu),
-                                style = MaterialTheme.typography.labelLarge,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
+                        Icon(
+                            modifier = Modifier.size(20.dp),
+                            painter = painterResource(R.drawable.ic_assignment_filled),
+                            contentDescription = stringResource(R.string.main_task_menu)
+                        )
                         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                     }
                 }
@@ -281,44 +270,32 @@ private fun DockItem(
         targetValue = if (selected) on else LocalContentColor.current.copy(alpha = 0.82f),
         label = "DockTint"
     )
-    Row(
+    Box(
         modifier = modifier
-            .fillMaxWidth()
-            .height(44.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .size(44.dp)
+            .clip(CircleShape)
             .drawBehind {
                 if (selected) {
-                    drawPath(
-                        path = indicatorPath(0f, 0f, size.width, size.height, 10.dp.toPx()),
+                    drawCircle(
                         brush = Brush.linearGradient(listOf(gradient.start, gradient.end))
                     )
                 }
             }
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
     ) {
         Icon(
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(22.dp),
             painter = painter,
-            contentDescription = null,
+            contentDescription = label,
             tint = tint
-        )
-        Text(
-            text = label,
-            color = tint,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
         )
     }
 }
 
 /**
  * Header chips above the page: brand + version, back button and page title on the left,
- * a Liquid Glass quick toggle and the clock on the right.
+ * and the current account chip on the right.
  */
 @Composable
 internal fun ContentHeader(
@@ -327,6 +304,7 @@ internal fun ContentHeader(
     contentColor: Color,
     onScreenBack: () -> Unit,
     toMainScreen: () -> Unit,
+    toAccountScreen: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val festivals = LocalFestivals.current
@@ -334,15 +312,7 @@ internal fun ContentHeader(
     val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     val parentRes = mainScreenKey?.title
     val childRes = (mainScreenKey as? BackStackNavKey<*>)?.currentKey?.title
-    val liquid = AllSettings.liquidGlass.state
-
-    val clock by produceState(initialValue = "") {
-        val fmt = SimpleDateFormat("HH:mm", Locale.getDefault())
-        while (true) {
-            value = fmt.format(Date())
-            delay(20_000)
-        }
-    }
+    val account by AccountsManager.currentAccountFlow.collectAsStateWithLifecycle()
 
     CompositionLocalProvider(LocalContentColor provides contentColor) {
         Row(
@@ -419,29 +389,26 @@ internal fun ContentHeader(
 
             Spacer(modifier = Modifier.weight(1f))
 
-            //Liquid Glass quick toggle
-            HeaderChip(onClick = { AllSettings.liquidGlass.save(!liquid) }) {
-                Box(
-                    modifier = Modifier
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(if (liquid) gradient.start else LocalContentColor.current.copy(alpha = 0.35f))
+            //Account chip (opens the account manager)
+            HeaderChip(onClick = toAccountScreen) {
+                account?.let {
+                    PlayerFace(
+                        modifier = Modifier.clip(CircleShape),
+                        account = it,
+                        avatarSize = 22.dp
+                    )
+                } ?: Icon(
+                    modifier = Modifier.size(20.dp),
+                    painter = painterResource(R.drawable.ic_person_outlined),
+                    contentDescription = null
                 )
                 Text(
-                    text = "Liquid Glass",
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
-                    softWrap = false
-                )
-            }
-
-            //Clock chip
-            HeaderChip {
-                Text(
-                    text = clock,
+                    text = account?.username ?: stringResource(R.string.account_add_new_account),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
-                    maxLines = 1
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.widthIn(max = 120.dp)
                 )
             }
         }
@@ -454,7 +421,7 @@ private fun HeaderChip(
     onClick: (() -> Unit)? = null,
     content: @Composable RowScope.() -> Unit
 ) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = CircleShape
     val inner: @Composable () -> Unit = {
         Row(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),

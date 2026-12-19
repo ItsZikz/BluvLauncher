@@ -18,6 +18,15 @@
 
 package com.zikz.bluvlauncher.ui.screens.content
 
+import android.widget.Toast
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.ui.platform.LocalContext
+import com.zikz.bluvlauncher.ui.screens.content.elements.HomeMedia
+import com.zikz.bluvlauncher.ui.screens.content.elements.HomeMediaDialog
+import com.zikz.bluvlauncher.ui.screens.content.elements.HomeMediaFill
+import com.zikz.bluvlauncher.ui.screens.content.elements.HomeMediaSlot
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.combinedClickable
@@ -173,6 +182,18 @@ fun LauncherScreen(
                 },
                 onInfoClick = {
                     showAboutDialog = true
+                },
+                onLaunchGame = onLaunchGame,
+                toVersionManageScreen = {
+                    backStackViewModel.mainScreen.removeAndNavigateTo(
+                        remove = NestedNavKey.VersionSettings::class,
+                        screenKey = NormalNavKey.VersionsManager
+                    )
+                },
+                toVersionSettingsScreen = {
+                    VersionsManager.currentVersion.value?.let { version ->
+                        navigateToVersions(version)
+                    }
                 }
             )
 
@@ -191,29 +212,10 @@ fun LauncherScreen(
                 )
             }
 
-            val toAccountManageScreen: () -> Unit = {
-                backStackViewModel.mainScreen.navigateTo(
-                    screenKey = NormalNavKey.AccountManager(FirstLoginMenu.NONE)
-                )
-            }
-            val toVersionManageScreen: () -> Unit = {
-                backStackViewModel.mainScreen.removeAndNavigateTo(
-                    remove = NestedNavKey.VersionSettings::class,
-                    screenKey = NormalNavKey.VersionsManager
-                )
-            }
-            val toVersionSettingsScreen: () -> Unit = {
-                VersionsManager.currentVersion.value?.let { version ->
-                    navigateToVersions(version)
-                }
-            }
             PlayBar(
                 isVisible = isVisible,
                 modifier = Modifier.fillMaxWidth(),
                 onLaunchGame = onLaunchGame,
-                toAccountManageScreen = toAccountManageScreen,
-                toVersionManageScreen = toVersionManageScreen,
-                toVersionSettingsScreen = toVersionSettingsScreen,
             )
         }
     }
@@ -416,45 +418,19 @@ private fun LastLogCard(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun RightMenuContent(
-    modifier: Modifier = Modifier,
+private fun VersionSelector(
     onLaunchGame: (Version?) -> Unit,
-    toAccountManageScreen: () -> Unit,
     toVersionManageScreen: () -> Unit,
     toVersionSettingsScreen: () -> Unit,
-    launchButton: @Composable (
-        innerModifier: Modifier,
-        onClick: () -> Unit,
-        text: @Composable RowScope.() -> Unit
-    ) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    val account by AccountsManager.currentAccountFlow.collectAsStateWithLifecycle()
     val version by VersionsManager.currentVersion.collectAsStateWithLifecycle()
     val isRefreshing by VersionsManager.isRefreshing.collectAsStateWithLifecycle()
-
-    Row(
-        modifier = modifier,
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        AccountAvatar(
-            modifier = Modifier.width(120.dp),
-            account = account,
-            avatarSize = 40.dp,
-            onClick = toAccountManageScreen
-        )
-
-        Box(
-            modifier = Modifier
-                .width(1.dp)
-                .fillMaxHeight(0.6f)
-                .background(MaterialTheme.colorScheme.outlineVariant)
-        )
 
         var showList by remember { mutableStateOf(false) }
         var versionManagerRow by remember { mutableStateOf<LayoutCoordinates?>(null) }
         Box(
-            modifier = Modifier.weight(1f)
+            modifier = modifier
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -541,19 +517,6 @@ private fun RightMenuContent(
                 }
             }
         }
-
-        launchButton(
-            Modifier
-                .width(220.dp)
-                .height(56.dp),
-            {
-                onLaunchGame(null)
-            },
-            {
-                MarqueeText(text = stringResource(R.string.main_launch_game))
-            }
-        )
-    }
 }
 
 @Composable
@@ -561,34 +524,68 @@ private fun PlayBar(
     isVisible: Boolean,
     onLaunchGame: (Version?) -> Unit,
     modifier: Modifier = Modifier,
-    toAccountManageScreen: () -> Unit = {},
-    toVersionManageScreen: () -> Unit = {},
-    toVersionSettingsScreen: () -> Unit = {}
 ) {
+    val context = LocalContext.current
     val yOffset by swapAnimateDpAsState(
         targetValue = 48.dp,
         swapIn = isVisible
     )
+    var showMediaDialog by remember { mutableStateOf(false) }
+    val hasMedia = remember(HomeMedia.version) { HomeMedia.get(HomeMediaSlot.PANEL) != null }
 
-    BackgroundCard(
-        modifier = modifier.offset { IntOffset(x = 0, y = yOffset.roundToPx()) },
-        shape = MaterialTheme.shapes.extraLarge
+    Row(
+        modifier = modifier
+            .height(84.dp)
+            .offset { IntOffset(x = 0, y = yOffset.roundToPx()) },
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        RightMenuContent(
+        //Free slot (photo / GIF / video), kept apart from the launch button
+        BackgroundCard(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            onLaunchGame = onLaunchGame,
-            toAccountManageScreen = toAccountManageScreen,
-            toVersionManageScreen = toVersionManageScreen,
-            toVersionSettingsScreen = toVersionSettingsScreen,
-        ) { innerModifier, onClick, text ->
-            ScalingActionButton(
-                modifier = innerModifier,
-                onClick = onClick,
-                content = text
-            )
+                .weight(1f)
+                .fillMaxHeight(),
+            shape = MaterialTheme.shapes.large,
+            onClick = { showMediaDialog = true }
+        ) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                HomeMediaFill(HomeMediaSlot.PANEL)
+                if (!hasMedia) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            modifier = Modifier.size(20.dp),
+                            painter = painterResource(R.drawable.ic_add),
+                            contentDescription = null,
+                            tint = LocalContentColor.current.copy(alpha = 0.7f)
+                        )
+                        Text(
+                            text = stringResource(R.string.home_media_add_hint),
+                            style = MaterialTheme.typography.labelMedium,
+                            modifier = Modifier.alpha(0.7f)
+                        )
+                    }
+                }
+            }
         }
+
+        ScalingActionButton(
+            modifier = Modifier
+                .width(220.dp)
+                .fillMaxHeight(),
+            onClick = { onLaunchGame(null) }
+        ) {
+            MarqueeText(text = stringResource(R.string.main_launch_game))
+        }
+    }
+
+    if (showMediaDialog) {
+        HomeMediaDialog(
+            slot = HomeMediaSlot.PANEL,
+            onDismiss = { showMediaDialog = false },
+            onError = { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
+        )
     }
 }
 
@@ -603,13 +600,20 @@ private fun HomeHeroRow(
     onFpsClick: () -> Unit,
     onVersionsClick: () -> Unit,
     onInfoClick: () -> Unit,
+    onLaunchGame: (Version?) -> Unit,
+    toVersionManageScreen: () -> Unit,
+    toVersionSettingsScreen: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val yOffset by swapAnimateDpAsState(
         targetValue = (-32).dp,
         swapIn = isVisible
     )
     val gradient = LocalAccentGradient.current
+    var showHeroMediaDialog by remember { mutableStateOf(false) }
+    val heroHasMedia = remember(HomeMedia.version) { HomeMedia.get(HomeMediaSlot.HERO) != null }
+
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -623,51 +627,89 @@ private fun HomeHeroRow(
                 .fillMaxHeight(),
             shape = MaterialTheme.shapes.large
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.home_welcome),
-                    style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.alpha(0.7f)
-                )
-                Text(
-                    text = "Minecraft Java",
-                    style = MaterialTheme.typography.headlineSmall.copy(brush = gradient.horizontal()),
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = stringResource(R.string.home_hero_tagline),
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.alpha(0.75f)
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    QuickAction(
-                        modifier = Modifier.weight(1f),
-                        icon = painterResource(R.drawable.ic_video_settings),
-                        label = stringResource(R.string.game_menu_option_fps_settings),
-                        onClick = onFpsClick
+            Box(modifier = Modifier.fillMaxWidth()) {
+                //Optional photo / GIF / video behind the hero; the scrim keeps the text readable
+                Box(modifier = Modifier.matchParentSize()) {
+                    HomeMediaFill(HomeMediaSlot.HERO)
+                    if (heroHasMedia) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(
+                                    Brush.verticalGradient(
+                                        listOf(Color.Black.copy(alpha = 0.25f), Color.Black.copy(alpha = 0.55f))
+                                    )
+                                )
+                        )
+                    }
+                }
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.home_welcome),
+                        style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.alpha(0.7f)
                     )
-                    QuickAction(
-                        modifier = Modifier.weight(1f),
-                        icon = painterResource(R.drawable.ic_assignment_filled),
-                        label = stringResource(R.string.page_title_version_manage),
-                        onClick = onVersionsClick
+                    Text(
+                        text = "Minecraft Java",
+                        style = MaterialTheme.typography.headlineSmall.copy(brush = gradient.horizontal()),
+                        fontWeight = FontWeight.Bold
                     )
-                    QuickAction(
-                        modifier = Modifier.weight(1f),
-                        icon = painterResource(R.drawable.ic_info_outlined),
-                        label = stringResource(R.string.about_launcher_title),
-                        onClick = onInfoClick
+                    Text(
+                        text = stringResource(R.string.home_hero_tagline),
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.alpha(0.75f)
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        QuickAction(
+                            modifier = Modifier.weight(1f),
+                            icon = painterResource(R.drawable.ic_video_settings),
+                            label = stringResource(R.string.game_menu_option_fps_settings),
+                            onClick = onFpsClick
+                        )
+                        QuickAction(
+                            modifier = Modifier.weight(1f),
+                            icon = painterResource(R.drawable.ic_assignment_filled),
+                            label = stringResource(R.string.page_title_version_manage),
+                            onClick = onVersionsClick
+                        )
+                        QuickAction(
+                            modifier = Modifier.weight(1f),
+                            icon = painterResource(R.drawable.ic_info_outlined),
+                            label = stringResource(R.string.about_launcher_title),
+                            onClick = onInfoClick
+                        )
+                    }
+                }
+
+                //Button to add / change the hero photo, GIF or video
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(10.dp)
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(Color.Black.copy(alpha = 0.4f))
+                        .clickable { showHeroMediaDialog = true },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        modifier = Modifier.size(18.dp),
+                        painter = painterResource(R.drawable.ic_image_outlined),
+                        contentDescription = stringResource(R.string.home_media_title),
+                        tint = Color.White
                     )
                 }
             }
         }
 
+        //Minecraft version card: the selected version lives here, not in the bottom bar
         BackgroundCard(
             modifier = Modifier
                 .weight(4f)
@@ -677,41 +719,34 @@ private fun HomeHeroRow(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(16.dp),
+                    .padding(14.dp),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(gradient.diagonal()),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            modifier = Modifier.size(24.dp),
-                            painter = painterResource(R.drawable.ic_download_2_filled),
-                            contentDescription = null,
-                            tint = gradient.onGradient()
-                        )
-                    }
-                    Column {
-                        Text(
-                            text = stringResource(R.string.home_release_title),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = stringResource(R.string.home_release_text),
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.alpha(0.75f)
-                        )
-                    }
+                Column {
+                    Text(
+                        text = stringResource(R.string.home_release_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = stringResource(R.string.home_release_text),
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.alpha(0.75f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(8.dp))
+                VersionSelector(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(MaterialTheme.shapes.large)
+                        .background(Color.White.copy(alpha = 0.06f)),
+                    onLaunchGame = onLaunchGame,
+                    toVersionManageScreen = toVersionManageScreen,
+                    toVersionSettingsScreen = toVersionSettingsScreen
+                )
+                Spacer(modifier = Modifier.height(8.dp))
                 Button(
                     modifier = Modifier.fillMaxWidth(),
                     onClick = onInstallClick
@@ -720,6 +755,14 @@ private fun HomeHeroRow(
                 }
             }
         }
+    }
+
+    if (showHeroMediaDialog) {
+        HomeMediaDialog(
+            slot = HomeMediaSlot.HERO,
+            onDismiss = { showHeroMediaDialog = false },
+            onError = { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
+        )
     }
 }
 
@@ -732,13 +775,13 @@ private fun QuickAction(
 ) {
     BackgroundCard(
         modifier = modifier,
-        shape = MaterialTheme.shapes.medium,
+        shape = CircleShape,
         onClick = onClick
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
+                .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {

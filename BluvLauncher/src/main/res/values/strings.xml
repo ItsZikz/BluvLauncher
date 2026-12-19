@@ -1664,6 +1664,14 @@
     <string name="about_website_text">Visit the official %s website for downloads and news.</string>
     <string name="about_website_open">Open</string>
     <string name="theme_color_custom_gradient">Custom gradient</string>
+    <string name="theme_color_red">Red</string>
+    <string name="theme_color_yellow">Yellow</string>
+    <string name="theme_color_blue">Blue</string>
+    <string name="theme_color_purple">Purple</string>
+    <string name="theme_color_pink">Pink</string>
+    <string name="theme_color_white">White</string>
+    <string name="theme_color_black">Solid black</string>
+    <string name="theme_color_green">Green</string>
     <string name="settings_launcher_animated_gradient_title">Flowing gradient</string>
     <string name="settings_launcher_animated_gradient_summary">The accent gradient slowly flows across buttons, switches and indicators</string>
     <string name="about_hero_made_by">Made by %1$s</string>
@@ -1679,4 +1687,11 @@
     <string name="home_release_title">Minecraft versions</string>
     <string name="home_release_text">Releases, snapshots and old versions</string>
     <string name="home_release_install">Install</string>
+    <string name="settings_launcher_background_choose">Choose photo / video</string>
+    <string name="home_media_title">Photo, GIF or video</string>
+    <string name="home_media_summary">Pick a photo, GIF or video to show in this area.</string>
+    <string name="home_media_choose">Choose</string>
+    <string name="home_media_remove">Remove</string>
+    <string name="home_media_add_hint">Add photo / video</string>
+    <string name="home_install_version">Minecraft version</string>
 </resources>

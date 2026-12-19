@@ -93,6 +93,7 @@ import com.zikz.bluvlauncher.game.path.getGameHome
 import com.zikz.bluvlauncher.ui.androidText
 import com.zikz.bluvlauncher.ui.base.BaseScreen
 import com.zikz.bluvlauncher.ui.components.CardTitleLayout
+import androidx.compose.foundation.layout.widthIn
 import com.zikz.bluvlauncher.ui.components.IconTextButton
 import com.zikz.bluvlauncher.ui.components.SimpleTextInputField
 import com.zikz.bluvlauncher.ui.screens.NormalNavKey
@@ -283,7 +284,7 @@ fun BuiltInFileManagerScreen(
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(16.dp)
+                .padding(horizontal = 12.dp, vertical = 6.dp)
         ) {
             AnimatedVisibility(
                 visible = sidebarVisible,
@@ -609,7 +610,7 @@ fun BuiltInFileManagerScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(horizontal = 8.dp)
-                                    .padding(top = 4.dp),
+                                    .padding(top = 2.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 IconButton(onClick = { sidebarVisible = !sidebarVisible }) {
@@ -648,6 +649,7 @@ fun BuiltInFileManagerScreen(
                                 SimpleTextInputField(
                                     modifier = Modifier
                                         .weight(1f)
+                                        .widthIn(min = 160.dp)
                                         .padding(start = 4.dp),
                                     value = searchQuery,
                                     onValueChange = { searchQuery = it },
@@ -692,24 +694,27 @@ fun BuiltInFileManagerScreen(
 
                                 Spacer(Modifier.width(6.dp))
 
-                                IconTextButton(
-                                    onClick = {
-                                        newFolderName = ""
-                                        showCreateFolderDialog = true
-                                    },
-                                    painter = painterResource(R.drawable.ic_folder_outlined),
-                                    text = stringResource(R.string.file_manager_new_folder)
-                                )
-                                IconTextButton(
-                                    onClick = { showCreateFileDialog = true },
-                                    painter = painterResource(R.drawable.ic_article_outlined),
-                                    text = stringResource(R.string.file_manager_new_file)
-                                )
-                                IconTextButton(
-                                    onClick = { importLauncher.launch(arrayOf("*/*")) },
-                                    painter = painterResource(R.drawable.ic_upload),
-                                    text = stringResource(R.string.file_manager_import)
-                                )
+                                IconButton(onClick = {
+                                    newFolderName = ""
+                                    showCreateFolderDialog = true
+                                }) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_folder_outlined),
+                                        contentDescription = stringResource(R.string.file_manager_new_folder)
+                                    )
+                                }
+                                IconButton(onClick = { showCreateFileDialog = true }) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_article_outlined),
+                                        contentDescription = stringResource(R.string.file_manager_new_file)
+                                    )
+                                }
+                                IconButton(onClick = { importLauncher.launch(arrayOf("*/*")) }) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_upload),
+                                        contentDescription = stringResource(R.string.file_manager_import)
+                                    )
+                                }
                                 IconButton(onClick = { refreshCounter++ }) {
                                     Icon(
                                         painter = painterResource(R.drawable.ic_refresh),
@@ -869,8 +874,8 @@ fun BuiltInFileManagerScreen(
                         } else {
                             LazyColumn(
                                 modifier = Modifier.fillMaxSize(),
-                                contentPadding = PaddingValues(all = 12.dp),
-                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 items(
                                     items = displayedFiles,

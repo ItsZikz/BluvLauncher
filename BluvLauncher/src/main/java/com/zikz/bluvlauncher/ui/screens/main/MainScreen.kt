@@ -206,8 +206,8 @@ fun MainScreen(
         ) {
             SideDock(
                 modifier = Modifier
-                    .fillMaxHeight()
-                    .width(156.dp)
+                    .width(64.dp)
+                    .align(Alignment.CenterVertically)
                     .padding(start = 8.dp, top = 8.dp, bottom = 8.dp),
                 mainScreenKey = mainScreenKey,
                 inLauncherScreen = inLauncherScreen,
@@ -258,7 +258,14 @@ fun MainScreen(
                     onScreenBack = {
                         screenBackStackModel.mainScreen.backStack.removeFirstOrNull()
                     },
-                    toMainScreen = toMainScreen
+                    toMainScreen = toMainScreen,
+                    toAccountScreen = {
+                        screenBackStackModel.mainScreen.navigateTo(
+                            screenKey = NormalNavKey.AccountManager(
+                                com.zikz.bluvlauncher.ui.screens.content.FirstLoginMenu.NONE
+                            )
+                        )
+                    }
                 )
 
                 //Accent gradient hairline under the page header

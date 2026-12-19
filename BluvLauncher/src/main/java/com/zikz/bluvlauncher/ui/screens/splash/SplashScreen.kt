@@ -36,7 +36,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
-import com.zikz.bluvlauncher.BuildKeys
 import com.zikz.bluvlauncher.components.InstallableItem
 import com.zikz.bluvlauncher.ui.screens.NormalNavKey
 import com.zikz.bluvlauncher.ui.screens.rememberTransitionSpec
@@ -87,10 +86,7 @@ private fun TopBar(
             modifier = modifier,
             horizontalArrangement = Arrangement.Center
         ) {
-            Text(
-                modifier = Modifier.align(Alignment.CenterVertically),
-                text = BuildKeys.LAUNCHER_NAME
-            )
+            BrandTitle(modifier = Modifier.align(Alignment.CenterVertically))
         }
     }
 }
