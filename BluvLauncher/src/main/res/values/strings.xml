@@ -1710,4 +1710,6 @@
     <string name="home_tab_explore">Explore</string>
     <string name="home_tab_manage">Manage</string>
     <string name="home_tab_no_version">Select or install a version to manage it.</string>
+    <string name="home_media_add">Add photo or video</string>
+    <string name="home_media_change">Change</string>
 </resources>

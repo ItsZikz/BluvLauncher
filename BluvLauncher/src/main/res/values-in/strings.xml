@@ -1303,4 +1303,6 @@
     <string name="home_tab_explore">Jelajahi</string>
     <string name="home_tab_manage">Kelola</string>
     <string name="home_tab_no_version">Pilih atau pasang versi untuk mengelolanya.</string>
+    <string name="home_media_add">Tambah foto atau video</string>
+    <string name="home_media_change">Ganti</string>
 </resources>
