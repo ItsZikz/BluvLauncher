@@ -1,4 +1,3 @@
-# Bluv Launcher 0.0.1
 
 - Rebranded as **Bluv Launcher** by Zikz, based on Zalith Launcher 2 Plus by Star1xr (itself based on Zalith Launcher 2 by MovTery).
 - New design language: shape radii tuned per component, Oxanium font, darker liquid-glass surfaces (default), no blur.
