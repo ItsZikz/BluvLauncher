@@ -1361,4 +1361,15 @@
     <string name="settings_group_general">一般</string>
     <string name="settings_group_play">遊戲</string>
     <string name="settings_group_manage">管理</string>
+    <string name="settings_game_recorder_resolution_title">錄製解析度</string>
+    <string name="settings_game_recorder_resolution_native">與遊戲相同</string>
+    <string name="settings_game_recorder_fps_title">錄製幀率</string>
+    <string name="settings_game_recorder_quality_title">錄製畫質</string>
+    <string name="settings_game_recorder_quality_low">低</string>
+    <string name="settings_game_recorder_quality_medium">中</string>
+    <string name="settings_game_recorder_quality_high">高</string>
+    <string name="settings_game_recorder_audio_title">錄製遊戲聲音</string>
+    <string name="recorder_options_start">開始錄製</string>
+    <string name="settings_renderer_auto_name">自動(建議)</string>
+    <string name="settings_renderer_auto_summary">為此裝置選擇最佳渲染器。目前:%1$s</string>
 </resources>

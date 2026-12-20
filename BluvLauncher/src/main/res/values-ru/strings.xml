@@ -1282,4 +1282,15 @@
     <string name="settings_group_general">Общие</string>
     <string name="settings_group_play">Игра</string>
     <string name="settings_group_manage">Менеджеры</string>
+    <string name="settings_game_recorder_resolution_title">Разрешение записи</string>
+    <string name="settings_game_recorder_resolution_native">Как в игре</string>
+    <string name="settings_game_recorder_fps_title">FPS записи</string>
+    <string name="settings_game_recorder_quality_title">Качество записи</string>
+    <string name="settings_game_recorder_quality_low">Низкое</string>
+    <string name="settings_game_recorder_quality_medium">Среднее</string>
+    <string name="settings_game_recorder_quality_high">Высокое</string>
+    <string name="settings_game_recorder_audio_title">Записывать звук игры</string>
+    <string name="recorder_options_start">Начать запись</string>
+    <string name="settings_renderer_auto_name">Автоматически (рекомендуется)</string>
+    <string name="settings_renderer_auto_summary">Выбирает лучший рендерер для этого устройства. Сейчас: %1$s</string>
 </resources>

@@ -1235,4 +1235,15 @@
     <string name="settings_group_general">一般</string>
     <string name="settings_group_play">ゲーム</string>
     <string name="settings_group_manage">管理</string>
+    <string name="settings_game_recorder_resolution_title">録画解像度</string>
+    <string name="settings_game_recorder_resolution_native">ゲームと同じ</string>
+    <string name="settings_game_recorder_fps_title">録画FPS</string>
+    <string name="settings_game_recorder_quality_title">録画品質</string>
+    <string name="settings_game_recorder_quality_low">低</string>
+    <string name="settings_game_recorder_quality_medium">中</string>
+    <string name="settings_game_recorder_quality_high">高</string>
+    <string name="settings_game_recorder_audio_title">ゲーム音声を録音</string>
+    <string name="recorder_options_start">録画開始</string>
+    <string name="settings_renderer_auto_name">自動(推奨)</string>
+    <string name="settings_renderer_auto_summary">この端末に最適なレンダラーを選びます。現在: %1$s</string>
 </resources>

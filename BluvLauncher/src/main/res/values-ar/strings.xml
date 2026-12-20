@@ -599,4 +599,15 @@
     <string name="settings_group_general">عام</string>
     <string name="settings_group_play">اللعب</string>
     <string name="settings_group_manage">الإدارة</string>
+    <string name="settings_game_recorder_resolution_title">دقة التسجيل</string>
+    <string name="settings_game_recorder_resolution_native">مثل اللعبة</string>
+    <string name="settings_game_recorder_fps_title">معدل إطارات التسجيل</string>
+    <string name="settings_game_recorder_quality_title">جودة التسجيل</string>
+    <string name="settings_game_recorder_quality_low">منخفضة</string>
+    <string name="settings_game_recorder_quality_medium">متوسطة</string>
+    <string name="settings_game_recorder_quality_high">عالية</string>
+    <string name="settings_game_recorder_audio_title">تسجيل صوت اللعبة</string>
+    <string name="recorder_options_start">بدء التسجيل</string>
+    <string name="settings_renderer_auto_name">تلقائي (موصى به)</string>
+    <string name="settings_renderer_auto_summary">يختار أفضل مُصيِّر لهذا الجهاز. حاليًا: %1$s</string>
 </resources>

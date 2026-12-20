@@ -202,6 +202,7 @@ class MainActivity : BaseAppCompatActivity() {
 
         //加载渲染器
         Renderers.init()
+        com.zikz.bluvlauncher.game.renderer.AutoRenderer.setup(this)
         //加载插件
         PluginLoader.loadAllPlugins(this, false)
         refreshData()

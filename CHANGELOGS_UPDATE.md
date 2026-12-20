@@ -32,3 +32,5 @@
 - Floating in-game and control editor menu button uses the new Bluv ring icon.
 - Liquid glass is darker with a soft gradient variation; effect itself is unchanged.
 - New strings translated for all supported languages.
+- Screen recorder: a dialog before recording lets you choose the resolution (same as game, 480p, 720p, 1080p, 1440p), FPS (24, 30, 60), quality (low, medium, high) and whether to record game audio. Lower resolutions also make recording lighter on the game.
+- Renderer: new "Automatic" option, now the default. It picks the best built-in renderer for your device (GPU, OpenGL ES level, Vulkan, RAM) when the game launches, and you can still choose any renderer manually. The "Run Benchmark" button was removed.

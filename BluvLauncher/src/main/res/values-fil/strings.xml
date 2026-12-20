@@ -296,4 +296,15 @@
     <string name="settings_group_general">Pangkalahatan</string>
     <string name="settings_group_play">Laro</string>
     <string name="settings_group_manage">Pamamahala</string>
+    <string name="settings_game_recorder_resolution_title">Resolusyon ng recording</string>
+    <string name="settings_game_recorder_resolution_native">Kapareho ng laro</string>
+    <string name="settings_game_recorder_fps_title">FPS ng recording</string>
+    <string name="settings_game_recorder_quality_title">Kalidad ng recording</string>
+    <string name="settings_game_recorder_quality_low">Mababa</string>
+    <string name="settings_game_recorder_quality_medium">Katamtaman</string>
+    <string name="settings_game_recorder_quality_high">Mataas</string>
+    <string name="settings_game_recorder_audio_title">I-record ang audio ng laro</string>
+    <string name="recorder_options_start">Simulan ang recording</string>
+    <string name="settings_renderer_auto_name">Awtomatiko (inirerekomenda)</string>
+    <string name="settings_renderer_auto_summary">Pipiliin ang pinakamahusay na renderer para sa device na ito. Ngayon: %1$s</string>
 </resources>

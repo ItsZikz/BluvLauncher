@@ -784,4 +784,15 @@
     <string name="settings_group_general">일반</string>
     <string name="settings_group_play">게임</string>
     <string name="settings_group_manage">관리</string>
+    <string name="settings_game_recorder_resolution_title">녹화 해상도</string>
+    <string name="settings_game_recorder_resolution_native">게임과 동일</string>
+    <string name="settings_game_recorder_fps_title">녹화 FPS</string>
+    <string name="settings_game_recorder_quality_title">녹화 품질</string>
+    <string name="settings_game_recorder_quality_low">낮음</string>
+    <string name="settings_game_recorder_quality_medium">보통</string>
+    <string name="settings_game_recorder_quality_high">높음</string>
+    <string name="settings_game_recorder_audio_title">게임 소리 녹음</string>
+    <string name="recorder_options_start">녹화 시작</string>
+    <string name="settings_renderer_auto_name">자동 (권장)</string>
+    <string name="settings_renderer_auto_summary">이 기기에 가장 적합한 렌더러를 선택합니다. 현재: %1$s</string>
 </resources>

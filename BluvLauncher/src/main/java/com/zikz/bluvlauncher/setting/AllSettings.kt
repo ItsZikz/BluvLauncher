@@ -37,6 +37,9 @@ import com.zikz.bluvlauncher.setting.enums.GestureActionType
 import com.zikz.bluvlauncher.setting.enums.HomePageType
 import com.zikz.bluvlauncher.setting.enums.MirrorSourceType
 import com.zikz.bluvlauncher.setting.enums.MouseControlMode
+import com.zikz.bluvlauncher.setting.enums.RecorderFps
+import com.zikz.bluvlauncher.setting.enums.RecorderQuality
+import com.zikz.bluvlauncher.setting.enums.RecorderResolution
 import com.zikz.bluvlauncher.ui.control.HotbarRule
 import com.zikz.bluvlauncher.ui.control.gamepad.JoystickMode
 import com.zikz.bluvlauncher.ui.control.mouse.CENTER_HOTSPOT
@@ -50,7 +53,7 @@ object AllSettings : SettingsRegistry() {
     /**
      * 全局渲染器
      */
-    val renderer = stringSetting("renderer", "")
+    val renderer = stringSetting("renderer", com.zikz.bluvlauncher.game.renderer.AUTO_RENDERER_ID)
 
     /**
      * Vulkan 驱动器
@@ -449,6 +452,9 @@ object AllSettings : SettingsRegistry() {
      * Screen recording also captures internal game audio (Android 10+)
      */
     val recordGameAudio = boolSetting("recordGameAudio", true)
+    val recorderResolution = enumSetting("recorderResolution", RecorderResolution.NATIVE)
+    val recorderFps = enumSetting("recorderFps", RecorderFps.F30)
+    val recorderQuality = enumSetting("recorderQuality", RecorderQuality.MEDIUM)
 
     /**
      * The default Bluv wallpaper was installed (so it is not re-installed after the user deletes it)

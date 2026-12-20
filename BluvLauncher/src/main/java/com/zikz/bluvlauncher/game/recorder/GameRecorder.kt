@@ -21,6 +21,8 @@ package com.zikz.bluvlauncher.game.recorder
 import android.content.ContentValues
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Paint
+import android.graphics.Rect
 import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
@@ -36,6 +38,7 @@ import android.util.Log
 import android.view.PixelCopy
 import android.view.SurfaceView
 import android.view.TextureView
+import com.zikz.bluvlauncher.setting.AllSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -54,8 +57,8 @@ import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 
 private const val TAG = "GameRecorder"
-private const val FRAME_RATE = 30
-private const val VIDEO_BIT_RATE = 6_000_000 // 6 Mbps
+private const val MIN_VIDEO_BIT_RATE = 1_000_000L
+private const val MAX_VIDEO_BIT_RATE = 60_000_000L
 
 object GameRecorder {
     private val _state = MutableStateFlow(RecordingState.IDLE)
@@ -77,6 +80,14 @@ object GameRecorder {
     @Volatile private var pendingUri: android.net.Uri? = null
     @Volatile private var pendingFile: File? = null
 
+    // Output options (read from settings when recording starts)
+    @Volatile private var frameIntervalNs = 33_333_333L
+    @Volatile private var nextFrameAtNs = 0L
+    @Volatile private var outWidth = 0
+    @Volatile private var outHeight = 0
+    private var frameBitmap: Bitmap? = null
+    private val scalePaint = Paint(Paint.FILTER_BITMAP_FLAG)
+
     // Audio internal game (AudioPlaybackCapture)
     @Volatile private var projection: MediaProjection? = null
     @Volatile private var audioCapture: GameAudioCapture? = null
@@ -90,6 +101,24 @@ object GameRecorder {
         projection = null
     }
 
+    /** Output size: [RecorderResolution.NATIVE] follows the game view, otherwise the short side is the chosen height. */
+    private fun computeOutputSize(viewW: Int, viewH: Int): Pair<Int, Int> {
+        val target = AllSettings.recorderResolution.getValue().height
+        var w = viewW
+        var h = viewH
+        if (target > 0) {
+            //the short side of the video is the chosen height, the long side keeps the aspect ratio
+            if (viewW >= viewH) {
+                h = target
+                w = (viewW.toLong() * target / viewH).toInt()
+            } else {
+                w = target
+                h = (viewH.toLong() * target / viewW).toInt()
+            }
+        }
+        return Pair((w.coerceAtLeast(2) / 2) * 2, (h.coerceAtLeast(2) / 2) * 2)
+    }
+
     fun start(context: Context, withMic: Boolean = false, projection: MediaProjection? = null) {
         if (_state.value != RecordingState.IDLE) return
 
@@ -99,13 +128,20 @@ object GameRecorder {
             return
         }
 
-        val w = (view.width.coerceAtLeast(2) / 2) * 2
-        val h = (view.height.coerceAtLeast(2) / 2) * 2
+        val (w, h) = computeOutputSize(view.width.coerceAtLeast(2), view.height.coerceAtLeast(2))
+        val fps = AllSettings.recorderFps.getValue().fps
+        val bitRate = (w.toLong() * h * fps * AllSettings.recorderQuality.getValue().bitsPerPixel)
+            .toLong().coerceIn(MIN_VIDEO_BIT_RATE, MAX_VIDEO_BIT_RATE).toInt()
 
         try {
             val (uri, file) = createOutputEntry(context)
             pendingUri = uri
             pendingFile = file
+
+            outWidth = w
+            outHeight = h
+            frameIntervalNs = 1_000_000_000L / fps
+            nextFrameAtNs = 0L
 
             val internalAudio = projection != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
             this.projection = projection
@@ -134,8 +170,8 @@ object GameRecorder {
                 }
                 setVideoEncoder(MediaRecorder.VideoEncoder.H264)
                 setVideoSize(w, h)
-                setVideoFrameRate(FRAME_RATE)
-                setVideoEncodingBitRate(VIDEO_BIT_RATE)
+                setVideoFrameRate(fps)
+                setVideoEncodingBitRate(bitRate)
                 if (internalAudio) {
                     setOutputFile(videoTemp!!.path)
                 } else {
@@ -163,7 +199,8 @@ object GameRecorder {
                 }
             }
 
-            captureThread = HandlerThread("GameRecorder-Capture").also { it.start() }
+            //low priority so the capture does not compete with the game render thread
+            captureThread = HandlerThread("GameRecorder-Capture", android.os.Process.THREAD_PRIORITY_BACKGROUND).also { it.start() }
             captureHandler = Handler(captureThread!!.looper)
 
             isCapturing.set(true)
@@ -176,7 +213,7 @@ object GameRecorder {
 
             scheduleNextFrame()
 
-            Log.i(TAG, "Recording started ${w}x${h} mic=$withMic")
+            Log.i(TAG, "Recording started ${w}x${h}@$fps ${bitRate / 1000}kbps mic=$withMic")
         } catch (e: Exception) {
             Log.e(TAG, "Failed to start recording: ${e.message}")
             cleanup()
@@ -206,6 +243,7 @@ object GameRecorder {
             resumeTimeMs = System.currentTimeMillis()
             startTimerTick()
             _state.value = RecordingState.RECORDING
+            nextFrameAtNs = 0L
             scheduleNextFrame()
             Log.i(TAG, "Recording resumed")
         } catch (e: Exception) {
@@ -228,7 +266,11 @@ object GameRecorder {
 
     private fun scheduleNextFrame() {
         if (!isCapturing.get() || _state.value != RecordingState.RECORDING) return
-        captureHandler?.postDelayed({ captureFrame() }, (1000L / FRAME_RATE))
+        val now = System.nanoTime()
+        if (nextFrameAtNs == 0L) nextFrameAtNs = now
+        nextFrameAtNs += frameIntervalNs
+        if (nextFrameAtNs < now) nextFrameAtNs = now //fell behind: do not catch up with a burst
+        captureHandler?.postDelayed({ captureFrame() }, (nextFrameAtNs - now) / 1_000_000L)
     }
 
     private fun captureFrame() {
@@ -247,20 +289,26 @@ object GameRecorder {
     }
 
     private fun captureFromSurfaceView(sv: SurfaceView, out: android.view.Surface) {
-        val w = sv.width.coerceAtLeast(1)
-        val h = sv.height.coerceAtLeast(1)
-        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val handler = captureHandler ?: return
+        //PixelCopy scales straight to the output size, so a lower resolution means less copy work
+        val bmp = obtainFrameBitmap(outWidth.coerceAtLeast(2), outHeight.coerceAtLeast(2))
         PixelCopy.request(sv, bmp, { result ->
             if (result == PixelCopy.SUCCESS) drawToSurface(bmp, out)
-            bmp.recycle()
             scheduleNextFrame()
-        }, captureHandler!!)
+        }, handler)
     }
 
     private fun captureFromTextureView(tv: TextureView, out: android.view.Surface) {
-        val bmp = tv.getBitmap(tv.width.coerceAtLeast(1), tv.height.coerceAtLeast(1))
-        if (bmp != null) { drawToSurface(bmp, out); bmp.recycle() }
+        val bmp = obtainFrameBitmap(outWidth.coerceAtLeast(2), outHeight.coerceAtLeast(2))
+        if (tv.getBitmap(bmp) != null) drawToSurface(bmp, out)
         scheduleNextFrame()
+    }
+
+    /** Bitmap reused between frames (only touched from the capture thread). */
+    private fun obtainFrameBitmap(w: Int, h: Int): Bitmap {
+        val cur = frameBitmap
+        if (cur != null && cur.width == w && cur.height == h && !cur.isRecycled) return cur
+        return Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { frameBitmap = it }
     }
 
     @Suppress("DEPRECATION")
@@ -272,7 +320,7 @@ object GameRecorder {
             } catch (_: Exception) {
                 surface.lockCanvas(null)
             }
-            canvas.drawBitmap(bmp, 0f, 0f, null)
+            canvas.drawBitmap(bmp, null, Rect(0, 0, canvas.width, canvas.height), scalePaint)
             surface.unlockCanvasAndPost(canvas)
         }.onFailure { Log.w(TAG, "drawToSurface failed: ${it.message}") }
     }
@@ -325,6 +373,7 @@ object GameRecorder {
             captureThread?.quit()
             captureThread = null
             captureHandler = null
+            frameBitmap = null
             pendingUri = null
             pendingFile = null
             timerJob?.cancel()
@@ -351,6 +400,7 @@ object GameRecorder {
         captureThread?.quit()
         captureThread = null
         captureHandler = null
+        frameBitmap = null
         timerJob?.cancel()
         timerJob = null
         _elapsedMs.value = 0L

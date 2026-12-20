@@ -1,0 +1,103 @@
+From 81f42c443eed456a362747838d5d1acd88525fa1 Mon Sep 17 00:00:00 2001
+From: ItsZikz <zikz@users.noreply.github.com>
+Date: Sat, 19 Dec 2026 19:37:15 +0000
+Subject: [PATCH] UI: liquid glass lebih hitam ala Cryogenic, wallpaper tetap
+ jelas dan transparan
+
+---
+ .../zikz/bluvlauncher/ui/components/Colors.kt  |  7 +++++--
+ .../bluvlauncher/ui/components/LiquidGlass.kt  | 18 +++++++++---------
+ .../content/elements/LauncherElements.kt       |  6 +++---
+ 3 files changed, 17 insertions(+), 14 deletions(-)
+
+diff --git a/BluvLauncher/src/main/java/com/zikz/bluvlauncher/ui/components/Colors.kt b/BluvLauncher/src/main/java/com/zikz/bluvlauncher/ui/components/Colors.kt
+index 5f58fdf..7fc718a 100644
+--- a/BluvLauncher/src/main/java/com/zikz/bluvlauncher/ui/components/Colors.kt
++++ b/BluvLauncher/src/main/java/com/zikz/bluvlauncher/ui/components/Colors.kt
+@@ -46,10 +46,13 @@ fun influencedByBackgroundColor(
+     enabled: Boolean = true
+ ): Color {
+     //Liquid glass: the glass itself is tinted nearly black so text stays crisp on any wallpaper
+-    val glassBase = if (AllSettings.liquidGlass.state) lerp(color, Color.Black, 0.88f) else color
++    //Cryogenic-style: near-black tint, but kept translucent (min alpha) so the wallpaper stays clearly visible through the glass
++    val liquid = AllSettings.liquidGlass.state
++    val glassBase = if (liquid) lerp(color, Color.Black, 0.94f) else color
++    val glassAlpha = if (liquid) influencedAlpha.coerceIn(0.42f, 1f) else influencedAlpha
+     return influencedByBackground(
+         value = color,
+-        influenced = glassBase.copy(alpha = influencedAlpha),
++        influenced = glassBase.copy(alpha = glassAlpha),
+         enabled = enabled
+     )
+ }
+diff --git a/BluvLauncher/src/main/java/com/zikz/bluvlauncher/ui/components/LiquidGlass.kt b/BluvLauncher/src/main/java/com/zikz/bluvlauncher/ui/components/LiquidGlass.kt
+index f84972b..89dd1f3 100644
+--- a/BluvLauncher/src/main/java/com/zikz/bluvlauncher/ui/components/LiquidGlass.kt
++++ b/BluvLauncher/src/main/java/com/zikz/bluvlauncher/ui/components/LiquidGlass.kt
+@@ -39,13 +39,13 @@ fun liquidGlassBorder(): BorderStroke? {
+     val g = LocalAccentGradient.current
+     //Light catches the top-left rim, the accent glows along the bottom-right edge
+     return BorderStroke(
+-        width = 1.dp,
++        width = 1.2.dp,
+         brush = Brush.linearGradient(
+             colorStops = arrayOf(
+-                0.0f to Color.White.copy(alpha = 0.55f),
+-                0.30f to g.start.copy(alpha = 0.28f),
+-                0.65f to Color.White.copy(alpha = 0.05f),
+-                1.0f to g.end.copy(alpha = 0.38f),
++                0.0f to Color.White.copy(alpha = 0.70f),
++                0.28f to g.start.copy(alpha = 0.55f),
++                0.62f to Color.White.copy(alpha = 0.08f),
++                1.0f to g.end.copy(alpha = 0.70f),
+             )
+         )
+     )
+@@ -60,10 +60,10 @@ fun Modifier.liquidSheen(): Modifier {
+     return this.background(
+         Brush.linearGradient(
+             colorStops = arrayOf(
+-                0.0f to Color.White.copy(alpha = 0.12f),
+-                0.40f to g.start.copy(alpha = 0.06f),
+-                0.75f to Color.Black.copy(alpha = 0.18f),
+-                1.0f to g.end.copy(alpha = 0.10f),
++                0.0f to Color.White.copy(alpha = 0.10f),
++                0.35f to g.start.copy(alpha = 0.05f),
++                0.75f to Color.Black.copy(alpha = 0.22f),
++                1.0f to g.end.copy(alpha = 0.08f),
+             )
+         )
+     )
+diff --git a/BluvLauncher/src/main/java/com/zikz/bluvlauncher/ui/screens/content/elements/LauncherElements.kt b/BluvLauncher/src/main/java/com/zikz/bluvlauncher/ui/screens/content/elements/LauncherElements.kt
+index bbc1622..9e755bc 100644
+--- a/BluvLauncher/src/main/java/com/zikz/bluvlauncher/ui/screens/content/elements/LauncherElements.kt
++++ b/BluvLauncher/src/main/java/com/zikz/bluvlauncher/ui/screens/content/elements/LauncherElements.kt
+@@ -396,14 +396,14 @@ fun Background(
+                 }
+             }
+             if (AllSettings.liquidGlass.state) {
+-                //liquid glass: deep black scrim with a soft vertical falloff + accent gradient tint
++                //liquid glass: very light scrim (wallpaper stays sharp and visible), faint falloff at the edges + subtle accent tint
+                 val accent = LocalAccentGradient.current
+                 Box(
+                     modifier = Modifier
+                         .fillMaxSize()
+                         .background(
+                             Brush.verticalGradient(
+-                                listOf(Color.Black.copy(alpha = 0.50f), Color.Black.copy(alpha = 0.34f), Color.Black.copy(alpha = 0.62f))
++                                listOf(Color.Black.copy(alpha = 0.22f), Color.Black.copy(alpha = 0.06f), Color.Black.copy(alpha = 0.34f))
+                             )
+                         )
+                 )
+@@ -412,7 +412,7 @@ fun Background(
+                         .fillMaxSize()
+                         .background(
+                             Brush.linearGradient(
+-                                listOf(accent.start.copy(alpha = 0.20f), Color.Transparent, accent.end.copy(alpha = 0.22f))
++                                listOf(accent.start.copy(alpha = 0.07f), Color.Transparent, accent.end.copy(alpha = 0.08f))
+                             )
+                         )
+                 )
+-- 
+2.43.0
+

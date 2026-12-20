@@ -1626,4 +1626,15 @@
     <string name="settings_group_general">Genel</string>
     <string name="settings_group_play">Oyun</string>
     <string name="settings_group_manage">Yönetim</string>
+    <string name="settings_game_recorder_resolution_title">Kayıt çözünürlüğü</string>
+    <string name="settings_game_recorder_resolution_native">Oyunla aynı</string>
+    <string name="settings_game_recorder_fps_title">Kayıt FPS</string>
+    <string name="settings_game_recorder_quality_title">Kayıt kalitesi</string>
+    <string name="settings_game_recorder_quality_low">Düşük</string>
+    <string name="settings_game_recorder_quality_medium">Orta</string>
+    <string name="settings_game_recorder_quality_high">Yüksek</string>
+    <string name="settings_game_recorder_audio_title">Oyun sesini kaydet</string>
+    <string name="recorder_options_start">Kaydı başlat</string>
+    <string name="settings_renderer_auto_name">Otomatik (önerilen)</string>
+    <string name="settings_renderer_auto_summary">Bu cihaz için en iyi oluşturucuyu seçer. Şu an: %1$s</string>
 </resources>

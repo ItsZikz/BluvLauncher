@@ -71,4 +71,15 @@
     <string name="settings_group_general">通用</string>
     <string name="settings_group_play">游戏</string>
     <string name="settings_group_manage">管理</string>
+    <string name="settings_game_recorder_resolution_title">录制分辨率</string>
+    <string name="settings_game_recorder_resolution_native">与游戏相同</string>
+    <string name="settings_game_recorder_fps_title">录制帧率</string>
+    <string name="settings_game_recorder_quality_title">录制画质</string>
+    <string name="settings_game_recorder_quality_low">低</string>
+    <string name="settings_game_recorder_quality_medium">中</string>
+    <string name="settings_game_recorder_quality_high">高</string>
+    <string name="settings_game_recorder_audio_title">录制游戏声音</string>
+    <string name="recorder_options_start">开始录制</string>
+    <string name="settings_renderer_auto_name">自动(推荐)</string>
+    <string name="settings_renderer_auto_summary">为此设备选择最佳渲染器。当前:%1$s</string>
 </resources>

@@ -1308,4 +1308,15 @@
     <string name="settings_group_general">Umum</string>
     <string name="settings_group_play">Permainan</string>
     <string name="settings_group_manage">Kelola</string>
+    <string name="settings_game_recorder_resolution_title">Resolusi perekam</string>
+    <string name="settings_game_recorder_resolution_native">Sama seperti game</string>
+    <string name="settings_game_recorder_fps_title">FPS perekam</string>
+    <string name="settings_game_recorder_quality_title">Kualitas perekam</string>
+    <string name="settings_game_recorder_quality_low">Rendah</string>
+    <string name="settings_game_recorder_quality_medium">Sedang</string>
+    <string name="settings_game_recorder_quality_high">Tinggi</string>
+    <string name="settings_game_recorder_audio_title">Rekam audio game</string>
+    <string name="recorder_options_start">Mulai merekam</string>
+    <string name="settings_renderer_auto_name">Otomatis (disarankan)</string>
+    <string name="settings_renderer_auto_summary">Memilih renderer terbaik untuk perangkat ini. Saat ini: %1$s</string>
 </resources>

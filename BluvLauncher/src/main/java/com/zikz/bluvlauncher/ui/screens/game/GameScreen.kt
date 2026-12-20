@@ -564,6 +564,35 @@ fun GameScreen(
             GameRecorder.start(context)
         }
     }
+    var showRecorderOptions by remember { mutableStateOf(false) }
+    val beginRecording: () -> Unit = {
+        if (AllSettings.recordGameAudio.getValue() && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            val granted = androidx.core.content.ContextCompat.checkSelfPermission(
+                context, android.Manifest.permission.RECORD_AUDIO
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            if (granted) {
+                val mpm = context.getSystemService(android.content.Context.MEDIA_PROJECTION_SERVICE) as android.media.projection.MediaProjectionManager
+                projectionLauncher.launch(mpm.createScreenCaptureIntent())
+            } else {
+                audioPermissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
+            }
+        } else {
+            GameRecorder.start(context)
+        }
+        eventViewModel.sendToast(
+            androidText(R.string.recorder_started),
+            android.widget.Toast.LENGTH_SHORT
+        )
+    }
+    if (showRecorderOptions) {
+        com.zikz.bluvlauncher.ui.screens.game.elements.RecorderOptionsDialog(
+            onStart = {
+                showRecorderOptions = false
+                beginRecording()
+            },
+            onDismiss = { showRecorderOptions = false }
+        )
+    }
     val recordingState by GameRecorder.state.collectAsStateWithLifecycle()
     val elapsedMs by GameRecorder.elapsedMs.collectAsStateWithLifecycle()
     val cursorMode by ZLBridgeStates.cursorMode.collectAsStateWithLifecycle()
@@ -769,25 +798,7 @@ fun GameScreen(
             },
             onStartRecording = {
                 viewModel.gameMenuState = MenuState.HIDE
-                if (recordingState == RecordingState.IDLE) {
-                    if (AllSettings.recordGameAudio.getValue() && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-                        val granted = androidx.core.content.ContextCompat.checkSelfPermission(
-                            context, android.Manifest.permission.RECORD_AUDIO
-                        ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-                        if (granted) {
-                            val mpm = context.getSystemService(android.content.Context.MEDIA_PROJECTION_SERVICE) as android.media.projection.MediaProjectionManager
-                            projectionLauncher.launch(mpm.createScreenCaptureIntent())
-                        } else {
-                            audioPermissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
-                        }
-                    } else {
-                        GameRecorder.start(context)
-                    }
-                    eventViewModel.sendToast(
-                        androidText(R.string.recorder_started),
-                        android.widget.Toast.LENGTH_SHORT
-                    )
-                }
+                if (recordingState == RecordingState.IDLE) showRecorderOptions = true
             },
             onSendKeycode = { viewModel.sendKeycodeState = SendKeycodeState.ShowDialog },
             onReplacementControl = { viewModel.replacementControlState = ReplacementControlState.Show },

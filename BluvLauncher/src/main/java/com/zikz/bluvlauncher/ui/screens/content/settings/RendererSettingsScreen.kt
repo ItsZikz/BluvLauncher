@@ -73,6 +73,7 @@ import kotlinx.coroutines.withContext
 import com.zikz.bluvlauncher.game.plugin.driver.Driver
 import com.zikz.bluvlauncher.game.plugin.driver.DriverPluginManager
 import com.zikz.bluvlauncher.game.plugin.renderer_v2.RendererV2Data
+import com.zikz.bluvlauncher.game.renderer.AutoRenderer
 import com.zikz.bluvlauncher.game.renderer.RendererInterface
 import com.zikz.bluvlauncher.game.renderer.Renderers
 import com.zikz.bluvlauncher.game.renderer.renderers.KopperZinkRenderer
@@ -118,23 +119,10 @@ fun RendererSettingsScreen(
     ) { isVisible ->
         val context = LocalContext.current
         var showMobileGluesSettings by remember { mutableStateOf(false) }
-        var showBenchmark by remember { mutableStateOf(false) }
         var driverToDelete by remember { mutableStateOf<Driver?>(null) }
 
         if (showMobileGluesSettings) {
             MobileGluesSettingsDialog(onDismissRequest = { showMobileGluesSettings = false })
-        }
-
-        if (showBenchmark) {
-            Dialog(
-                onDismissRequest = { showBenchmark = false },
-                properties = DialogProperties(usePlatformDefaultWidth = false)
-            ) {
-                RendererBenchmarkOverlay(
-                    availableRenderers = Renderers.getRenderers(),
-                    onDismiss = { showBenchmark = false }
-                )
-            }
         }
 
         driverToDelete?.let { driver ->
@@ -167,12 +155,6 @@ fun RendererSettingsScreen(
                         .fillMaxWidth()
                         .offset { IntOffset(x = 0, y = yOffset.roundToPx()) }
                 ) {
-                    RunBenchmarkPill(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 12.dp),
-                        onClick = { showBenchmark = true }
-                    )
                     val currentRendererId = AllSettings.renderer.state
                     val v2PluginEnvUnits = remember(currentRendererId) {
                         Renderers.getRenderers()
@@ -186,14 +168,26 @@ fun RendererSettingsScreen(
                         modifier = Modifier.fillMaxWidth(),
                         position = CardPosition.Top,
                         unit = AllSettings.renderer,
-                        items = Renderers.getRenderers(),
+                        items = listOf<RendererInterface>(AutoRenderer) + Renderers.getRenderers(),
                         title = stringResource(R.string.settings_renderer_global_renderer_title),
                         summary = stringResource(R.string.settings_renderer_global_renderer_summary),
-                        getItemText = { it.getRendererName() },
+                        getItemText = {
+                            if (it === AutoRenderer) stringResource(R.string.settings_renderer_auto_name)
+                            else it.getRendererName()
+                        },
                         getItemId = { it.getUniqueIdentifier() },
                         getItemSummary = { renderer ->
                             Column {
-                                RendererSummaryLayout(renderer)
+                                if (renderer === AutoRenderer) {
+                                    val picked = remember { AutoRenderer.pick(Renderers.getRenderers()).getRendererName() }
+                                    Text(
+                                        modifier = Modifier.alpha(0.7f),
+                                        text = stringResource(R.string.settings_renderer_auto_summary, picked),
+                                        style = MaterialTheme.typography.labelSmall
+                                    )
+                                } else {
+                                    RendererSummaryLayout(renderer)
+                                }
                                 if (renderer.getRendererName() == "MobileGlues") {
                                     val hasConfig = remember { MobileGluesConfig.load() != null }
                                     if (hasConfig) {
@@ -464,7 +458,7 @@ fun RendererSettingsScreen(
                         )
                     }
 
-                    val isKopperZinkSelected = AllSettings.renderer.state == KopperZinkRenderer.getUniqueIdentifier()
+                    val isKopperZinkSelected = Renderers.resolveId(AllSettings.renderer.state) == KopperZinkRenderer.getUniqueIdentifier()
                     var surfaceViewAutoDisabledAlert by remember { mutableStateOf(false) }
 
                     LaunchedEffect(isKopperZinkSelected) {
@@ -571,48 +565,6 @@ fun DriverSummaryLayout(driver: Driver) {
             Text(
                 modifier = Modifier.alpha(0.7f),
                 text = text, style = MaterialTheme.typography.labelSmall
-            )
-        }
-    }
-}
-
-@Composable
-private fun RunBenchmarkPill(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val colorScheme = MaterialTheme.colorScheme
-    val gradient = remember(colorScheme) {
-        Brush.horizontalGradient(
-            listOf(colorScheme.primary, colorScheme.tertiary)
-        )
-    }
-
-    Surface(
-        modifier = modifier,
-        shape = CircleShape,
-        color = Color.Transparent,
-        shadowElevation = 3.dp,
-        onClick = onClick
-    ) {
-        Row(
-            modifier = Modifier
-                .background(brush = gradient, shape = CircleShape)
-                .padding(horizontal = 20.dp, vertical = 14.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_rocket_launch_filled),
-                contentDescription = null,
-                tint = colorScheme.onPrimary,
-                modifier = Modifier.size(20.dp)
-            )
-            Text(
-                modifier = Modifier.padding(start = 10.dp),
-                text = stringResource(R.string.benchmark_run),
-                style = MaterialTheme.typography.titleSmall,
-                color = colorScheme.onPrimary
             )
         }
     }

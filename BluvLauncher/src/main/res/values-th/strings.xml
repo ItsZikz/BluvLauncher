@@ -419,4 +419,15 @@
     <string name="settings_group_general">ทั่วไป</string>
     <string name="settings_group_play">เกม</string>
     <string name="settings_group_manage">การจัดการ</string>
+    <string name="settings_game_recorder_resolution_title">ความละเอียดการบันทึก</string>
+    <string name="settings_game_recorder_resolution_native">เท่ากับเกม</string>
+    <string name="settings_game_recorder_fps_title">FPS การบันทึก</string>
+    <string name="settings_game_recorder_quality_title">คุณภาพการบันทึก</string>
+    <string name="settings_game_recorder_quality_low">ต่ำ</string>
+    <string name="settings_game_recorder_quality_medium">ปานกลาง</string>
+    <string name="settings_game_recorder_quality_high">สูง</string>
+    <string name="settings_game_recorder_audio_title">บันทึกเสียงเกม</string>
+    <string name="recorder_options_start">เริ่มบันทึก</string>
+    <string name="settings_renderer_auto_name">อัตโนมัติ (แนะนำ)</string>
+    <string name="settings_renderer_auto_summary">เลือกตัวเรนเดอร์ที่ดีที่สุดสำหรับอุปกรณ์นี้ ขณะนี้: %1$s</string>
 </resources>

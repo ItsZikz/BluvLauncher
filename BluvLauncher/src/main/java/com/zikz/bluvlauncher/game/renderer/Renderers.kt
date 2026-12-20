@@ -95,13 +95,22 @@ object Renderers {
      */
     fun setCurrentRenderer(uniqueIdentifier: String, retryToFirstOnFailure: Boolean = true) {
         if (!isInitialized) throw IllegalStateException("Uninitialized renderer!")
-        currentRenderer = renderers.find { it.getUniqueIdentifier() == uniqueIdentifier } ?: run {
+        val targetId = resolveId(uniqueIdentifier)
+        currentRenderer = renderers.find { it.getUniqueIdentifier() == targetId } ?: run {
             if (retryToFirstOnFailure) {
                 val renderer = renderers[0]
                 Logger.warning(TAG, "Incompatible renderer $uniqueIdentifier will be replaced with ${renderer.getUniqueIdentifier()} (${renderer.getRendererName()})")
                 renderer
             } else null
         }
+    }
+
+    /**
+     * 将“自动”标识符换成实际会使用的渲染器 ID，其他 ID 原样返回
+     */
+    fun resolveId(uniqueIdentifier: String): String {
+        if (!AutoRenderer.isAuto(uniqueIdentifier) || renderers.isEmpty()) return uniqueIdentifier
+        return AutoRenderer.pick(renderers).getUniqueIdentifier()
     }
 
     /**

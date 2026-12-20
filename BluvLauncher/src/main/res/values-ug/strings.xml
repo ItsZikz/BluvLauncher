@@ -122,4 +122,15 @@
     <string name="settings_group_general">ئادەتتىكى</string>
     <string name="settings_group_play">ئويۇن</string>
     <string name="settings_group_manage">باشقۇرۇش</string>
+    <string name="settings_game_recorder_resolution_title">خاتىرىلەش ئېنىقلىقى</string>
+    <string name="settings_game_recorder_resolution_native">ئويۇنغا ئوخشاش</string>
+    <string name="settings_game_recorder_fps_title">خاتىرىلەش FPS</string>
+    <string name="settings_game_recorder_quality_title">خاتىرىلەش سۈپىتى</string>
+    <string name="settings_game_recorder_quality_low">تۆۋەن</string>
+    <string name="settings_game_recorder_quality_medium">ئوتتۇرا</string>
+    <string name="settings_game_recorder_quality_high">يۇقىرى</string>
+    <string name="settings_game_recorder_audio_title">ئويۇن ئاۋازىنى خاتىرىلەش</string>
+    <string name="recorder_options_start">خاتىرىلەشنى باشلاش</string>
+    <string name="settings_renderer_auto_name">ئاپتوماتىك (تەۋسىيە)</string>
+    <string name="settings_renderer_auto_summary">بۇ ئۈسكۈنىگە ئەڭ ماس رېندېرلىغۇچنى تاللايدۇ. ھازىر: %1$s</string>
 </resources>

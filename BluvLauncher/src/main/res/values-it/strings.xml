@@ -220,4 +220,15 @@
     <string name="settings_group_general">Generale</string>
     <string name="settings_group_play">Gioco</string>
     <string name="settings_group_manage">Gestione</string>
+    <string name="settings_game_recorder_resolution_title">Risoluzione di registrazione</string>
+    <string name="settings_game_recorder_resolution_native">Come il gioco</string>
+    <string name="settings_game_recorder_fps_title">FPS di registrazione</string>
+    <string name="settings_game_recorder_quality_title">Qualità di registrazione</string>
+    <string name="settings_game_recorder_quality_low">Bassa</string>
+    <string name="settings_game_recorder_quality_medium">Media</string>
+    <string name="settings_game_recorder_quality_high">Alta</string>
+    <string name="settings_game_recorder_audio_title">Registra l\'audio del gioco</string>
+    <string name="recorder_options_start">Avvia registrazione</string>
+    <string name="settings_renderer_auto_name">Automatico (consigliato)</string>
+    <string name="settings_renderer_auto_summary">Sceglie il miglior renderer per questo dispositivo. Ora: %1$s</string>
 </resources>

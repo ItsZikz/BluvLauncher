@@ -1687,4 +1687,15 @@
     <string name="settings_group_general">Chung</string>
     <string name="settings_group_play">Trò chơi</string>
     <string name="settings_group_manage">Quản lý</string>
+    <string name="settings_game_recorder_resolution_title">Độ phân giải quay</string>
+    <string name="settings_game_recorder_resolution_native">Giống trong game</string>
+    <string name="settings_game_recorder_fps_title">FPS khi quay</string>
+    <string name="settings_game_recorder_quality_title">Chất lượng quay</string>
+    <string name="settings_game_recorder_quality_low">Thấp</string>
+    <string name="settings_game_recorder_quality_medium">Trung bình</string>
+    <string name="settings_game_recorder_quality_high">Cao</string>
+    <string name="settings_game_recorder_audio_title">Ghi âm thanh game</string>
+    <string name="recorder_options_start">Bắt đầu quay</string>
+    <string name="settings_renderer_auto_name">Tự động (khuyến nghị)</string>
+    <string name="settings_renderer_auto_summary">Chọn trình kết xuất tốt nhất cho thiết bị này. Hiện tại: %1$s</string>
 </resources>

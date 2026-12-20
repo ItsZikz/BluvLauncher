@@ -1715,4 +1715,15 @@
     <string name="settings_group_general">General</string>
     <string name="settings_group_play">Gameplay</string>
     <string name="settings_group_manage">Manage</string>
+    <string name="settings_game_recorder_resolution_title">Recording resolution</string>
+    <string name="settings_game_recorder_resolution_native">Same as game</string>
+    <string name="settings_game_recorder_fps_title">Recording FPS</string>
+    <string name="settings_game_recorder_quality_title">Recording quality</string>
+    <string name="settings_game_recorder_quality_low">Low</string>
+    <string name="settings_game_recorder_quality_medium">Medium</string>
+    <string name="settings_game_recorder_quality_high">High</string>
+    <string name="settings_game_recorder_audio_title">Record game audio</string>
+    <string name="recorder_options_start">Start recording</string>
+    <string name="settings_renderer_auto_name">Automatic (recommended)</string>
+    <string name="settings_renderer_auto_summary">Picks the best renderer for this device. Currently: %1$s</string>
 </resources>

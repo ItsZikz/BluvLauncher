@@ -353,6 +353,7 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener, SurfaceHolde
         super.onCreate(savedInstanceState)
         //加载渲染器
         Renderers.init()
+        com.zikz.bluvlauncher.game.renderer.AutoRenderer.setup(this)
         //加载插件
         PluginLoader.loadAllPlugins(this, false)
         refreshData()
@@ -384,7 +385,7 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener, SurfaceHolde
                         logPath,
                         gameHome = getGameHome(),
                         allocatedRamMb = AllSettings.ramAllocation.getValue() ?: 0,
-                        renderer = AllSettings.renderer.getValue()
+                        renderer = Renderers.resolveId(AllSettings.renderer.getValue())
                     )
                 } else {
                     //重启启动器

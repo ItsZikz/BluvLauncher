@@ -32,3 +32,5 @@
 - Tombol menu melayang di game dan editor kontrol memakai ikon cincin Bluv yang baru.
 - Liquid glass lebih gelap dengan variasi gradien lembut; efeknya sendiri tidak berubah.
 - String baru diterjemahkan ke semua bahasa yang didukung.
+- Perekam layar: dialog sebelum merekam untuk memilih resolusi (sama seperti game, 480p, 720p, 1080p, 1440p), FPS (24, 30, 60), kualitas (rendah, sedang, tinggi), dan apakah audio game direkam. Resolusi lebih rendah juga membuat perekaman lebih ringan untuk game.
+- Renderer: opsi baru "Otomatis", sekarang jadi default. Memilih renderer bawaan terbaik untuk perangkatmu (GPU, level OpenGL ES, Vulkan, RAM) saat game dijalankan, dan kamu tetap bisa memilih renderer apa pun secara manual. Tombol "Run Benchmark" dihapus.
