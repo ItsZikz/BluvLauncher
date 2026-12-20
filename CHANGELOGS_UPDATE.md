@@ -13,7 +13,7 @@
 - Every photo/video slot has an opacity slider and a Fill / Fit / Stretch option, so pictures are no longer cut off.
 - The changelog now follows your language (English, Indonesian, Turkish) and falls back to English.
 - File manager: the search field is no longer squeezed out by the toolbar (action buttons are icon-only), and the list sits higher with tighter spacing.
-- Rebranded as **Bluv Launcher** by Zikz, based on Zalith Launcher 2 Plus by Star1xr (itself based on Zalith Launcher 2 by MovTery).
+- Rebranded as **Bluv Launcher** by ItsZikz (Rozik), based on Zalith Launcher 2 Plus by Star1xr (itself based on Zalith Launcher 2 by MovTery).
 - New design language: shape radii tuned per component, Oxanium font, darker liquid-glass surfaces (default), no blur.
 - New layout: header chips, a labeled navigation dock, a hero + install card and a wide play bar on the home page; labeled section lists in Settings, Download and Version settings.
 - Redesigned task menu, account cards, file manager, multiplayer page and in-game menu.

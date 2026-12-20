@@ -29,7 +29,7 @@
 
 > **Bluv Launcher** is an unofficial build based on [Zalith Launcher 2 Plus](https://github.com/Star1xr/ZalithLauncher2Plus) by **Star1xr**,
 > which is itself based on [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2) by **MovTery** and contributors.
-> Bluv Launcher is maintained by **Zikz**. It is **not** an official Zalith Launcher release and is **not** affiliated with Mojang or Microsoft.
+> Bluv Launcher is maintained by **ItsZikz (Rozik)**. It is **not** an official Zalith Launcher release and is **not** affiliated with Mojang or Microsoft.
 
 ## Updates
 
@@ -189,7 +189,7 @@ Bluv Launcher is currently developed by its maintainer alone and is not taking o
 ## License and credits
 
 Bluv Launcher is licensed under the **GNU General Public License v3.0**, see [LICENSE](LICENSE).
-Original code © MovTery and Zalith Launcher 2 contributors; Zalith Launcher 2 Plus modifications © Star1xr; Bluv Launcher modifications © Zikz.
+Original code © MovTery and Zalith Launcher 2 contributors; Zalith Launcher 2 Plus modifications © Star1xr; Bluv Launcher modifications © ItsZikz (Rozik).
 As required by the GPL, original copyright notices are preserved in the source files.
 
 Thanks to Star1xr (Zalith Launcher 2 Plus), MovTery (Zalith Launcher 2), PojavLauncher, FCL, HMCL, MobileGlues, GL4ES, LTW, Mesa/Turnip,

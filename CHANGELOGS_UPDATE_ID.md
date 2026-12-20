@@ -13,7 +13,7 @@
 - Changelog mengikuti bahasa (Inggris, Indonesia, Turki) dan kembali ke bahasa Inggris jika file bahasa tidak tersedia.
 - File manager: kolom pencarian tidak lagi terdorong keluar oleh toolbar (tombol aksi berupa ikon), dan daftar file lebih ke atas dengan jarak lebih rapat.
 
-- Rebrand menjadi **Bluv Launcher** oleh Zikz, berbasis Zalith Launcher 2 Plus oleh Star1xr (yang berbasis Zalith Launcher 2 oleh MovTery).
+- Rebrand menjadi **Bluv Launcher** oleh ItsZikz (Rozik), berbasis Zalith Launcher 2 Plus oleh Star1xr (yang berbasis Zalith Launcher 2 oleh MovTery).
 - Bahasa desain baru: radius bentuk per komponen, font Oxanium, permukaan liquid-glass lebih gelap (default), tanpa blur.
 - Tata letak baru: chip header, dock navigasi, kartu hero + kartu pasang, dan bar putar di halaman utama; daftar bagian berlabel di Pengaturan, Unduh, dan pengaturan Versi.
 - Menu tugas, kartu akun, file manager, halaman multiplayer, dan menu dalam game didesain ulang.
