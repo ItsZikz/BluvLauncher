@@ -44,6 +44,7 @@ import com.zikz.bluvlauncher.ui.AndroidStringText
 import com.zikz.bluvlauncher.ui.androidText
 import com.zikz.bluvlauncher.ui.screens.content.elements.MicrosoftLoginOperation
 import com.zikz.bluvlauncher.utils.copyText
+import com.zikz.bluvlauncher.ui.screens.content.elements.MicrosoftDeviceCodeState
 import com.zikz.bluvlauncher.utils.logging.Logger
 import com.zikz.bluvlauncher.utils.network.toLocal
 import com.zikz.bluvlauncher.viewmodel.ErrorViewModel
@@ -127,21 +128,27 @@ fun microsoftLogin(
                 androidText(R.string.account_microsoft_coped_device_code, deviceCode.userCode),
                 Toast.LENGTH_SHORT
             )
-            toWeb(deviceCode.verificationUrl)
-            task.updateProgress(-1f)
-            task.updateMessage(androidText(R.string.account_microsoft_get_token, deviceCode.userCode))
-            val tokenResponse = getTokenResponse(deviceCode, coroutineContext) { time ->
-                (!checkIfInWebScreen()).also { exit ->
-                    if (exit && time > 0) {
-                        //如果已退出网页，则视为用户想要退出登录
-                        //弹出提示
-                        Logger.debug(TAG, "User left the web page during device code polling")
-                        showToast(
-                            androidText(R.string.account_microsoft_exit_by_user),
-                            Toast.LENGTH_LONG
-                        )
+            //Keep the code visible on screen while the user types it in on the Microsoft page
+            MicrosoftDeviceCodeState.code = deviceCode.userCode
+            val tokenResponse = try {
+                toWeb(deviceCode.verificationUrl)
+                task.updateProgress(-1f)
+                task.updateMessage(androidText(R.string.account_microsoft_get_token, deviceCode.userCode))
+                getTokenResponse(deviceCode, coroutineContext) { time ->
+                    (!checkIfInWebScreen()).also { exit ->
+                        if (exit && time > 0) {
+                            //如果已退出网页，则视为用户想要退出登录
+                            //弹出提示
+                            Logger.debug(TAG, "User left the web page during device code polling")
+                            showToast(
+                                androidText(R.string.account_microsoft_exit_by_user),
+                                Toast.LENGTH_LONG
+                            )
+                        }
                     }
                 }
+            } finally {
+                MicrosoftDeviceCodeState.code = null
             }
             backToMain()
             val account = microsoftAuth(

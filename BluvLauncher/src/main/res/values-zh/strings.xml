@@ -83,4 +83,15 @@
     <string name="settings_renderer_auto_name">自动(推荐)</string>
     <string name="settings_renderer_auto_summary">为此设备选择最佳渲染器。当前:%1$s</string>
     <string name="about_acknowledgements_natzxdev_text">%s 使用了 Natzxdev 和 Ority Team 的录制前选项逻辑</string>
+    <string name="download_assets_filter_game_version_stable">稳定版</string>
+    <string name="download_assets_filter_game_version_snapshots">快照</string>
+    <string name="download_assets_filter_game_version_installed">已安装</string>
+    <string name="game_menu_option_disable_loading_popup">禁用加载弹窗</string>
+    <string name="account_type_ely_by">Ely.by</string>
+    <string name="account_add_server_quick_ely_by">快速添加：Ely.by</string>
+    <string name="settings_renderer_env_title">环境变量：%s</string>
+    <string name="settings_renderer_config_title">渲染器配置</string>
+    <string name="settings_renderer_fps_limit_title">帧率限制</string>
+    <string name="settings_renderer_fps_limit_summary">限制帧率以省电并降低发热。启用后默认使用屏幕刷新率</string>
+    <string name="account_microsoft_code_title">请在 Microsoft 页面输入此代码</string>
 </resources>

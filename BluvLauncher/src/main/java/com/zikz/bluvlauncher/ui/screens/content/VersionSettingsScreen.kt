@@ -43,6 +43,19 @@ import androidx.compose.material3.MaterialTheme
 import com.zikz.bluvlauncher.ui.components.SectionMenuItem
 import com.zikz.bluvlauncher.ui.components.sectionPanel
 import androidx.compose.material3.Text
+import com.zikz.bluvlauncher.ui.theme.onGradient
+import com.zikz.bluvlauncher.ui.theme.LocalAccentGradient
+import com.zikz.bluvlauncher.ui.screens.content.elements.VersionIconImage
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -247,6 +260,7 @@ fun VersionSettingsScreen(
                 isVisible = isVisible,
                 backStack = key.backStack,
                 versionsScreenKey = key.currentKey,
+                version = key.version,
                 canUpdateLoader = loaderInfo == null || loaderInfo.loader.autoDownloadable,
                 isUpdateLoader = loaderInfo != null && loaderInfo.loader.autoDownloadable,
                 modifier = Modifier.fillMaxHeight()
@@ -288,6 +302,7 @@ private fun TabMenu(
     isVisible: Boolean,
     backStack: NavBackStack<TitledNavKey>,
     versionsScreenKey: TitledNavKey?,
+    version: Version,
     canUpdateLoader: Boolean,
     isUpdateLoader: Boolean,
     modifier: Modifier = Modifier
@@ -302,7 +317,7 @@ private fun TabMenu(
     Column(
         modifier = modifier
             .fadeEdge(scrollState)
-            .width(184.dp)
+            .width(200.dp)
             .padding(start = 8.dp)
             .offset { IntOffset(x = xOffset.roundToPx(), y = 0) }
             .sectionPanel()
@@ -310,7 +325,8 @@ private fun TabMenu(
             .verticalScroll(scrollState),
         horizontalAlignment = Alignment.Start
     ) {
-        Spacer(modifier = Modifier.height(12.dp))
+        VersionTabHeader(version = version)
+        Spacer(modifier = Modifier.height(10.dp))
         settingItems.forEach { item ->
             if (item.key == NormalNavKey.Versions.UpdateLoader && !canUpdateLoader) {
                 //不支持自动更新安装，不放置“更新加载器/安装加载器”入口
@@ -327,7 +343,7 @@ private fun TabMenu(
                 )
             }
 
-            SectionMenuItem(
+            VersionTabItem(
                 selected = versionsScreenKey === item.key,
                 onClick = {
                     if (item.key == NormalNavKey.Versions.UpdateLoader) {
@@ -363,7 +379,78 @@ private fun TabMenu(
                 }
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(4.dp))
+        }
+    }
+}
+
+/** Identity block on top of the version tabs: icon, name and Minecraft / loader line. */
+@Composable
+private fun VersionTabHeader(version: Version) {
+    val accent = LocalAccentGradient.current
+    val name = remember(version) { version.getVersionName() }
+    val info = remember(version) { version.getVersionInfo() }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(accent.start.copy(alpha = 0.16f))
+            .padding(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        VersionIconImage(
+            modifier = Modifier
+                .size(38.dp)
+                .clip(RoundedCornerShape(10.dp)),
+            version = version
+        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
+                text = name,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1
+            )
+            info?.let {
+                Text(
+                    modifier = Modifier.alpha(0.7f),
+                    text = buildString {
+                        append(it.minecraftVersion)
+                        it.loaderInfo?.let { loader -> append(" · ").append(loader.loader.displayName) }
+                    },
+                    style = MaterialTheme.typography.labelSmall,
+                    maxLines = 1
+                )
+            }
+        }
+    }
+}
+
+/** One tab: rounded row, the selected one filled with the accent gradient. */
+@Composable
+private fun VersionTabItem(
+    selected: Boolean,
+    onClick: () -> Unit,
+    icon: @Composable () -> Unit,
+    label: @Composable () -> Unit
+) {
+    val accent = LocalAccentGradient.current
+    val contentColor = if (selected) accent.onGradient() else LocalContentColor.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(if (selected) accent.horizontal() else SolidColor(Color.Transparent))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        CompositionLocalProvider(LocalContentColor provides contentColor) {
+            icon()
+            Box(modifier = Modifier.weight(1f)) { label() }
         }
     }
 }

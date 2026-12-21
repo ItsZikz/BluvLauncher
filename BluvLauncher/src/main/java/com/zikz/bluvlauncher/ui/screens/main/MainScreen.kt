@@ -60,6 +60,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.zikz.bluvlauncher.ui.screens.content.elements.MicrosoftDeviceCodeBanner
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -265,7 +266,7 @@ fun MainScreen(
                             removes = screenBackStackModel.clearBeforeNavKeys,
                             screenKey = screenBackStackModel.settingsScreen
                         )
-                        screenBackStackModel.settingsScreen.navigateOnce(NormalNavKey.Settings.Control)
+                        screenBackStackModel.settingsScreen.navigateOnce(NormalNavKey.Settings.ControlManager)
                     },
                     toAccountScreen = {
                         screenBackStackModel.mainScreen.navigateTo(
@@ -291,6 +292,12 @@ fun MainScreen(
                         eventViewModel = eventViewModel,
                         modpackImportViewModel = modpackImportViewModel,
                         submitError = submitError
+                    )
+
+                    MicrosoftDeviceCodeBanner(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(bottom = 14.dp)
                     )
 
                     TaskMenu(

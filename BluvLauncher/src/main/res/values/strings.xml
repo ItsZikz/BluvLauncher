@@ -1727,4 +1727,5 @@
     <string name="recorder_options_start">Start recording</string>
     <string name="settings_renderer_auto_name">Automatic (recommended)</string>
     <string name="settings_renderer_auto_summary">Picks the best renderer for this device. Currently: %1$s</string>
+    <string name="account_microsoft_code_title">Enter this code on the Microsoft page</string>
 </resources>

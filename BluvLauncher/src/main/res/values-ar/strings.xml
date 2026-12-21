@@ -611,4 +611,15 @@
     <string name="settings_renderer_auto_name">تلقائي (موصى به)</string>
     <string name="settings_renderer_auto_summary">يختار أفضل مُصيِّر لهذا الجهاز. حاليًا: %1$s</string>
     <string name="about_acknowledgements_natzxdev_text">يستخدم %s منطق خيارات ما قبل التسجيل من Natzxdev وفريق Ority</string>
+    <string name="download_assets_filter_game_version_stable">مستقر</string>
+    <string name="download_assets_filter_game_version_snapshots">لقطات (Snapshots)</string>
+    <string name="download_assets_filter_game_version_installed">مثبّتة</string>
+    <string name="game_menu_option_disable_loading_popup">تعطيل نافذة التحميل المنبثقة</string>
+    <string name="account_type_ely_by">Ely.by</string>
+    <string name="account_add_server_quick_ely_by">إضافة سريعة: Ely.by</string>
+    <string name="settings_renderer_env_title">متغير البيئة: %s</string>
+    <string name="settings_renderer_config_title">إعدادات المُصيِّر</string>
+    <string name="settings_renderer_fps_limit_title">حد معدل الإطارات</string>
+    <string name="settings_renderer_fps_limit_summary">يحدّ معدل الإطارات لتوفير البطارية وتقليل الحرارة. عند التفعيل يكون الافتراضي معدل تحديث شاشتك</string>
+    <string name="account_microsoft_code_title">أدخل هذا الرمز في صفحة Microsoft</string>
 </resources>

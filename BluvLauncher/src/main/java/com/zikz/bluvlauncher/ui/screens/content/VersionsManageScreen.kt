@@ -92,6 +92,8 @@ import com.zikz.bluvlauncher.ui.screens.content.elements.GamePathItemLayout
 import com.zikz.bluvlauncher.ui.screens.content.elements.GamePathOperation
 import com.zikz.bluvlauncher.ui.screens.content.elements.VersionCategory
 import com.zikz.bluvlauncher.ui.screens.content.elements.VersionCategoryItem
+import com.zikz.bluvlauncher.ui.screens.content.elements.VersionBarAction
+import com.zikz.bluvlauncher.ui.screens.content.elements.VersionCategorySegments
 import com.zikz.bluvlauncher.ui.screens.content.elements.VersionItemCallbacks
 import com.zikz.bluvlauncher.ui.screens.content.elements.VersionItemLayout
 import com.zikz.bluvlauncher.ui.screens.content.elements.VersionsOperation
@@ -583,50 +585,33 @@ private fun VersionsLayout(
 
             Column(modifier = Modifier.fillMaxSize()) {
                 CardTitleLayout {
-                    val scrollState = rememberScrollState()
                     Row(
                         modifier = Modifier
-                            .fadeEdge(
-                                state = scrollState,
-                                length = 32.dp,
-                                direction = EdgeDirection.Horizontal
-                            )
                             .fillMaxWidth()
-                            .horizontalScroll(state = scrollState)
-                            .padding(all = 8.dp),
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        IconTextButton(
-                            onClick = onRefresh,
-                            painter = painterResource(R.drawable.ic_refresh),
-                            contentDescription = stringResource(R.string.generic_refresh),
-                            text = stringResource(R.string.generic_refresh)
+                        VersionCategorySegments(
+                            modifier = Modifier.weight(1f),
+                            selected = versionCategory,
+                            counts = mapOf(
+                                VersionCategory.ALL to allVersionsCount,
+                                VersionCategory.VANILLA to vanillaVersionsCount,
+                                VersionCategory.MODLOADER to modloaderVersionsCount
+                            ),
+                            onChange = onCategoryChange
                         )
-                        IconTextButton(
+                        VersionBarAction(
+                            icon = R.drawable.ic_refresh,
+                            description = stringResource(R.string.generic_refresh),
+                            onClick = onRefresh
+                        )
+                        VersionBarAction(
+                            icon = R.drawable.ic_download,
+                            description = stringResource(R.string.versions_manage_install_new),
                             onClick = onInstall,
-                            painter = painterResource(R.drawable.ic_download),
-                            contentDescription = stringResource(R.string.versions_manage_install_new),
-                            text = stringResource(R.string.versions_manage_install_new),
-                        )
-                        //版本分类
-                        VersionCategoryItem(
-                            value = VersionCategory.ALL,
-                            versionsCount = allVersionsCount,
-                            selected = versionCategory == VersionCategory.ALL,
-                            onClick = { onCategoryChange(VersionCategory.ALL) }
-                        )
-                        VersionCategoryItem(
-                            value = VersionCategory.VANILLA,
-                            versionsCount = vanillaVersionsCount,
-                            selected = versionCategory == VersionCategory.VANILLA,
-                            onClick = { onCategoryChange(VersionCategory.VANILLA) }
-                        )
-                        VersionCategoryItem(
-                            value = VersionCategory.MODLOADER,
-                            versionsCount = modloaderVersionsCount,
-                            selected = versionCategory == VersionCategory.MODLOADER,
-                            onClick = { onCategoryChange(VersionCategory.MODLOADER) }
+                            filled = true
                         )
                     }
                 }

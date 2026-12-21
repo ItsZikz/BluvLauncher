@@ -943,6 +943,82 @@ fun VersionItemLayout(
     }
 }
 
+/** Segmented control for the version categories: one pill track, the selected segment filled with the accent gradient. */
+@Composable
+fun VersionCategorySegments(
+    modifier: Modifier = Modifier,
+    selected: VersionCategory,
+    counts: Map<VersionCategory, Int>,
+    onChange: (VersionCategory) -> Unit
+) {
+    val accent = LocalAccentGradient.current
+    Row(
+        modifier = modifier
+            .clip(CircleShape)
+            .background(Color.Black.copy(alpha = 0.28f))
+            .padding(3.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        VersionCategory.entries.forEach { category ->
+            val isSelected = category == selected
+            val content = if (isSelected) accent.onGradient() else LocalContentColor.current
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(CircleShape)
+                    .background(if (isSelected) accent.horizontal() else SolidColor(Color.Transparent))
+                    .clickable { onChange(category) }
+                    .padding(horizontal = 8.dp, vertical = 7.dp),
+                horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    modifier = Modifier.weight(1f, fill = false),
+                    text = stringResource(category.textRes),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = content,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = (counts[category] ?: 0).toString(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = content.copy(alpha = 0.8f),
+                    maxLines = 1
+                )
+            }
+        }
+    }
+}
+
+/** Round icon-only action for the version list toolbar. */
+@Composable
+fun VersionBarAction(
+    icon: Int,
+    description: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    filled: Boolean = false
+) {
+    val accent = LocalAccentGradient.current
+    Box(
+        modifier = modifier
+            .size(40.dp)
+            .clip(CircleShape)
+            .background(if (filled) accent.horizontal() else SolidColor(Color.White.copy(alpha = 0.10f)))
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            modifier = Modifier.size(20.dp),
+            painter = painterResource(icon),
+            contentDescription = description,
+            tint = if (filled) accent.onGradient() else LocalContentColor.current
+        )
+    }
+}
+
 @Composable
 private fun VersionChip(text: String) {
     Text(
