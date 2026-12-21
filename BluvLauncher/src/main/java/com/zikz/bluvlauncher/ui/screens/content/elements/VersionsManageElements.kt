@@ -931,12 +931,83 @@ fun VersionItemLayout(
                         )
                     }
 
-                DropdownMenu(
-                    expanded = menuExpanded,
-                    shape = MaterialTheme.shapes.large,
-                    shadowElevation = 3.dp,
-                    onDismissRequest = { menuExpanded = false }
-                )
+                    DropdownMenu(
+                        expanded = menuExpanded,
+                        shape = MaterialTheme.shapes.large,
+                        shadowElevation = 3.dp,
+                        onDismissRequest = { menuExpanded = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(text = stringResource(R.string.generic_rename)) },
+                            leadingIcon = {
+                                Icon(
+                                    modifier = Modifier.size(20.dp),
+                                    painter = painterResource(R.drawable.ic_edit_filled),
+                                    contentDescription = stringResource(R.string.generic_rename)
+                                )
+                            },
+                            onClick = {
+                                callbacks.onRenameClick()
+                                menuExpanded = false
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(text = stringResource(R.string.generic_copy)) },
+                            leadingIcon = {
+                                Icon(
+                                    modifier = Modifier.size(20.dp),
+                                    painter = painterResource(R.drawable.ic_file_copy_filled),
+                                    contentDescription = stringResource(R.string.generic_copy)
+                                )
+                            },
+                            onClick = {
+                                callbacks.onCopyClick()
+                                menuExpanded = false
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(text = stringResource(R.string.versions_export)) },
+                            leadingIcon = {
+                                Icon(
+                                    modifier = Modifier.size(20.dp),
+                                    painter = painterResource(R.drawable.ic_folder_zip_filled),
+                                    contentDescription = stringResource(R.string.versions_export)
+                                )
+                            },
+                            onClick = {
+                                callbacks.onExportClick()
+                                menuExpanded = false
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(text = stringResource(R.string.versions_manage_add_shortcut)) },
+                            leadingIcon = {
+                                Icon(
+                                    modifier = Modifier.size(20.dp),
+                                    painter = painterResource(R.drawable.ic_add_box_outlined),
+                                    contentDescription = stringResource(R.string.versions_manage_add_shortcut)
+                                )
+                            },
+                            onClick = {
+                                callbacks.onAddShortcutClick()
+                                menuExpanded = false
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(text = stringResource(R.string.generic_delete)) },
+                            leadingIcon = {
+                                Icon(
+                                    modifier = Modifier.size(20.dp),
+                                    painter = painterResource(R.drawable.ic_delete_filled),
+                                    contentDescription = stringResource(R.string.generic_delete)
+                                )
+                            },
+                            onClick = {
+                                callbacks.onDeleteClick()
+                                menuExpanded = false
+                            }
+                        )
+                    }
                 }
             }
         }
