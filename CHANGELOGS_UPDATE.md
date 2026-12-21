@@ -1,3 +1,12 @@
+# Bluv Launcher 0.0.2
+
+- New loading screen: no card and no spinner, just a brand line, a slim gradient bar and version chips.
+- Redesigned in-game menus: action tiles, grouped switches and sliders, Force Close pinned at the bottom, and the control pages moved to a bottom dock.
+- Redesigned account list: rounded avatar, a single-select marker and an action toolbar on every card.
+- New "Controls" pill in the header that opens Settings → Controls.
+- Less stutter in game: the animated gradient clock now pauses while nothing that uses it is on screen.
+- About: thanks to Natzxdev and Ority Team for the pre-recording options logic, with a GitHub button.
+
 # Bluv Launcher 0.0.1
 
 - New color picker: one row of round gradient swatches (Green, Red, Yellow, Blue, Purple, Pink, White, Solid black, Custom gradient) that scrolls sideways, with an arrow and fading edge showing there is more to swipe. Older themes keep working for existing users.

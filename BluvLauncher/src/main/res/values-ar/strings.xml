@@ -610,4 +610,5 @@
     <string name="recorder_options_start">بدء التسجيل</string>
     <string name="settings_renderer_auto_name">تلقائي (موصى به)</string>
     <string name="settings_renderer_auto_summary">يختار أفضل مُصيِّر لهذا الجهاز. حاليًا: %1$s</string>
+    <string name="about_acknowledgements_natzxdev_text">يستخدم %s منطق خيارات ما قبل التسجيل من Natzxdev وفريق Ority</string>
 </resources>

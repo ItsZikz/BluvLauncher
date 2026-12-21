@@ -1050,6 +1050,7 @@
     <string name="about_acknowledgements_mcmod_text">%s usa chinês simplificado traduções de mods e pacotes de mods de MCMod</string>
     <string name="about_acknowledgements_bangbang93_text">%s usa a fonte espelho da API BMCL</string>
     <string name="about_acknowledgements_mcim_text">%s usa a fonte espelho MCIM</string>
+    <string name="about_acknowledgements_natzxdev_text">%s usa a lógica de opções antes da gravação de Natzxdev e Ority Team</string>
     <string name="about_acknowledgements_github_community">Comunidade no GitHub</string>
     <string name="about_acknowledgements_github_community_text">Todos os autores de relatórios de problemas e colaboradores da comunidade GitHub</string>
     <string name="about_acknowledgements_weblate_community">Comunidade do Weblate</string>

@@ -1464,6 +1464,7 @@
     <string name="about_acknowledgements_mcmod_text">%s 使用来自 MCMod 的模组和整合包简体中文翻译</string>
     <string name="about_acknowledgements_bangbang93_text">%s 使用 BMCL API 镜像源</string>
     <string name="about_acknowledgements_mcim_text">%s 使用 MCIM 镜像源</string>
+    <string name="about_acknowledgements_natzxdev_text">%s 使用了 Natzxdev 和 Ority Team 的录制前选项逻辑</string>
     <string name="about_acknowledgements_github_community">GitHub 社区</string>
     <string name="about_acknowledgements_github_community_text">所有来自 GitHub 社区的问题报告者和贡献者</string>
     <string name="about_acknowledgements_weblate_community">Weblate 社区</string>

@@ -20,6 +20,9 @@
 package com.zikz.bluvlauncher.ui.screens.game.elements
 
 import android.content.Context
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.foundation.shape.CircleShape
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -129,6 +132,9 @@ fun GameMenuSubscreen(
     DualMenuSubscreen(
         state = state,
         closeScreen = closeScreen,
+        leftMenuTitle = {
+            MenuTitleBar(text = stringResource(R.string.settings_tab_control))
+        },
         leftMenuContent = {
             val pagerState = rememberPagerState(pageCount = { controlTabs.size })
 
@@ -136,46 +142,13 @@ fun GameMenuSubscreen(
                 pagerState.animateScrollToPage(controlMenuTabIndex)
             }
 
-            Column {
-                //Icon segment bar: the selected control page is filled with the accent gradient
-                val accent = LocalAccentGradient.current
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(cardTitleColor())
-                        .horizontalScroll(rememberScrollState())
-                        .padding(8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    controlTabs.forEachIndexed { index, iconTab ->
-                        val selected = index == controlMenuTabIndex
-                        Box(
-                            modifier = Modifier
-                                .size(42.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(
-                                    if (selected) accent.horizontal()
-                                    else SolidColor(LocalContentColor.current.copy(alpha = 0.08f))
-                                )
-                                .clickable { onControlMenuTabChange(index) },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                modifier = Modifier.size(iconTab.iconSize),
-                                painter = painterResource(iconTab.iconRes),
-                                contentDescription = null,
-                                tint = if (selected) accent.onGradient() else LocalContentColor.current
-                            )
-                        }
-                    }
-                }
-
+            Column(modifier = Modifier.weight(1f)) {
                 HorizontalPager(
                     state = pagerState,
                     userScrollEnabled = false,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .weight(1f, fill = false)
+                        .weight(1f)
                 ) { page ->
                     when (page) {
                         0 -> {
@@ -198,26 +171,44 @@ fun GameMenuSubscreen(
                         4 -> ControlGyroscope(modifier = Modifier.fillMaxSize())
                     }
                 }
+
+                //Bottom dock: one pill per control page, the selected one is filled with the accent gradient
+                HorizontalDivider(color = LocalContentColor.current.copy(alpha = 0.08f))
+                val accent = LocalAccentGradient.current
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(cardTitleColor())
+                        .padding(horizontal = 8.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    controlTabs.forEachIndexed { index, iconTab ->
+                        val selected = index == controlMenuTabIndex
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(40.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    if (selected) accent.horizontal()
+                                    else SolidColor(Color.Transparent)
+                                )
+                                .clickable { onControlMenuTabChange(index) },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                modifier = Modifier.size(iconTab.iconSize),
+                                painter = painterResource(iconTab.iconRes),
+                                contentDescription = null,
+                                tint = if (selected) accent.onGradient() else LocalContentColor.current.copy(alpha = 0.75f)
+                            )
+                        }
+                    }
+                }
             }
         },
         rightMenuTitle = {
-            Row(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(width = 3.dp, height = 18.dp)
-                        .clip(RoundedCornerShape(2.dp))
-                        .background(LocalAccentGradient.current.vertical())
-                )
-                Text(
-                    text = stringResource(R.string.game_menu_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-            }
+            MenuTitleBar(text = stringResource(R.string.game_menu_title))
         },
         rightMenuContent = {
             GameActionContent(
@@ -248,161 +239,137 @@ private fun GameActionContent(
     onShowToast: (AndroidStringText, Int) -> Unit,
     onStartRecording: () -> Unit = {},
     modifier: Modifier = Modifier,
-    color: Color = cardColor(false),
-    contentColor: Color = onCardColor(),
 ) {
     val listState = rememberLazyListState()
-    LazyColumn(
-        modifier = modifier.lazyScrollWithBar(listState),
-        state = listState,
-        contentPadding = PaddingValues(all = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        //强制关闭
-        item {
-            MenuTextButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.game_button_force_close),
-                onClick = onForceClose,
-                color = color,
-                contentColor = contentColor,
-            )
-        }
-        //日志输出
-        item {
-            MenuTextButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.game_menu_option_switch_log),
-                onClick = onSwitchLog,
-                color = color,
-                contentColor = contentColor,
-            )
-        }
-        //录屏
-        item {
-            MenuTextButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.game_menu_option_screen_recorder),
-                onClick = onStartRecording,
-                color = color,
-                contentColor = contentColor,
-            )
-        }
-
-        //加载弹出提示
-        item {
-            MenuSwitchButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.game_menu_option_disable_loading_popup),
-                switch = AllSettings.disableLoadingPopup.state,
-                onSwitch = { AllSettings.disableLoadingPopup.save(it) },
-                color = color,
-                contentColor = contentColor
-            )
-        }
-
-        //如果开启多人联机，则展示这个按钮
-        if (enableTerracotta) {
+    val flat = RectangleShape
+    val none = Color.Transparent
+    val on = onCardColor()
+    Column(modifier = modifier) {
+        LazyColumn(
+            modifier = Modifier
+                .weight(1f)
+                .lazyScrollWithBar(listState),
+            state = listState,
+            contentPadding = PaddingValues(all = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            //Quick actions
             item {
-                Spacer(modifier = Modifier.height(8.dp))
-            }
-
-            //打开联机菜单
-            item {
-                MenuTextButton(
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    text = stringResource(R.string.terracotta_menu),
-                    onClick = onOpenTerracottaMenu,
-                    color = color,
-                    contentColor = contentColor,
-                )
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    MenuTile(
+                        modifier = Modifier.weight(1f),
+                        icon = R.drawable.ic_videocam_outlined,
+                        text = stringResource(R.string.game_menu_option_screen_recorder),
+                        onClick = onStartRecording
+                    )
+                    MenuTile(
+                        modifier = Modifier.weight(1f),
+                        icon = R.drawable.ic_terminal_outlined,
+                        text = stringResource(R.string.game_menu_option_switch_log),
+                        onClick = onSwitchLog
+                    )
+                }
+            }
+            if (enableTerracotta) {
+                item {
+                    MenuTile(
+                        modifier = Modifier.fillMaxWidth(),
+                        icon = R.drawable.ic_group_filled,
+                        text = stringResource(R.string.terracotta_menu),
+                        onClick = onOpenTerracottaMenu
+                    )
+                }
+            }
+
+            //Menu overlay (floating ball) options
+            item {
+                MenuGroup {
+                    MenuSwitchButton(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = stringResource(R.string.game_menu_option_show_menu),
+                        switch = AllSettings.showMenuBall.state,
+                        onSwitch = { value ->
+                            AllSettings.showMenuBall.save(value)
+                            if (!value) {
+                                onShowToast(
+                                    androidText(R.string.game_menu_option_show_menu_hided),
+                                    Toast.LENGTH_LONG
+                                )
+                            }
+                        },
+                        shape = flat, color = none, contentColor = on
+                    )
+                    MenuGroupDivider()
+                    MenuSliderLayout(
+                        modifier = Modifier.fillMaxWidth(),
+                        title = stringResource(R.string.game_menu_option_menu_ball_opacity),
+                        value = AllSettings.menuBallOpacity.state,
+                        valueRange = AllSettings.menuBallOpacity.floatRange,
+                        onValueChange = { value -> AllSettings.menuBallOpacity.updateState(value) },
+                        onValueChangeFinished = { value -> AllSettings.menuBallOpacity.save(value) },
+                        suffix = "%",
+                        shape = flat, color = none, contentColor = on,
+                        enabled = AllSettings.showMenuBall.state
+                    )
+                    MenuGroupDivider()
+                    MenuSwitchButton(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = stringResource(R.string.game_menu_option_switch_fps),
+                        switch = AllSettings.showFPS.state,
+                        onSwitch = { AllSettings.showFPS.save(it) },
+                        shape = flat, color = none, contentColor = on,
+                        enabled = AllSettings.showMenuBall.state
+                    )
+                    MenuGroupDivider()
+                    MenuSwitchButton(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = stringResource(R.string.game_menu_option_switch_memory),
+                        switch = AllSettings.showMemory.state,
+                        onSwitch = { AllSettings.showMemory.save(it) },
+                        shape = flat, color = none, contentColor = on,
+                        enabled = AllSettings.showMenuBall.state
+                    )
+                }
+            }
+
+            //Display
+            item {
+                MenuGroup {
+                    MenuSliderLayout(
+                        modifier = Modifier.fillMaxWidth(),
+                        title = stringResource(R.string.settings_renderer_resolution_scale_title),
+                        value = AllSettings.resolutionRatio.state,
+                        valueRange = AllSettings.resolutionRatio.floatRange,
+                        onValueChange = { value -> AllSettings.resolutionRatio.updateState(value) },
+                        onValueChangeFinished = { value ->
+                            AllSettings.resolutionRatio.save(value)
+                            onRefreshWindowSize()
+                        },
+                        suffix = "%",
+                        shape = flat, color = none, contentColor = on
+                    )
+                    MenuGroupDivider()
+                    MenuSwitchButton(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = stringResource(R.string.game_menu_option_disable_loading_popup),
+                        switch = AllSettings.disableLoadingPopup.state,
+                        onSwitch = { AllSettings.disableLoadingPopup.save(it) },
+                        shape = flat, color = none, contentColor = on
+                    )
+                }
             }
         }
 
-        item {
-            Spacer(modifier = Modifier.height(8.dp))
-        }
-
-        //开启菜单悬浮窗
-        item {
-            MenuSwitchButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.game_menu_option_show_menu),
-                switch = AllSettings.showMenuBall.state,
-                onSwitch = { value ->
-                    AllSettings.showMenuBall.save(value)
-                    if (!value) {
-                        onShowToast(
-                            androidText(R.string.game_menu_option_show_menu_hided),
-                            Toast.LENGTH_LONG
-                        )
-                    }
-                },
-                color = color,
-                contentColor = contentColor,
-            )
-        }
-        //菜单悬浮窗不透明度
-        item {
-            MenuSliderLayout(
-                modifier = Modifier.fillMaxWidth(),
-                title = stringResource(R.string.game_menu_option_menu_ball_opacity),
-                value = AllSettings.menuBallOpacity.state,
-                valueRange = AllSettings.menuBallOpacity.floatRange,
-                onValueChange = { value ->
-                    AllSettings.menuBallOpacity.updateState(value)
-                },
-                onValueChangeFinished = { value ->
-                    AllSettings.menuBallOpacity.save(value)
-                },
-                suffix = "%",
-                color = color,
-                contentColor = contentColor,
-                enabled = AllSettings.showMenuBall.state
-            )
-        }
-        //帧率显示
-        item {
-            MenuSwitchButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.game_menu_option_switch_fps),
-                switch = AllSettings.showFPS.state,
-                onSwitch = { AllSettings.showFPS.save(it) },
-                color = color,
-                contentColor = contentColor,
-                enabled = AllSettings.showMenuBall.state
-            )
-        }
-        //内存显示
-        item {
-            MenuSwitchButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.game_menu_option_switch_memory),
-                switch = AllSettings.showMemory.state,
-                onSwitch = { AllSettings.showMemory.save(it) },
-                color = color,
-                contentColor = contentColor,
-                enabled = AllSettings.showMenuBall.state
-            )
-        }
-        //游戏窗口分辨率
-        item {
-            MenuSliderLayout(
-                modifier = Modifier.fillMaxWidth(),
-                title = stringResource(R.string.settings_renderer_resolution_scale_title),
-                value = AllSettings.resolutionRatio.state,
-                valueRange = AllSettings.resolutionRatio.floatRange,
-                onValueChange = { value ->
-                    AllSettings.resolutionRatio.updateState(value)
-//                        onRefreshWindowSize()
-                },
-                onValueChangeFinished = { value ->
-                    AllSettings.resolutionRatio.save(value)
-                    onRefreshWindowSize()
-                },
-                suffix = "%",
-                color = color,
-                contentColor = contentColor,
+        //Destructive action pinned at the bottom
+        HorizontalDivider(color = on.copy(alpha = 0.08f))
+        Box(modifier = Modifier.fillMaxWidth().padding(8.dp)) {
+            MenuDangerBar(
+                icon = R.drawable.ic_stop_filled,
+                text = stringResource(R.string.game_button_force_close),
+                onClick = onForceClose
             )
         }
     }
@@ -411,8 +378,6 @@ private fun GameActionContent(
 @Composable
 private fun ControlOverview(
     modifier: Modifier = Modifier,
-    color: Color = cardColor(false),
-    contentColor: Color = onCardColor(),
     closeScreen: () -> Unit,
     onInputMethod: () -> Unit,
     onSendKeycode: () -> Unit,
@@ -422,140 +387,134 @@ private fun ControlOverview(
 ) {
     val display = LocalContext.current.display
     val listState = rememberLazyListState()
+    val flat = RectangleShape
+    val none = Color.Transparent
+    val on = onCardColor()
     LazyColumn(
         modifier = modifier.lazyScrollWithBar(listState),
         state = listState,
         contentPadding = PaddingValues(all = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        //切换输入法
+        //Input: keyboard / keycode
         item {
-            MenuTextButton(
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.game_menu_option_input_method),
-                onClick = {
-                    onInputMethod()
-                    closeScreen()
-                },
-                color = color,
-                contentColor = contentColor,
-            )
-        }
-        //发送键值
-        item {
-            MenuTextButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.game_menu_option_send_keycode),
-                onClick = {
-                    onSendKeycode()
-                    closeScreen()
-                },
-                color = color,
-                contentColor = contentColor,
-            )
-        }
-        //更换控制布局
-        item {
-            MenuTextButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.game_menu_option_replacement_control),
-                onClick = {
-                    onReplacementControl()
-                    closeScreen()
-                },
-                color = color,
-                contentColor = contentColor,
-            )
-        }
-        //编辑布局
-        item {
-            MenuTextButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.control_manage_info_edit),
-                onClick = {
-                    onEditLayout()
-                    closeScreen()
-                },
-                color = color,
-                contentColor = contentColor,
-            )
-        }
-        //控制布局不透明度
-        item {
-            MenuSliderLayout(
-                modifier = Modifier.fillMaxWidth(),
-                title = stringResource(R.string.game_menu_option_controls_opacity),
-                value = AllSettings.controlsOpacity.state,
-                valueRange = AllSettings.controlsOpacity.floatRange,
-                onValueChange = { AllSettings.controlsOpacity.updateState(it) },
-                onValueChangeFinished = { AllSettings.controlsOpacity.save(it) },
-                suffix = "%",
-                color = color,
-                contentColor = contentColor,
-            )
-        }
-        //帧率上限
-        item {
-            MenuSwitchButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.settings_renderer_fps_limit_title),
-                switch = AllSettings.fpsLimitEnabled.state,
-                onSwitch = { checked ->
-                    AllSettings.fpsLimitEnabled.save(checked)
-                    if (checked) {
-                        val hz = display?.refreshRate?.roundToInt() ?: 60
-                        AllSettings.fpsLimit.save(hz)
-                        ZLBridge.fpsLimitSet(hz)
-                    } else {
-                        ZLBridge.fpsLimitSet(0)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                MenuTile(
+                    modifier = Modifier.weight(1f),
+                    icon = R.drawable.ic_text_format,
+                    text = stringResource(R.string.game_menu_option_input_method),
+                    onClick = {
+                        onInputMethod()
+                        closeScreen()
                     }
-                },
-                color = color,
-                contentColor = contentColor
-            )
-        }
-        if (AllSettings.fpsLimitEnabled.state) {
-            item {
-                MenuSliderLayout(
-                    modifier = Modifier.fillMaxWidth(),
-                    title = stringResource(R.string.settings_renderer_fps_limit_title),
-                    value = AllSettings.fpsLimit.state,
-                    valueRange = AllSettings.fpsLimit.floatRange,
-                    onValueChange = { AllSettings.fpsLimit.updateState(it) },
-                    onValueChangeFinished = {
-                        AllSettings.fpsLimit.save(it)
-                        ZLBridge.fpsLimitSet(it)
-                    },
-                    suffix = " FPS",
-                    color = color,
-                    contentColor = contentColor,
+                )
+                MenuTile(
+                    modifier = Modifier.weight(1f),
+                    icon = R.drawable.ic_code,
+                    text = stringResource(R.string.game_menu_option_send_keycode),
+                    onClick = {
+                        onSendKeycode()
+                        closeScreen()
+                    }
                 )
             }
         }
-        //加载时隐藏控制布局
+        //Layout: replace / edit
         item {
-            MenuSwitchButton(
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.game_menu_option_hide_controls_loading),
-                switch = AllSettings.hideControlsDuringLoading.state,
-                onSwitch = { AllSettings.hideControlsDuringLoading.save(it) },
-                color = color,
-                contentColor = contentColor
-            )
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                MenuTile(
+                    modifier = Modifier.weight(1f),
+                    icon = R.drawable.ic_autorenew,
+                    text = stringResource(R.string.game_menu_option_replacement_control),
+                    onClick = {
+                        onReplacementControl()
+                        closeScreen()
+                    }
+                )
+                MenuTile(
+                    modifier = Modifier.weight(1f),
+                    icon = R.drawable.ic_edit_outlined,
+                    text = stringResource(R.string.control_manage_info_edit),
+                    onClick = {
+                        onEditLayout()
+                        closeScreen()
+                    }
+                )
+            }
         }
-
-        //管理摇杆
+        //Joystick styles
         item {
-            MenuTextButton(
+            MenuTile(
                 modifier = Modifier.fillMaxWidth(),
+                icon = R.drawable.ic_sports_esports_outlined,
                 text = stringResource(R.string.game_styles_joystick),
                 onClick = {
                     onManageJoystick()
                     closeScreen()
-                },
-                color = color,
-                contentColor = contentColor,
+                }
             )
+        }
+        //Opacity, FPS limit, hide while loading
+        item {
+            MenuGroup {
+                MenuSliderLayout(
+                    modifier = Modifier.fillMaxWidth(),
+                    title = stringResource(R.string.game_menu_option_controls_opacity),
+                    value = AllSettings.controlsOpacity.state,
+                    valueRange = AllSettings.controlsOpacity.floatRange,
+                    onValueChange = { AllSettings.controlsOpacity.updateState(it) },
+                    onValueChangeFinished = { AllSettings.controlsOpacity.save(it) },
+                    suffix = "%",
+                    shape = flat, color = none, contentColor = on
+                )
+                MenuGroupDivider()
+                MenuSwitchButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = stringResource(R.string.settings_renderer_fps_limit_title),
+                    switch = AllSettings.fpsLimitEnabled.state,
+                    onSwitch = { checked ->
+                        AllSettings.fpsLimitEnabled.save(checked)
+                        if (checked) {
+                            val hz = display?.refreshRate?.roundToInt() ?: 60
+                            AllSettings.fpsLimit.save(hz)
+                            ZLBridge.fpsLimitSet(hz)
+                        } else {
+                            ZLBridge.fpsLimitSet(0)
+                        }
+                    },
+                    shape = flat, color = none, contentColor = on
+                )
+                if (AllSettings.fpsLimitEnabled.state) {
+                    MenuGroupDivider()
+                    MenuSliderLayout(
+                        modifier = Modifier.fillMaxWidth(),
+                        title = stringResource(R.string.settings_renderer_fps_limit_title),
+                        value = AllSettings.fpsLimit.state,
+                        valueRange = AllSettings.fpsLimit.floatRange,
+                        onValueChange = { AllSettings.fpsLimit.updateState(it) },
+                        onValueChangeFinished = {
+                            AllSettings.fpsLimit.save(it)
+                            ZLBridge.fpsLimitSet(it)
+                        },
+                        suffix = " FPS",
+                        shape = flat, color = none, contentColor = on
+                    )
+                }
+                MenuGroupDivider()
+                MenuSwitchButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = stringResource(R.string.game_menu_option_hide_controls_loading),
+                    switch = AllSettings.hideControlsDuringLoading.state,
+                    onSwitch = { AllSettings.hideControlsDuringLoading.save(it) },
+                    shape = flat, color = none, contentColor = on
+                )
+            }
         }
     }
 }

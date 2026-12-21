@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import com.zikz.bluvlauncher.ui.theme.onGradient
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -626,119 +627,126 @@ private fun AccountCard(
         onClick = onSelected,
         elevation = CardDefaults.cardElevation(defaultElevation = elevation)
     ) {
-        Column(modifier = Modifier.padding(12.dp).fillMaxWidth()) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            //Header row: avatar (drag handle), name + type, single-select ring
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 12.dp, end = 14.dp, top = 12.dp, bottom = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // Drag handle + profile head
-                Box(
-                    modifier = dragHandleModifier,
-                    contentAlignment = Alignment.Center
+                //Rounded-square avatar; long press and drag to reorder
+                PlayerFace(
+                    modifier = dragHandleModifier
+                        .size(52.dp)
+                        .clip(RoundedCornerShape(14.dp)),
+                    account = account,
+                    avatarSize = 52.dp
+                )
+
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
-                    //Round avatar; the selected account gets an accent ring
+                    Text(
+                        text = account.username,
+                        style = if (isSelected) {
+                            MaterialTheme.typography.titleSmall.copy(brush = accent.horizontal())
+                        } else {
+                            MaterialTheme.typography.titleSmall
+                        },
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    AccountTypeBadge(account = account)
+                }
+
+                //Radio-style marker: filled gradient check when active, empty ring otherwise
+                if (isSelected) {
                     Box(
                         modifier = Modifier
-                            .then(
-                                if (isSelected) Modifier.border(2.dp, accent.horizontal(), CircleShape) else Modifier
-                            )
-                            .padding(3.dp)
-                    ) {
-                        PlayerFace(
-                            modifier = Modifier
-                                .size(44.dp)
-                                .clip(CircleShape),
-                            account = account,
-                            avatarSize = 44.dp
-                        )
-                    }
-                }
-
-                // Account info
-                Column(
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Text(
-                            text = account.username,
-                            style = if (isSelected) {
-                                MaterialTheme.typography.bodyMedium.copy(brush = accent.horizontal())
-                            } else {
-                                MaterialTheme.typography.bodyMedium
-                            },
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false)
-                        )
-                    }
-                    AccountTypeBadge(account = account, modifier = Modifier.padding(top = 4.dp))
-                }
-
-                // Action buttons (grouped in one pill)
-                Row(
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
-                        .padding(horizontal = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-                    if (!account.isAuthServerAccount() || account.isElyByAccount()) {
-                        IconButton(
-                            modifier = Modifier.size(36.dp),
-                            onClick = openChangeSkinDialog
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_checkroom),
-                                contentDescription = stringResource(R.string.account_change_skin),
-                                modifier = Modifier.size(20.dp),
-                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-                            )
-                        }
-                    }
-                    if (!account.isLocalAccount()) {
-                        IconButton(
-                            modifier = Modifier.size(36.dp),
-                            onClick = onRefreshClick
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_refresh),
-                                contentDescription = stringResource(R.string.generic_refresh),
-                                modifier = Modifier.size(20.dp),
-                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-                            )
-                        }
-                    }
-                    IconButton(
-                        modifier = Modifier.size(36.dp),
-                        onClick = onCopyUUID
+                            .size(26.dp)
+                            .clip(CircleShape)
+                            .background(accent.horizontal()),
+                        contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            painter = painterResource(R.drawable.ic_copy_all_outlined),
-                            contentDescription = stringResource(R.string.account_local_uuid_copy),
-                            modifier = Modifier.size(20.dp),
-                            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                            modifier = Modifier.size(16.dp),
+                            painter = painterResource(R.drawable.ic_check),
+                            contentDescription = null,
+                            tint = accent.onGradient()
                         )
                     }
-                    IconButton(
-                        modifier = Modifier.size(36.dp),
-                        onClick = onDeleteClick
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_delete_outlined),
-                            contentDescription = stringResource(R.string.generic_delete),
-                            modifier = Modifier.size(20.dp),
-                            tint = MaterialTheme.colorScheme.error.copy(alpha = 0.7f)
-                        )
-                    }
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .size(26.dp)
+                            .border(
+                                1.5.dp,
+                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f),
+                                CircleShape
+                            )
+                    )
                 }
             }
 
+            //Footer toolbar: the actions share the card width evenly
+            HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+            Row(modifier = Modifier.fillMaxWidth()) {
+                if (!account.isAuthServerAccount() || account.isElyByAccount()) {
+                    AccountAction(
+                        modifier = Modifier.weight(1f),
+                        icon = R.drawable.ic_checkroom,
+                        description = stringResource(R.string.account_change_skin),
+                        onClick = openChangeSkinDialog
+                    )
+                }
+                if (!account.isLocalAccount()) {
+                    AccountAction(
+                        modifier = Modifier.weight(1f),
+                        icon = R.drawable.ic_refresh,
+                        description = stringResource(R.string.generic_refresh),
+                        onClick = onRefreshClick
+                    )
+                }
+                AccountAction(
+                    modifier = Modifier.weight(1f),
+                    icon = R.drawable.ic_copy_all_outlined,
+                    description = stringResource(R.string.account_local_uuid_copy),
+                    onClick = onCopyUUID
+                )
+                AccountAction(
+                    modifier = Modifier.weight(1f),
+                    icon = R.drawable.ic_delete_outlined,
+                    description = stringResource(R.string.generic_delete),
+                    onClick = onDeleteClick,
+                    tint = MaterialTheme.colorScheme.error.copy(alpha = 0.75f)
+                )
+            }
         }
+    }
+}
+
+@Composable
+private fun AccountAction(
+    modifier: Modifier = Modifier,
+    icon: Int,
+    description: String,
+    onClick: () -> Unit,
+    tint: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+) {
+    IconButton(
+        modifier = modifier.height(38.dp),
+        onClick = onClick
+    ) {
+        Icon(
+            painter = painterResource(icon),
+            contentDescription = description,
+            modifier = Modifier.size(20.dp),
+            tint = tint
+        )
     }
 }
 

@@ -1199,6 +1199,7 @@
     <string name="settings_launcher_show_snapshot_versions_title">Snapshot Sürümlerini Göster</string>
     <string name="settings_launcher_show_snapshot_versions_summary">İndirme sayfasındaki sürüm filtresinde snapshot, eski ve deneysel sürümleri göster</string>
     <string name="about_acknowledgements_mcim_text">%s, MCIM aynalama kaynağını kullanıyor</string>
+    <string name="about_acknowledgements_natzxdev_text">%s, Natzxdev ve Ority Team\'in kayıt öncesi seçenek mantığını kullanır</string>
     <string name="generic_copied">Kopyalandı</string>
     <string name="crash_link_share_button">Bağlantıyı Paylaş</string>
     <string name="crash_link_share_tip">Başlatıcı, oyun kayıtlarını herkese açık bir platforma yükleyecektir. Teşhis amacıyla başkalarıyla kolayca paylaşabileceğiniz bir bağlantı alacaksınız.</string>

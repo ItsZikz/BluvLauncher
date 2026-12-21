@@ -204,6 +204,13 @@ fun AboutInfoScreen(
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         LinkIconItem(
+                            icon = painterResource(R.drawable.img_avatar_natzxdev),
+                            title = "Natzxdev & Ority Team",
+                            text = stringResource(R.string.about_acknowledgements_natzxdev_text, BuildKeys.LAUNCHER_SHORT_NAME),
+                            openLink = { openLink("https://github.com/Natzxdev/Ority-Launcher") },
+                            linkIcon = R.drawable.ic_github
+                        )
+                        LinkIconItem(
                             icon = painterResource(R.drawable.img_avatar_bangbang93),
                             title = "bangbang93",
                             text = stringResource(R.string.about_acknowledgements_bangbang93_text, BuildKeys.LAUNCHER_SHORT_NAME),
@@ -441,7 +448,8 @@ private fun LinkIconItem(
     openLink: (() -> Unit)? = null,
     color: Color = itemColor(),
     contentColor: Color = onItemColor(),
-    useImage: Boolean = true
+    useImage: Boolean = true,
+    linkIcon: Int = R.drawable.ic_link
 ) {
     Surface(
         modifier = modifier,
@@ -506,7 +514,7 @@ private fun LinkIconItem(
                         onClick = it
                     ) {
                         Icon(
-                            painter = painterResource(R.drawable.ic_link),
+                            painter = painterResource(linkIcon),
                             contentDescription = stringResource(R.string.generic_open_link)
                         )
                     }

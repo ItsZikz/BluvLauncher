@@ -1463,6 +1463,7 @@
     <string name="about_acknowledgements_mcmod_text">%s sử dụng bản dịch tiếng Trung giản thể của mod và modpack từ MCMod</string>
     <string name="about_acknowledgements_bangbang93_text">%s sử dụng nguồn gương API BMCL</string>
     <string name="about_acknowledgements_mcim_text">%s sử dụng nguồn gương MCIM</string>
+    <string name="about_acknowledgements_natzxdev_text">%s dùng logic tùy chọn trước khi quay của Natzxdev và Ority Team</string>
     <string name="about_acknowledgements_github_community">Cộng đồng GitHub</string>
     <string name="about_acknowledgements_github_community_text">Tất cả những người báo cáo sự cố và đóng góp từ cộng đồng GitHub</string>
     <string name="about_acknowledgements_weblate_community">Cộng đồng Weblate</string>

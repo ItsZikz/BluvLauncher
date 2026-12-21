@@ -606,6 +606,14 @@ private fun customDark(
     )
 }
 
+/**
+ * Lets a screen pause the flowing-gradient clock (one frame callback per vsync) while nothing that
+ * draws the gradient is visible, e.g. in game. Defaults to running; screens must restore it.
+ */
+object GradientFlowGate {
+    var active by mutableStateOf(true)
+}
+
 @Composable
 fun BluvLauncherTheme(
     darkTheme: Boolean = isLauncherInDarkTheme(),
@@ -691,7 +699,7 @@ fun BluvLauncherTheme(
         else accentGradientFor(colorTheme)
             ?: AccentGradient(currentDisplayScheme.primary, currentDisplayScheme.tertiary)
     }
-    val gradientPhase: State<Float>? = if (AllSettings.animatedGradient.state) {
+    val gradientPhase: State<Float>? = if (AllSettings.animatedGradient.state && GradientFlowGate.active) {
         rememberInfiniteTransition(label = "BluvGradientFlow").animateFloat(
             initialValue = 0f,
             targetValue = 1f,

@@ -1068,6 +1068,7 @@
     <string name="settings_launcher_mirror_assets_search_title">Источник поиска платформы ресурсов</string>
     <string name="settings_launcher_mirror_assets_download_title">Источник загрузки платформы ресурсов</string>
     <string name="about_acknowledgements_mcim_text">использует зеркальный источник MCIM</string>
+    <string name="about_acknowledgements_natzxdev_text">%s использует логику параметров перед записью от Natzxdev и Ority Team</string>
     <string name="servers_list_add_server_name">Имя сервера</string>
     <string name="servers_list_add_server_default_name">Майнкрафт сервер</string>
     <string name="servers_list_add_server_ip">Адрес сервера</string>

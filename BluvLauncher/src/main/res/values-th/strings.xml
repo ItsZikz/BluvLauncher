@@ -430,4 +430,5 @@
     <string name="recorder_options_start">เริ่มบันทึก</string>
     <string name="settings_renderer_auto_name">อัตโนมัติ (แนะนำ)</string>
     <string name="settings_renderer_auto_summary">เลือกตัวเรนเดอร์ที่ดีที่สุดสำหรับอุปกรณ์นี้ ขณะนี้: %1$s</string>
+    <string name="about_acknowledgements_natzxdev_text">%s ใช้ตรรกะตัวเลือกก่อนการบันทึกจาก Natzxdev และ Ority Team</string>
 </resources>

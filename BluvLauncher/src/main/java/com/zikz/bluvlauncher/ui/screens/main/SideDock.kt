@@ -304,6 +304,7 @@ internal fun ContentHeader(
     onScreenBack: () -> Unit,
     toMainScreen: () -> Unit,
     toAccountScreen: () -> Unit,
+    toControlSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val festivals = LocalFestivals.current
@@ -386,6 +387,21 @@ internal fun ContentHeader(
                     }
                 }
             }
+            }
+
+            //Controls chip (opens Settings > Controls)
+            HeaderChip(onClick = toControlSettings) {
+                Icon(
+                    modifier = Modifier.size(20.dp),
+                    painter = painterResource(R.drawable.ic_sports_esports_outlined),
+                    contentDescription = null
+                )
+                Text(
+                    text = stringResource(R.string.settings_tab_control),
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 1,
+                    softWrap = false
+                )
             }
 
             //Account chip (opens the account manager)

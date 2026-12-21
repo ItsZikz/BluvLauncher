@@ -133,4 +133,5 @@
     <string name="recorder_options_start">خاتىرىلەشنى باشلاش</string>
     <string name="settings_renderer_auto_name">ئاپتوماتىك (تەۋسىيە)</string>
     <string name="settings_renderer_auto_summary">بۇ ئۈسكۈنىگە ئەڭ ماس رېندېرلىغۇچنى تاللايدۇ. ھازىر: %1$s</string>
+    <string name="about_acknowledgements_natzxdev_text">%s Natzxdev ۋە Ority Team نىڭ خاتىرىلەشتىن بۇرۇنقى تاللانما لوگىكىسىنى ئىشلىتىدۇ</string>
 </resources>

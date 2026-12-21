@@ -260,6 +260,13 @@ fun MainScreen(
                         screenBackStackModel.mainScreen.backStack.removeFirstOrNull()
                     },
                     toMainScreen = toMainScreen,
+                    toControlSettings = {
+                        screenBackStackModel.mainScreen.removeAndNavigateTo(
+                            removes = screenBackStackModel.clearBeforeNavKeys,
+                            screenKey = screenBackStackModel.settingsScreen
+                        )
+                        screenBackStackModel.settingsScreen.navigateOnce(NormalNavKey.Settings.Control)
+                    },
                     toAccountScreen = {
                         screenBackStackModel.mainScreen.navigateTo(
                             screenKey = NormalNavKey.AccountManager(

@@ -44,6 +44,19 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import com.zikz.bluvlauncher.BuildKeys
+import com.zikz.bluvlauncher.ui.theme.GradientFlowGate
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import com.zikz.bluvlauncher.ui.components.GradientProgressBar
+import com.zikz.bluvlauncher.ui.theme.LocalAccentGradient
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -764,6 +777,20 @@ fun GameScreen(
             )
         }
 
+        //Flowing-gradient clock only ticks while something gradient-drawn can be on screen
+        val gradientOverlayVisible = showGameInfo ||
+                viewModel.gameMenuState == MenuState.SHOW ||
+                showRecorderOptions ||
+                viewModel.isEditingLayout ||
+                viewModel.forceCloseState != ForceCloseOperation.None ||
+                viewModel.sendKeycodeState != SendKeycodeState.None ||
+                viewModel.replacementControlState != ReplacementControlState.None ||
+                viewModel.performanceSettingsState != PerformanceSettingsOperation.None
+        DisposableEffect(gradientOverlayVisible) {
+            GradientFlowGate.active = gradientOverlayVisible
+            onDispose { GradientFlowGate.active = true }
+        }
+
         GameInfoBox(
             modifier = Modifier
                 .align(Alignment.Center)
@@ -948,7 +975,11 @@ fun GameScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+/**
+ * Loading overlay shown until the game draws its first frame. No card and no spinner: a letter-spaced
+ * brand line, a slim gradient bar (animated in the draw phase only) and two pill chips with the
+ * version info. It leaves the composition as soon as it fades out, so it costs nothing in game.
+ */
 @Composable
 private fun GameInfoBox(
     versionName: String,
@@ -962,49 +993,56 @@ private fun GameInfoBox(
         exit = fadeOut(),
         modifier = modifier
     ) {
-        BackgroundCard(
-            modifier = modifier,
-            influencedByBackground = false,
-            shape = MaterialTheme.shapes.extraLarge
+        Column(
+            modifier = Modifier.widthIn(max = 340.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Row {
-                Row(
-                    modifier = Modifier
-                        .weight(1f, fill = false)
-                        .padding(vertical = 16.dp)
-                        .padding(start = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    LoadingIndicator(
-                        modifier = Modifier.align(Alignment.CenterVertically)
-                    )
-
-                    //提示信息
-                    Column(
-                        modifier = Modifier.weight(1f, fill = false),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.game_loading),
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-                        Text(
-                            text = stringResource(R.string.game_loading_version_name, versionName),
-                            style = MaterialTheme.typography.labelLarge
-                        )
-                        versionInfo?.let { info ->
-                            Text(
-                                text = stringResource(R.string.game_loading_version_info, info),
-                                style = MaterialTheme.typography.labelLarge
-                            )
-                        }
-                    }
+            Text(
+                text = BuildKeys.LAUNCHER_NAME.uppercase(),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 5.sp,
+                color = LocalAccentGradient.current.start,
+                maxLines = 1
+            )
+            GradientProgressBar(
+                progress = null,
+                modifier = Modifier.width(220.dp)
+            )
+            Text(
+                text = stringResource(R.string.game_loading),
+                style = MaterialTheme.typography.bodySmall,
+                textAlign = TextAlign.Center,
+                color = Color.White.copy(alpha = 0.72f)
+            )
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                LoadingChip(text = stringResource(R.string.game_loading_version_name, versionName))
+                versionInfo?.let { info ->
+                    LoadingChip(text = stringResource(R.string.game_loading_version_info, info))
                 }
-
-
             }
         }
     }
+}
+
+@Composable
+private fun LoadingChip(text: String) {
+    Text(
+        modifier = Modifier
+            .clip(CircleShape)
+            .border(1.dp, Color.White.copy(alpha = 0.16f), CircleShape)
+            .background(Color.White.copy(alpha = 0.06f))
+            .padding(horizontal = 12.dp, vertical = 5.dp),
+        text = text,
+        style = MaterialTheme.typography.labelMedium,
+        color = Color.White.copy(alpha = 0.85f),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis
+    )
 }
 
 @Preview(showBackground = false)

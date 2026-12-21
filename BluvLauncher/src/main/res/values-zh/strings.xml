@@ -82,4 +82,5 @@
     <string name="recorder_options_start">开始录制</string>
     <string name="settings_renderer_auto_name">自动(推荐)</string>
     <string name="settings_renderer_auto_summary">为此设备选择最佳渲染器。当前:%1$s</string>
+    <string name="about_acknowledgements_natzxdev_text">%s 使用了 Natzxdev 和 Ority Team 的录制前选项逻辑</string>
 </resources>

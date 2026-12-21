@@ -795,4 +795,5 @@
     <string name="recorder_options_start">녹화 시작</string>
     <string name="settings_renderer_auto_name">자동 (권장)</string>
     <string name="settings_renderer_auto_summary">이 기기에 가장 적합한 렌더러를 선택합니다. 현재: %1$s</string>
+    <string name="about_acknowledgements_natzxdev_text">%s은(는) Natzxdev와 Ority Team의 녹화 전 옵션 로직을 사용합니다</string>
 </resources>

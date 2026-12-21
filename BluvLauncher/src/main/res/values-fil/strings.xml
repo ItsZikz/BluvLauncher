@@ -307,4 +307,5 @@
     <string name="recorder_options_start">Simulan ang recording</string>
     <string name="settings_renderer_auto_name">Awtomatiko (inirerekomenda)</string>
     <string name="settings_renderer_auto_summary">Pipiliin ang pinakamahusay na renderer para sa device na ito. Ngayon: %1$s</string>
+    <string name="about_acknowledgements_natzxdev_text">Ginagamit ng %s ang logic ng mga opsyon bago mag-record mula kina Natzxdev at Ority Team</string>
 </resources>

@@ -1,3 +1,12 @@
+# Bluv Launcher 0.0.2
+
+- Layar loading baru: tanpa kartu dan spinner, hanya teks merek, bar gradien tipis dan chip versi.
+- Menu di dalam game didesain ulang: tile aksi, saklar dan slider dikelompokkan, Paksa Keluar di bagian bawah, dan halaman kontrol pindah ke dock bawah.
+- Daftar akun didesain ulang: avatar membulat, penanda pilihan tunggal dan toolbar aksi di setiap kartu.
+- Pill "Kontrol" baru di header yang membuka Pengaturan → Kontrol.
+- Game lebih mulus: jam animasi gradien berhenti saat tidak ada tampilan yang memakainya.
+- Tentang: ucapan terima kasih untuk Natzxdev dan Ority Team atas logika pilihan sebelum perekaman, lengkap dengan tombol GitHub.
+
 # Bluv Launcher 0.0.1
 
 - Pemilih warna baru: satu baris swatch gradien bulat (Hijau, Merah, Kuning, Biru, Ungu, Pink, Putih, Hitam solid, Gradien kustom) yang bisa digeser ke samping, dengan panah dan tepi memudar sebagai tanda masih bisa digeser. Tema lama tetap berfungsi untuk pengguna yang sudah memakainya.
