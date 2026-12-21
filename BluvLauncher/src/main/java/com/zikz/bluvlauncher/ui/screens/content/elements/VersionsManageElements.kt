@@ -37,6 +37,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import com.zikz.bluvlauncher.ui.theme.onGradient
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -746,6 +750,9 @@ fun VersionItemLayout(
         scale.animateTo(targetValue = 1f, animationSpec = getAnimateTween())
     }
     val accent = LocalAccentGradient.current
+    val isValid = remember(version) { version.isValid() }
+    val versionName = remember(version) { version.getVersionName() }
+    val versionInfo = remember(version) { version.getVersionInfo() }
     Surface(
         modifier = modifier.graphicsLayer(scaleY = scale.value, scaleX = scale.value),
         color = color,
@@ -760,33 +767,110 @@ fun VersionItemLayout(
             callbacks.onSelected()
         }
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(shape = MaterialTheme.shapes.extraLarge)
-                .padding(start = 8.dp, top = 8.dp, bottom = 8.dp, end = 6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            RadioButton(
-                selected = selected,
-                onClick = {
-                    if (selected) return@RadioButton
-                    callbacks.onSelected()
-                }
-            )
-            CommonVersionInfoLayout(
-                modifier = Modifier.weight(1f),
-                version = version
-            )
-
-            //Pin, settings and the menu live together in one pill
+        Column(modifier = Modifier.fillMaxWidth()) {
+            //Header: icon, name + summary + chips, single-select marker
             Row(
                 modifier = Modifier
-                    .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.07f)),
+                    .fillMaxWidth()
+                    .padding(start = 12.dp, end = 14.dp, top = 12.dp, bottom = 10.dp),
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                VersionIconImage(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(RoundedCornerShape(12.dp)),
+                    version = version
+                )
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
+                        maxLines = 1,
+                        text = versionName,
+                        style = if (selected) {
+                            MaterialTheme.typography.titleSmall.copy(brush = accent.horizontal())
+                        } else {
+                            MaterialTheme.typography.titleSmall
+                        },
+                        fontWeight = FontWeight.Bold
+                    )
+                    if (isValid && version.isSummaryValid()) {
+                        val versionSummary = remember(version) { version.getVersionSummary() }
+                        Text(
+                            modifier = Modifier
+                                .alpha(0.7f)
+                                .basicMarquee(iterations = Int.MAX_VALUE),
+                            maxLines = 1,
+                            text = versionSummary,
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                    }
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        if (!isValid) {
+                            LittleTextLabel(
+                                text = stringResource(R.string.versions_manage_invalid),
+                                color = MaterialTheme.colorScheme.errorContainer,
+                                contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                                textStyle = MaterialTheme.typography.labelSmall
+                            )
+                        } else {
+                            versionInfo?.let { info ->
+                                VersionChip(text = info.minecraftVersion)
+                                info.loaderInfo?.let { loaderInfo ->
+                                    VersionChip(text = "${loaderInfo.loader.displayName} ${loaderInfo.version}")
+                                }
+                            }
+                            val updateCount = remember(versionName) { ModUpdateChecker.getUpdateCount(versionName) }
+                            if (updateCount > 0) {
+                                LittleTextLabel(
+                                    text = stringResource(R.string.versions_manage_mod_updates, updateCount),
+                                    color = MaterialTheme.colorScheme.tertiaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                                    textStyle = MaterialTheme.typography.labelSmall
+                                )
+                            }
+                        }
+                    }
+                }
+                //Radio-style marker: filled gradient check when selected, empty ring otherwise
+                if (selected) {
+                    Box(
+                        modifier = Modifier
+                            .size(26.dp)
+                            .clip(CircleShape)
+                            .background(accent.horizontal()),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            modifier = Modifier.size(16.dp),
+                            painter = painterResource(R.drawable.ic_check),
+                            contentDescription = null,
+                            tint = accent.onGradient()
+                        )
+                    }
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .size(26.dp)
+                            .border(1.5.dp, LocalContentColor.current.copy(alpha = 0.25f), CircleShape)
+                    )
+                }
+            }
+
+            //Footer toolbar: pin, settings and the menu share the card width evenly
+            HorizontalDivider(color = LocalContentColor.current.copy(alpha = 0.08f))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-            IconButton(
+                IconButton(
+                modifier = Modifier.weight(1f).height(40.dp),
                 onClick = {
                     val currentValue = version.pinnedState
                     runCatching {
@@ -821,109 +905,56 @@ fun VersionItemLayout(
                 }
             }
 
-            IconButton(
-                onClick = callbacks.onSettingsClick,
-                enabled = version.isValid()
-            ) {
-                Icon(
-                    modifier = Modifier.size(24.dp),
-                    painter = painterResource(R.drawable.ic_settings_filled),
-                    contentDescription = stringResource(R.string.versions_manage_settings)
-                )
-            }
-
-            Row {
-                var menuExpanded by remember { mutableStateOf(false) }
-
-                IconButton(onClick = { menuExpanded = !menuExpanded }) {
+                IconButton(
+                    modifier = Modifier.weight(1f).height(40.dp),
+                    onClick = callbacks.onSettingsClick,
+                    enabled = version.isValid()
+                ) {
                     Icon(
-                        modifier = Modifier.size(24.dp),
-                        painter = painterResource(R.drawable.ic_more_horiz),
-                        contentDescription = stringResource(R.string.generic_more)
+                        modifier = Modifier.size(22.dp),
+                        painter = painterResource(R.drawable.ic_settings_filled),
+                        contentDescription = stringResource(R.string.versions_manage_settings)
                     )
                 }
+
+                Box(modifier = Modifier.weight(1f)) {
+                    var menuExpanded by remember { mutableStateOf(false) }
+
+                    IconButton(
+                        modifier = Modifier.fillMaxWidth().height(40.dp),
+                        onClick = { menuExpanded = !menuExpanded }
+                    ) {
+                        Icon(
+                            modifier = Modifier.size(24.dp),
+                            painter = painterResource(R.drawable.ic_more_horiz),
+                            contentDescription = stringResource(R.string.generic_more)
+                        )
+                    }
 
                 DropdownMenu(
                     expanded = menuExpanded,
                     shape = MaterialTheme.shapes.large,
                     shadowElevation = 3.dp,
                     onDismissRequest = { menuExpanded = false }
-                ) {
-                    DropdownMenuItem(
-                        text = { Text(text = stringResource(R.string.generic_rename)) },
-                        leadingIcon = {
-                            Icon(
-                                modifier = Modifier.size(20.dp),
-                                painter = painterResource(R.drawable.ic_edit_filled),
-                                contentDescription = stringResource(R.string.generic_rename)
-                            )
-                        },
-                        onClick = {
-                            callbacks.onRenameClick()
-                            menuExpanded = false
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text(text = stringResource(R.string.generic_copy)) },
-                        leadingIcon = {
-                            Icon(
-                                modifier = Modifier.size(20.dp),
-                                painter = painterResource(R.drawable.ic_file_copy_filled),
-                                contentDescription = stringResource(R.string.generic_copy)
-                            )
-                        },
-                        onClick = {
-                            callbacks.onCopyClick()
-                            menuExpanded = false
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text(text = stringResource(R.string.versions_export)) },
-                        leadingIcon = {
-                            Icon(
-                                modifier = Modifier.size(20.dp),
-                                painter = painterResource(R.drawable.ic_folder_zip_filled),
-                                contentDescription = stringResource(R.string.versions_export)
-                            )
-                        },
-                        onClick = {
-                            callbacks.onExportClick()
-                            menuExpanded = false
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text(text = stringResource(R.string.versions_manage_add_shortcut)) },
-                        leadingIcon = {
-                            Icon(
-                                modifier = Modifier.size(20.dp),
-                                painter = painterResource(R.drawable.ic_add_box_outlined),
-                                contentDescription = stringResource(R.string.versions_manage_add_shortcut)
-                            )
-                        },
-                        onClick = {
-                            callbacks.onAddShortcutClick()
-                            menuExpanded = false
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text(text = stringResource(R.string.generic_delete)) },
-                        leadingIcon = {
-                            Icon(
-                                modifier = Modifier.size(20.dp),
-                                painter = painterResource(R.drawable.ic_delete_filled),
-                                contentDescription = stringResource(R.string.generic_delete)
-                            )
-                        },
-                        onClick = {
-                            callbacks.onDeleteClick()
-                            menuExpanded = false
-                        }
-                    )
+                )
                 }
-            }
             }
         }
     }
+}
+
+@Composable
+private fun VersionChip(text: String) {
+    Text(
+        modifier = Modifier
+            .clip(CircleShape)
+            .background(LocalContentColor.current.copy(alpha = 0.08f))
+            .padding(horizontal = 8.dp, vertical = 2.dp),
+        text = text,
+        style = MaterialTheme.typography.labelSmall,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)

@@ -3,6 +3,7 @@
 - New loading screen: no card and no spinner, just a brand line, a slim gradient bar and version chips.
 - Redesigned in-game menus: action tiles, grouped switches and sliders, Force Close pinned at the bottom, and the control pages moved to a bottom dock.
 - Redesigned account list: rounded avatar, a single-select marker and an action toolbar on every card.
+- Redesigned version list: bigger icon, version and loader chips, a single-select marker and a pin / settings / menu toolbar on every card.
 - New "Controls" pill in the header that opens Settings → Controls.
 - Less stutter in game: the animated gradient clock now pauses while nothing that uses it is on screen.
 - About: thanks to Natzxdev and Ority Team for the pre-recording options logic, with a GitHub button.
