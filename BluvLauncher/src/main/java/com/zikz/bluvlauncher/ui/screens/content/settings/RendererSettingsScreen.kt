@@ -86,6 +86,7 @@ import com.zikz.bluvlauncher.utils.driver.TurnipDownloader
 import com.zikz.bluvlauncher.path.URL_GITHUB_RENDERER_PLUGINS
 import com.zikz.bluvlauncher.bridge.ZLBridge
 import com.zikz.bluvlauncher.setting.AllSettings
+import com.zikz.bluvlauncher.setting.enums.PerformancePreset
 import com.zikz.bluvlauncher.setting.unit.floatRange
 import com.zikz.bluvlauncher.ui.base.BaseScreen
 import com.zikz.bluvlauncher.utils.settings.MobileGluesConfig
@@ -96,6 +97,7 @@ import com.zikz.bluvlauncher.ui.screens.NestedNavKey
 import com.zikz.bluvlauncher.ui.screens.NormalNavKey
 import com.zikz.bluvlauncher.ui.screens.TitledNavKey
 import com.zikz.bluvlauncher.ui.screens.content.settings.layouts.CardPosition
+import com.zikz.bluvlauncher.ui.screens.content.settings.layouts.EnumSettingsCard
 import com.zikz.bluvlauncher.ui.screens.content.settings.layouts.IntSliderSettingsCard
 import com.zikz.bluvlauncher.ui.screens.content.settings.layouts.ListSettingsCard
 import com.zikz.bluvlauncher.ui.screens.content.settings.layouts.SettingsCard
@@ -422,6 +424,18 @@ fun RendererSettingsScreen(
                     )
 
                     val display = LocalContext.current.display
+
+                    EnumSettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Middle,
+                        value = PerformancePreset.current(),
+                        entries = PerformancePreset.entries,
+                        title = stringResource(R.string.settings_performance_preset_title),
+                        summary = stringResource(R.string.settings_performance_preset_summary),
+                        getRadioEnable = { it != PerformancePreset.CUSTOM },
+                        getRadioText = { stringResource(it.textRes) },
+                        onRadioClick = { it.apply() }
+                    )
 
                     SwitchSettingsCard(
                         modifier = Modifier.fillMaxWidth(),

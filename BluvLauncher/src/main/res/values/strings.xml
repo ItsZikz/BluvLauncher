@@ -1083,6 +1083,12 @@
     <string name="settings_renderer_force_big_core_title">Force High-Performance Cores</string>
     <string name="settings_renderer_force_big_core_summary">Bind Minecraft\'s rendering thread to the CPU\'s high-performance cores (big cores). Enabling this may increase power consumption and heat</string>
     <string name="settings_renderer_fps_limit_title">Frame Rate Limit</string>
+    <string name="settings_performance_preset_title">Performance preset</string>
+    <string name="settings_performance_preset_summary">Quick frame rate limit. Maximum has no limit, Balanced caps at 60 FPS, Saver caps at 30 FPS to save battery and heat.</string>
+    <string name="settings_performance_preset_max">Maximum</string>
+    <string name="settings_performance_preset_balanced">Balanced</string>
+    <string name="settings_performance_preset_saver">Saver</string>
+    <string name="settings_performance_preset_custom">Custom</string>
     <string name="settings_renderer_fps_limit_summary">Caps the frame rate to save battery and reduce heat. When enabled, defaults to your screen\'s refresh rate</string>
     <string name="settings_renderer_surface_title">Use SurfaceView Rendering</string>
     <string name="settings_renderer_surface_summary">Renders using a separate layer outside the UI</string>

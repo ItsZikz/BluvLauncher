@@ -1508,6 +1508,12 @@
     <string name="settings_renderer_config_title">Konfigurasi Renderer</string>
     <string name="sidebar_shortcut_menu">Menu Pintasan</string>
     <string name="settings_renderer_fps_limit_title">Batas Frame Rate</string>
+    <string name="settings_performance_preset_title">Preset kinerja</string>
+    <string name="settings_performance_preset_summary">Batas frame rate cepat. Maksimal tanpa batas, Seimbang dibatasi 60 FPS, Hemat dibatasi 30 FPS untuk menghemat baterai dan mengurangi panas.</string>
+    <string name="settings_performance_preset_max">Maksimal</string>
+    <string name="settings_performance_preset_balanced">Seimbang</string>
+    <string name="settings_performance_preset_saver">Hemat</string>
+    <string name="settings_performance_preset_custom">Kustom</string>
     <string name="settings_renderer_fps_limit_summary">Membatasi frame rate untuk menghemat baterai dan mengurangi panas. Saat aktif, bawaannya mengikuti refresh rate layarmu</string>
     <string name="settings_renderer_surface_summary_kopper_disabled">Tidak tersedia saat memakai renderer Kopper Zink</string>
     <string name="settings_renderer_surface_kopper_warning">Render SurfaceView tidak dapat dipakai dengan renderer Kopper Zink. Android memaksa kombinasi ini memutar keluaran game sehingga tampil potret padahal launcher tetap lanskap. Biarkan SurfaceView nonaktif selama Kopper Zink dipilih.</string>

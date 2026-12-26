@@ -122,22 +122,15 @@ fun <T : Any> rememberTransitionSpec(): AnimatedContentTransitionScope<Scene<T>>
     val type = AllSettings.launcherSwapAnimateType.state
     val speed = AllSettings.launcherAnimateSpeed.state
     return remember(type, speed) {
-        val duration = (getAnimateSpeed() / 5) * 2
-        val enterSpec: FiniteAnimationSpec<Float> = when (type) {
+        val tween: FiniteAnimationSpec<Float> = when (type) {
             TransitionAnimationType.CLOSE -> snap()
-            else -> tween(durationMillis = duration)
-        }
-        //Old page leaves quickly so two full pages are not alpha-blended for the whole transition
-        val exitSpec: FiniteAnimationSpec<Float> = when (type) {
-            TransitionAnimationType.CLOSE -> snap()
-            else -> tween(durationMillis = minOf(duration, 90))
+            else -> tween(durationMillis = (getAnimateSpeed() / 5) * 2)
         }
 
         {
             ContentTransform(
-                targetContentEnter = fadeIn(animationSpec = enterSpec),
-                initialContentExit = fadeOut(animationSpec = exitSpec),
-                sizeTransform = null
+                fadeIn(animationSpec = tween),
+                fadeOut(animationSpec = tween),
             )
         }
     }
