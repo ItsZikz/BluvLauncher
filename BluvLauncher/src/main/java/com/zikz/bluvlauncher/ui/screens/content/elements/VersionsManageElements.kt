@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.material3.LocalContentColor
 import com.zikz.bluvlauncher.ui.theme.LocalAccentGradient
+import com.zikz.bluvlauncher.utils.PlayTimeTracker
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
@@ -826,6 +827,8 @@ fun VersionItemLayout(
                                     VersionChip(text = "${loaderInfo.loader.displayName} ${loaderInfo.version}")
                                 }
                             }
+                            val playTime = remember(versionName) { PlayTimeTracker.format(PlayTimeTracker.get(versionName)) }
+                            playTime?.let { VersionChip(text = stringResource(R.string.versions_manage_play_time, it)) }
                             val updateCount = remember(versionName) { ModUpdateChecker.getUpdateCount(versionName) }
                             if (updateCount > 0) {
                                 LittleTextLabel(

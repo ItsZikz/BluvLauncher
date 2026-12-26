@@ -30,9 +30,11 @@ import com.zikz.bluvlauncher.viewmodel.ErrorViewModel
 import com.zikz.bluvlauncher.viewmodel.EventViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import com.zikz.bluvlauncher.utils.PlayTimeTracker
 
 abstract class AbstractHandler(
     val type: HandlerType,
@@ -44,6 +46,9 @@ abstract class AbstractHandler(
     var mIsSurfaceDestroyed: Boolean = false
     open val inputArea: StateFlow<IntRect?> = MutableStateFlow(null)
 
+    /** Version name whose play time is counted while this handler runs, null to not count */
+    protected open val playTimeVersion: String? = null
+
     @CallSuper
     open suspend fun execute(
         surface: Surface,
@@ -51,7 +56,16 @@ abstract class AbstractHandler(
         scope: CoroutineScope
     ) {
         scope.launch(Dispatchers.Default) {
+            val ticker = playTimeVersion?.let { versionName ->
+                launch {
+                    while (true) {
+                        delay(PlayTimeTracker.STEP_MS)
+                        PlayTimeTracker.add(versionName, PlayTimeTracker.STEP_MS)
+                    }
+                }
+            }
             val code = launcher.launch(screenSize)
+            ticker?.cancel()
             onExit(code)
         }
     }

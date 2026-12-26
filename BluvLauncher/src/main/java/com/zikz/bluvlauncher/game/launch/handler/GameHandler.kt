@@ -71,6 +71,8 @@ class GameHandler(
     private val version = config.version
     private val account = config.account
 
+    override val playTimeVersion: String get() = version.getVersionName()
+
     private val _inputArea = MutableStateFlow<IntRect?>(null)
     override val inputArea = _inputArea.asStateFlow()
 

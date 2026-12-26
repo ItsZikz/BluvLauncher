@@ -53,6 +53,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.Text
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.sp
+import com.zikz.bluvlauncher.ui.components.SimpleTextInputField
+import com.zikz.bluvlauncher.ui.theme.itemColor
+import com.zikz.bluvlauncher.ui.theme.onItemColor
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -616,7 +623,36 @@ private fun VersionsLayout(
                     }
                 }
 
+                var searchQuery by remember { mutableStateOf("") }
+                val shownVersions = remember(versions, searchQuery) {
+                    val query = searchQuery.trim()
+                    if (query.isEmpty()) versions
+                    else versions.filter { it.getVersionName().contains(query, ignoreCase = true) }
+                }
+
                 if (versions.isNotEmpty()) {
+                    SimpleTextInputField(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                        value = searchQuery,
+                        onValueChange = { searchQuery = it },
+                        hint = {
+                            Text(
+                                text = stringResource(R.string.versions_manage_search),
+                                style = TextStyle(
+                                    color = LocalContentColor.current,
+                                    fontSize = 12.sp
+                                )
+                            )
+                        },
+                        color = itemColor(),
+                        contentColor = onItemColor(),
+                        singleLine = true
+                    )
+                }
+
+                if (shownVersions.isNotEmpty()) {
                     val scrollState = rememberLazyListState()
                     LazyColumn(
                         modifier = Modifier
@@ -630,7 +666,7 @@ private fun VersionsLayout(
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                         state = scrollState,
                     ) {
-                        items(versions, key = { it.toString() }) { version ->
+                        items(shownVersions, key = { it.toString() }) { version ->
                             val callbacks = remember(version) {
                                 VersionItemCallbacks(
                                     submitError = submitError,
@@ -669,7 +705,10 @@ private fun VersionsLayout(
                     ) {
                         ScalingLabel(
                             modifier = Modifier.align(Alignment.Center),
-                            text = stringResource(R.string.versions_manage_no_versions)
+                            text = stringResource(
+                                if (versions.isEmpty()) R.string.versions_manage_no_versions
+                                else R.string.versions_manage_no_match
+                            )
                         )
                     }
                 }

@@ -405,6 +405,9 @@
     <string name="versions_manage_game_storage_permissions">Ingin menggunakan lokasi game eksternal? Aktifkan dulu izin penyimpanan eksternal untuk launcher. Jika tidak, launcher tidak dapat mengakses file game eksternal!</string>
     <string name="versions_manage_game_storage_permissions_sdk30">Ingin menggunakan lokasi game eksternal? Aktifkan dulu izin \"Kelola semua file di perangkat\" untuk launcher. Jika tidak, launcher tidak dapat mengakses file game eksternal!</string>
     <string name="versions_manage_no_versions">Tidak ada versi yang terinstal</string>
+    <string name="versions_manage_search">Cari versi</string>
+    <string name="versions_manage_play_time">Main %1$s</string>
+    <string name="versions_manage_no_match">Tidak ada versi yang cocok</string>
     <string name="versions_manage_category_vanilla">Vanila</string>
     <string name="versions_manage_category_modloader">Bisa di Mod</string>
     <string name="versions_manage_install_exists">Nama versi sudah ada!</string>
