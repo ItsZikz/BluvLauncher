@@ -84,6 +84,7 @@ import com.zikz.bluvlauncher.contract.MediaPickerContract
 import com.zikz.bluvlauncher.coroutine.Task
 import com.zikz.bluvlauncher.coroutine.TaskSystem
 import com.zikz.bluvlauncher.path.PathManager
+import com.zikz.bluvlauncher.utils.CacheCleaner
 import com.zikz.bluvlauncher.setting.AllSettings
 import com.zikz.bluvlauncher.setting.enums.AppLanguage
 import com.zikz.bluvlauncher.setting.enums.BackgroundBlur
@@ -662,7 +663,7 @@ fun LauncherSettingsScreen(
 
                     SettingsCard(
                         modifier = Modifier.fillMaxWidth(),
-                        position = CardPosition.Bottom,
+                        position = CardPosition.Middle,
                         title = stringResource(R.string.settings_launcher_log_share_title),
                         summary = stringResource(R.string.settings_launcher_log_share_summary),
                         onClick = {
@@ -687,6 +688,36 @@ fun LauncherSettingsScreen(
                                     }
                                 )
                             )
+                        }
+                    )
+
+                    var cacheSize by remember { mutableStateOf<Long?>(null) }
+                    LaunchedEffect(Unit) {
+                        cacheSize = withContext(Dispatchers.IO) { CacheCleaner.size() }
+                    }
+                    SettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Bottom,
+                        title = stringResource(R.string.settings_launcher_clear_cache_title),
+                        summary = cacheSize?.let {
+                            stringResource(
+                                R.string.settings_launcher_clear_cache_summary,
+                                android.text.format.Formatter.formatShortFileSize(context, it)
+                            )
+                        },
+                        onClick = {
+                            coroutineScope.launch {
+                                val freed = withContext(Dispatchers.IO) { CacheCleaner.clear() }
+                                cacheSize = withContext(Dispatchers.IO) { CacheCleaner.size() }
+                                Toast.makeText(
+                                    context,
+                                    context.getString(
+                                        R.string.settings_launcher_clear_cache_done,
+                                        android.text.format.Formatter.formatShortFileSize(context, freed)
+                                    ),
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
                         }
                     )
                 }
